@@ -8,12 +8,12 @@
   <?define StatusVersion="Beta" ?>
   
 
-  <!-- Automatic settings by SubWCRev from TortoiseSVN -->
-  <?define BuildVersion="$WCREV$" ?>
+  <!-- Build revision supplied by generate_version.ps1 -->
+  <?define BuildVersion="$BUILD_REVISION$" ?>
   <?if $(var.BUILD) = "Debug" ?>
-    <?define RepositoryInformation="$WCURL$$WCMIXED?, Mixed version:$$WCMODS?, Local Modifications:$, Debug"?>
+    <?define RepositoryInformation="Debug"?>
   <?else ?>
-    <?define RepositoryInformation="$WCURL$$WCMIXED?, Mixed version:$$WCMODS?, Local Modifications:$, Release"?>
+    <?define RepositoryInformation="Release"?>
   <?endif ?>
 
 </Include>

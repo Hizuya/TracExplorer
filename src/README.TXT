@@ -43,14 +43,14 @@ BUILDING PROCEDURE (REQUIREMENTS)
 =================================
  * .NET 2 framework
  * Solution can be build by both VS2005 and VS2008. There are 2 solution files.
- * Needs SubWCRev from TortoiseSVN installation for autmatic version numbering
+ * Uses Windows PowerShell to generate version information
  * Uses the XMLRPC.NET library from http://www.xml-rpc.net/
  * Requires Trac sites with an enabled [http://trac-hacks.org/wiki/XmlRpcPlugin XMLRPC plugin]
  * Uses [http://wix.sourceforge.net/downloadv3.html WiX 3 beta] for the installation project 
      
 RELEASE PROCEDURE
 =================
-   - Update version number in "GlobalAssemblyInfo.cs.in" & "VersionNumberInclude.wxi.in"
+   - Update the build revision in "build/generate_version.ps1" and other version numbers in the corresponding templates as needed
    - Tag the actual version
    - Switch to the tag
    - Rebuild application
