@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <Commands package="guidVSTracPackage">
+    <Buttons>
+      <Button guid="guidVSTracCommands" id="ShowExplorer" priority="0x0100" type="Button">
+        <Parent guid="guidSHLMainMenu" id="IDG_VS_WNDO_OTRWNDWSEXPLORERS" />
+        <Strings>
+          <ButtonText>Trac Explorer</ButtonText>
+          <CommandName>View.TracExplorer</CommandName>
+          <LocCanonicalName>.View.TracExplorer</LocCanonicalName>
+          <CanonicalName>.View.TracExplorer</CanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+  <Symbols>
+    <GuidSymbol name="guidVSTracPackage" value="{DF2F01E5-5DF4-4AF0-8C2A-C5DFBFE9B0B9}" />
+    <GuidSymbol name="guidVSTracCommands" value="{2E2280B8-E27E-48E7-A2C1-A8B62BACE5F4}">
+      <IDSymbol name="ShowExplorer" value="0x0100" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>
