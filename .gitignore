@@ -1,0 +1,10 @@
+# Visual Studio and build output
+/bin/
+/src/**/obj/
+.vs/
+*.suo
+*.user
+
+# Generated version information
+/src/GlobalAssemblyInfo.cs
+/src/Installer/VersionNumberInclude.wxi
