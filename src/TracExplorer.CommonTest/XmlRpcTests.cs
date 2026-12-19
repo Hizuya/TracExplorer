@@ -25,7 +25,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TracExplorer.Common;
-using CookComputing.XmlRpc;
 using System.Net;
 using System.IO;
 using System.Diagnostics;
@@ -92,9 +91,6 @@ namespace TracExplorer.CommonTest
             SetAllowUnsafeHeaderParsing();
             //trac = TracCommon.GetTrac(servers[1]); // get the first server from the registry
             trac = TracCommon.GetTrac(new ServerDetails("http://tracexplorer.devjavu.com/", "vstrac.devjavu@gmail.com", "testing"));
-
-            xmlrpc.Tracer tracer = new xmlrpc.Tracer();
-            tracer.Attach(trac);
 
             //call a method just to get exception here is there is a problem. Then no tests will run.
             object result = trac.getAPIVersion();
