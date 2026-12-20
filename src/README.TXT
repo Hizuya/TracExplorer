@@ -1,6 +1,8 @@
 ﻿Trac Explorer
 =============
 
+This repository is an unofficial, independently maintained fork of the original Trac Explorer project (https://github.com/TracExplorer/TracExplorer).
+
 Trac Explorer connects to Trac (https://trac.edgewall.org/) through the
 XML-RPC plugin (https://trac-hacks.org/wiki/XmlRpcPlugin). It supports
 configuring multiple Trac servers, working with tickets, and editing wiki pages.
