@@ -9,7 +9,7 @@
 	<?define ProductName="TracExplorer" ?>
 
   <?define PackageKeywords="SourceCodeManagement;Bugtracking" ?>
-  <?define PackageDescription="Trac Integration for Visual Studio and TortoiseSVN" ?>
+  <?define PackageDescription="Trac Integration for TortoiseSVN" ?>
   <?define PackageComments="TracExplorer $(var.VersionNumberUserVisible) $(var.StatusVersion), $(var.RepositoryInformation)" ?>
 	<?define PackageManufacturer="Jan Linnenkohl" ?>
 	<?define TracExplorerOrg="http://tracexplorer.devjavu.com/"?>
@@ -20,13 +20,11 @@
     <?define Win64YesNo="yes" ?>
     <?define ReleasePath="Release64" ?>
     <?define PlatformPathExtension="x64" ?>
-    <?define PackagePlatform="x64" ?>
     <?define PlatformUserVisible="(64 bit)" ?>
   <?else?>
     <?define Win64YesNo="no" ?>
     <?define ReleasePath="Release" ?>
     <?define PlatformPathExtension="win32" ?>
-    <?define PackagePlatform="Intel" ?>
     <?define PlatformUserVisible="(32 bit)" ?>
   <?endif?>
 

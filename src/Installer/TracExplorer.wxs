@@ -19,20 +19,20 @@
 		         Description="$(var.PackageDescription)"
 		         Comments="$(var.PackageComments)"
 		         Manufacturer="$(var.PackageManufacturer)"
-             Platforms="$(var.PackagePlatform)"
+             Platform="$(sys.BUILDARCH)"
              Compressed="yes" />
 
 		<Media Id="1" Cabinet="Installer.cab" EmbedCab="yes" />
 
-    <PropertyRef Id="NETFRAMEWORK20"/>
+    <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED"/>
 
     <?if $(var.Platform) = "x86" ?>
       <Condition Message="TracExplorer installation on a 64-bit operating system requires the 64-bit TracExplorer installation package. Please get the 64-bit installer and try again.">
         <![CDATA[Not VersionNT64]]>
       </Condition>
     <?endif?>
-    <Condition Message="This application requires .NET Framework 2.0. Please install the .NET Framework then run this installer again.">
-      <![CDATA[Installed OR NETFRAMEWORK20]]>
+    <Condition Message="This application requires .NET Framework 4.8 or later. Please install the .NET Framework then run this installer again.">
+      <![CDATA[Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED]]>
     </Condition>
 
     <!-- Prevent downgrading -->
@@ -80,9 +80,10 @@
       <ComponentRef Id="TracExplorer.Common.dll" />
       <?if $(sys.BUILDARCH) = "x64" ?>
         <ComponentRef Id="TracExplorer.Common.dll64" />
-        <ComponentRef Id="CookComputing.XmlRpcV2.dll64"/>
+        <ComponentRef Id="Kveer.XmlRPC.dll64"/>
       <?endif?>
-      <ComponentRef Id="CookComputing.XmlRpcV2.dll"/>
+      <ComponentRef Id="Kveer.XmlRPC.dll"/>
+      <ComponentRef Id="KveerXmlRpcLicense" />
       <ComponentRef Id="ApplicationShortcut" />
 		</Feature>
     <Feature Id="TSVNTrac" Title="Trac Provider for TortoiseSVN" 
@@ -94,21 +95,6 @@
       <?endif?>
       <ComponentRef Id="TracExplorer.TSVNTrac.dll" />
       <ComponentRef Id="Interop.BugTraqProvider.dll"/>
-    </Feature>
-    <Feature Id="VSTrac" Title="Visual Studio Trac Integration" 
-             Description ="Add VSTrac into Visual Studio 2005 or 2008 (minimum standard version)" 
-             Level="1" Absent="allow">
-      <ComponentRef Id="TracExplorer.VSTrac.dll"/>
-      <ComponentRef Id="TracExplorer.VSTrac.AddIn"/>
-      <ComponentRef Id="de_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="en_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="es_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="fr_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="it_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="ja_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="ko_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="zh_CHS_TracExplorer.VSTrac.resources.dll"/>
-      <ComponentRef Id="zh_CHT_TracExplorer.VSTrac.resources.dll"/>
     </Feature>
 	</Product>
 </Wix>

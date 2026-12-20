@@ -1,81 +1,73 @@
 ﻿Trac Explorer
-Copyright (C) 2007-2008 Mladen Mihajlovic, Jan Linnenkohl
-http://tracexplorer.devjavu.com/
+=============
 
+Trac Explorer connects to Trac (https://trac.edgewall.org/) through the
+XML-RPC plugin (https://trac-hacks.org/wiki/XmlRpcPlugin). It supports
+configuring multiple Trac servers, working with tickets, and editing wiki pages.
 
-LICENCE
-=======
+ * VSTrac adds the Trac Explorer tool window to Visual Studio.
+ * TSVNTrac adds a Trac issue tracker provider to TortoiseSVN
+   (https://tortoisesvn.net/).
 
-This program comes with ABSOLUTELY NO WARRANTY; This is free software, and you are welcome to redistribute it under certain conditions. See LICENCE.TXT or go to http://tracexplorer.devjavu.com/wiki/Licence for more details.
-
-VSTrac is developed and released under the GPL v3 licence.
-XML-RPC.NET Copyright (c) 2006 Charles Cook
-Wizard Control Copyright (c) 2004 Al Gardner http://www.codeproject.com/KB/miscctrl/DesignTimeWizard.aspx
-SortableBindingList Copyright (c) 2007 Tim Van Wassenhove http://www.timvw.be/presenting-the-sortablebindinglistt/
-
-
-DESCRIPTION
-===========
-
-TracExplorer combines an VSTrac, an Viusal Studio Trac integration, and TSVNTrac, an Trac-Bugtraqprovider for TortoiseSVN.  
- * VSTrac is an addin for Visual Studio 2005 and 2008.
- * TSVNTrac uses the bugtraq-interface provided by TortoiseSVN, the best userinterface for subversion on windows (http://www.tortoisesvn.net).
-TracExplorer allows the integration with Trac (http://trac.edgewall.com/) systems using the XML-RPC plugin (http://trac-hacks.org/wiki/XmlRpcPlugin). It allows configuring many servers, querying, modifying and adding new tickets as well as editing wiki pages.
-
-Please feel free to post any bugs or suggestions on the main website.
-
-
-INSTALLATION
+Installation
 ============
 
-Please use the msi-package to install the software on your computer.
+ * VSTrac: Install TracExplorer.VSTrac.vsix for Visual Studio 2026 (x64).
+ * TSVNTrac: Install TracExplorer.msi for your Windows architecture.
+   The MSI requires .NET Framework 4.8 or later. Provider startup was verified with TortoiseSVN 1.15.0 (x64).
 
-Requirements:
- * VSTrac uses Visual Studio 2005 or 2008 (minimum Standard version)
- * TSVNTrac uses TortoiseSVN 1.5 or above
-   
-USAGE
+Usage
 =====
 
-Please go to our main website for the documentation.
+ * VSTrac: Open View > Other Windows > Trac Explorer and configure your
+   Trac server in the tool window.
+ * TSVNTrac: In TortoiseSVN, open Settings > Issue Tracker Integration
+   and associate the Trac provider with your working copy.
 
 BUILDING PROCEDURE (REQUIREMENTS)
 =================================
- * .NET 2 framework
- * Solution can be build by both VS2005 and VS2008. There are 2 solution files.
- * Uses Windows PowerShell to generate version information
- * Uses the XMLRPC.NET library from http://www.xml-rpc.net/
- * Requires Trac sites with an enabled [http://trac-hacks.org/wiki/XmlRpcPlugin XMLRPC plugin]
- * Uses [http://wix.sourceforge.net/downloadv3.html WiX 3 beta] for the installation project 
-     
-RELEASE PROCEDURE
-=================
-   - Update the build revision in "build/generate_version.ps1" and other version numbers in the corresponding templates as needed
-   - Tag the actual version
-   - Switch to the tag
-   - Rebuild application
-   - Rename the msi-file to e.g. "TracExplorer 0.1.0.msi"
-   - Upload file to SourceForge
-   - Announce the new release on SourceForge
-   - Close milestone and add new version (trac)
 
-DEBUGGING
+ * Build src/TracExplorer2026.sln.
+ * Uses Windows PowerShell to generate version information.
+ * Uses Kveer.XmlRPC 1.3.1 (https://github.com/LordVeovis/xmlrpc), included in ext/kveer.xmlrpc/.
+ * Uses WiX Toolset 3.14.1 (https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) to build the MSI. The wix314-binaries.zip distribution is sufficient.
+
+The solution builds the VSTrac VSIX. Build src/Installer/Installer.wixproj
+separately for an x86 or x64 TSVNTrac MSI.
+
+Release procedure
+=================
+
+Review the build revision in build/generate_version.ps1, the MSI version
+template in src/Installer/VersionNumberInclude.wxi.in, and the VSTrac version
+in src/TracExplorer.VSTrac/source.extension.vsixmanifest. Build the VSIX and
+the x86 and x64 MSI packages from the release tag.
+
+Debugging
 =========
 
-VSTrac:
-   - Select project properties / Debug
-     - Start external program: "c:\Program Files\Microsoft Visual Studio 9.0\Common7\IDE\devenv.exe"
-     - Command line arguments: "/resetaddin TracExlporer.VSTrac.Connect"
-   - Change the addin file in your TracExplorer installation:
-     - Modify the assembly path to your binary : e.g. <Assembly>T:\TracExplorer\trunk\bin\Debug\TracExplorer.VSTrac.dll</Assembly>
-   
-TSVNTrac:
-   - Register your TracExplorer.TSVNTrac.dll
-   - Choose debug "Attach to process.."
-   
-   
-OPEN SOURCE / BUG REPORTING
+ * VSTrac: Set VSTrac as the startup project and start debugging to launch
+   the Visual Studio experimental instance.
+ * TSVNTrac: Use a TortoiseSVN test working copy with the provider configured.
+   Attach the debugger to TortoiseProc.exe and open the issue tracker from
+   the commit dialog.
+
+Licence and credits
+===================
+
+Copyright (C) 2007-2008 Mladen Mihajlovic, Jan Linnenkohl.
+
+Trac Explorer is distributed under the GNU General Public License, version 3.
+See LICENCE.TXT. Kveer.XmlRPC is distributed under the MIT Licence.
+See ext/kveer.xmlrpc/LICENSE in the source repository.
+
+ * XML-RPC.NET source attribution: Copyright (c) 2006 Charles Cook
+ * Wizard Control: Copyright (c) 2004 Al Gardner
+ * SortableBindingList: Copyright (c) 2007 Tim Van Wassenhove
+
+Project and issue reporting
 ===========================
-TracExplorer is an open source project. If you would like to help out or just log a bug/suggestion, please visit the main site at http://tracexplorer.devjavu.com/
 
-
+Upstream project: https://github.com/TracExplorer/TracExplorer
+When reporting an issue, include the component, the host version, and steps to
+reproduce it.
