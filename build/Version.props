@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <TracExplorerVersion>0.3.0</TracExplorerVersion>
+    <TracExplorerBinaryVersion>$(TracExplorerVersion).0</TracExplorerBinaryVersion>
+  </PropertyGroup>
+</Project>

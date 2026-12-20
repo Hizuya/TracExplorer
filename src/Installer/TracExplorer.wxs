@@ -7,9 +7,9 @@
   
   <?include Includes.wxi?>
 	<Product Id="*" 
-           Name="$(var.ProductName) $(var.VersionNumberUserVisible) $(var.PlatformUserVisible) $(var.StatusVersion)" 
+           Name="$(var.ProductName) $(var.TracExplorerVersion) $(var.PlatformUserVisible)$(var.StatusVersionSuffix)"
            Language="1033" 
-           Version="$(var.VersionNumberInternal)" 
+           Version="$(var.TracExplorerVersion)"
            Manufacturer="TracExplorer" 
            UpgradeCode="$(var.Property_UpgradeCode)">
     
@@ -53,9 +53,9 @@
 
     <Upgrade Id="$(var.Property_UpgradeCode)">
       <!-- upgrade is flagged if current-install is newer than or equal to package - TODO: should make a dialog appear asking user to confirm downgrade.  -->
-      <UpgradeVersion Property="NEWPRODUCTFOUND" Minimum="$(var.VersionNumberInternal)" IncludeMinimum="no" OnlyDetect="yes" />
+      <UpgradeVersion Property="NEWPRODUCTFOUND" Minimum="$(var.TracExplorerVersion)" IncludeMinimum="no" OnlyDetect="yes" />
       <!-- flag is set if the install will trigger an upgrade of an existing install -->
-      <UpgradeVersion Property="PREVIOUSVERSIONSINSTALLED" Maximum="$(var.VersionNumberInternal)" IncludeMaximum="no" />
+      <UpgradeVersion Property="PREVIOUSVERSIONSINSTALLED" Maximum="$(var.TracExplorerVersion)" IncludeMaximum="no" />
     </Upgrade>
 
     <!-- Add/Remove Programs (ARP) related properties ................................ -->

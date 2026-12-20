@@ -70,9 +70,11 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes.wxi" />
-    <Content Include="VersionNumberInclude.wxi" />
-    <None Include="VersionNumberInclude.wxi.in" />
   </ItemGroup>
+  <Import Project="..\..\build\Version.props" />
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);TracExplorerVersion=$(TracExplorerVersion)</DefineConstants>
+  </PropertyGroup>
   <Import Project="$(WixTargetsPath)" />
   <Target Name="ReadTsvnTracAssemblyIdentity" BeforeTargets="Compile" DependsOnTargets="ResolveProjectReferences">
     <ItemGroup>
@@ -95,7 +97,4 @@
 	<Target Name="AfterBuild">
 	</Target>
 	-->
-  <PropertyGroup>
-    <PreBuildEvent>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\..\build\generate_version.ps1" "$(ProjectDir)VersionNumberInclude.wxi.in" "$(ProjectDir)VersionNumberInclude.wxi"</PreBuildEvent>
-  </PropertyGroup>
 </Project>

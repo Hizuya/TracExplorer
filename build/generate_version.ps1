@@ -1,10 +1,10 @@
 param(
     [Parameter(Mandatory = $true)][string]$Template,
-    [Parameter(Mandatory = $true)][string]$OutputFile
+    [Parameter(Mandatory = $true)][string]$OutputFile,
+    [Parameter(Mandatory = $true)][string]$Version
 )
 
 $ErrorActionPreference = 'Stop'
 
-$buildRevision = '91'
-$content = [IO.File]::ReadAllText($Template).Replace('$BUILD_REVISION$', $buildRevision)
+$content = [IO.File]::ReadAllText($Template).Replace('$BINARY_VERSION$', $Version)
 [IO.File]::WriteAllText($OutputFile, $content, [Text.UTF8Encoding]::new($true))

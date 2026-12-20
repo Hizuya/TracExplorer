@@ -25,6 +25,6 @@ using System.Runtime.InteropServices;
 //      Build Number
 //      Revision
 //
-[assembly: AssemblyVersion(              /*  Major.Minor.Build */ "0.2.1.$BUILD_REVISION$")]
-[assembly: AssemblyFileVersion(          /*  Major.Minor.Build */ "0.2.1$BUILD_REVISION$")]
-[assembly: AssemblyInformationalVersion( /*  Major.Minor.Build */ "0.2.1$BUILD_REVISION$")]
+[assembly: AssemblyVersion(              /*  Major.Minor.Build */ "$BINARY_VERSION$")]
+[assembly: AssemblyFileVersion(          /*  Major.Minor.Build */ "$BINARY_VERSION$")]
+[assembly: AssemblyInformationalVersion( /*  Major.Minor.Build */ "$BINARY_VERSION$")]

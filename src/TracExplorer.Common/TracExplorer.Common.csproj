@@ -213,6 +213,7 @@
     </None>
     <None Include="Resources\download_FTP_00.gif" />
   </ItemGroup>
+  <Import Project="..\..\build\Version.props" />
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
@@ -222,6 +223,6 @@
   </Target>
   -->
   <PropertyGroup>
-    <PreBuildEvent>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\..\build\generate_version.ps1" "$(ProjectDir)..\GlobalAssemblyInfo.cs.in" "$(ProjectDir)..\GlobalAssemblyInfo.cs"</PreBuildEvent>
+    <PreBuildEvent>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\..\build\generate_version.ps1" "$(ProjectDir)..\GlobalAssemblyInfo.cs.in" "$(ProjectDir)..\GlobalAssemblyInfo.cs" "$(TracExplorerBinaryVersion)"</PreBuildEvent>
   </PropertyGroup>
 </Project>

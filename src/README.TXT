@@ -40,10 +40,8 @@ separately for an x86 or x64 TSVNTrac MSI.
 Release procedure
 =================
 
-Review the build revision in build/generate_version.ps1, the MSI version
-template in src/Installer/VersionNumberInclude.wxi.in, and the VSTrac version
-in src/TracExplorer.VSTrac/source.extension.vsixmanifest. Build the VSIX and
-the x86 and x64 MSI packages from the release tag.
+Update the release version in build/Version.props. Build the VSIX and the
+x86 and x64 MSI packages from the release tag.
 
 Debugging
 =========
