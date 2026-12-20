@@ -1,5 +1,7 @@
 # Visual Studio and build output
 /bin/
+/obj/
+/dist/
 /src/**/obj/
 .vs/
 *.suo

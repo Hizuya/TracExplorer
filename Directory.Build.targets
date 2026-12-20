@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <TracExplorerAssemblyInfoTemplate>$(TracExplorerRoot)src\GlobalAssemblyInfo.cs.in</TracExplorerAssemblyInfoTemplate>
+    <TracExplorerVersionScript>$(TracExplorerRoot)build\generate_version.ps1</TracExplorerVersionScript>
+    <TracExplorerAssemblyInfoFile>$(IntermediateOutputPath)GlobalAssemblyInfo.g.cs</TracExplorerAssemblyInfoFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <Compile Include="$(TracExplorerAssemblyInfoFile)" Link="Properties\GlobalAssemblyInfo.g.cs" />
+    <UpToDateCheckInput Include="$(TracExplorerAssemblyInfoTemplate);$(TracExplorerVersionScript);$(TracExplorerRoot)build\Version.props" />
+  </ItemGroup>
+  <Target Name="GenerateTracExplorerAssemblyInfo"
+          Condition="'$(MSBuildProjectExtension)' == '.csproj'"
+          BeforeTargets="CoreCompile"
+          Inputs="$(MSBuildAllProjects);$(TracExplorerAssemblyInfoTemplate);$(TracExplorerVersionScript)"
+          Outputs="$(TracExplorerAssemblyInfoFile)">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(TracExplorerVersionScript)&quot; &quot;$(TracExplorerAssemblyInfoTemplate)&quot; &quot;$(TracExplorerAssemblyInfoFile)&quot; &quot;$(TracExplorerBinaryVersion)&quot;" />
+    <ItemGroup>
+      <FileWrites Include="$(TracExplorerAssemblyInfoFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

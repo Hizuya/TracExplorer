@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <TracExplorerWixPath>$(TracExplorerRoot)obj\Installer\tools\wix-3.14.1\</TracExplorerWixPath>
+    <TracExplorerWixArchive>$(TracExplorerWixPath)wix314-binaries.zip</TracExplorerWixArchive>
+  </PropertyGroup>
+
+  <Target Name="PrepareTracExplorerWix" Condition="!Exists('$(TracExplorerWixPath)extracted')">
+    <MakeDir Directories="$(TracExplorerWixPath)" />
+    <DownloadFile SourceUrl="https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip"
+                  DestinationFolder="$(TracExplorerWixPath)"
+                  DestinationFileName="wix314-binaries.zip"
+                  SkipUnchangedFiles="false"
+                  Retries="2" />
+    <VerifyFileHash File="$(TracExplorerWixArchive)"
+                    Algorithm="SHA256"
+                    Hash="6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31" />
+    <Unzip SourceFiles="$(TracExplorerWixArchive)" DestinationFolder="$(TracExplorerWixPath)" />
+    <Touch Files="$(TracExplorerWixPath)extracted" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="BuildTracExplorerInstaller"
+          AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Release' and '$(SolutionFileName)' == 'TracExplorer2026.sln' and '$(DesignTimeBuild)' != 'true'"
+          DependsOnTargets="PrepareTracExplorerWix">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)..\src\Installer\Installer.wixproj"
+             Targets="Build"
+             Properties="Configuration=Release;Platform=x64;BuildProjectReferences=false;WixTargetsPath=$(TracExplorerWixPath)Wix.targets;WixToolPath=$(TracExplorerWixPath).;WixExtDir=$(TracExplorerWixPath).;WixTasksPath=$(TracExplorerWixPath)WixTasks.dll" />
+  </Target>
+</Project>

@@ -1,9 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\..\build\Version.props" />
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <Platforms>AnyCPU;x64</Platforms>
-    <BaseOutputPath>..\..\bin\VSTrac\</BaseOutputPath>
+    <Platforms>AnyCPU</Platforms>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**</DefaultItemExcludes>
     <VSSDKBuildToolsAutoSetup>true</VSSDKBuildToolsAutoSetup>
     <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);https://api.nuget.org/v3/index.json</RestoreAdditionalProjectSources>
     <UseWPF>true</UseWPF>
@@ -25,7 +24,6 @@
     <ProjectReference Include="..\TracExplorer.Common\TracExplorer.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\GlobalAssemblyInfo.cs" Link="GlobalAssemblyInfo.cs" />
     <EmbeddedResource Update="VSPackage.resx">
       <MergeWithCTO>true</MergeWithCTO>
       <ManifestResourceName>VSPackage</ManifestResourceName>

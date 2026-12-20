@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <TracExplorerRoot>$(MSBuildThisFileDirectory)</TracExplorerRoot>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <BaseOutputPath>$(TracExplorerRoot)bin\$(MSBuildProjectName)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(TracExplorerRoot)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <OutputPath>$(BaseOutputPath)$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Configuration)\</IntermediateOutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <PlatformTarget Condition="'$(MSBuildProjectExtension)' == '.csproj'">AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <Import Project="build\Version.props" />
+</Project>

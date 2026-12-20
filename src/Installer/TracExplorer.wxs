@@ -7,7 +7,7 @@
   
   <?include Includes.wxi?>
 	<Product Id="*" 
-           Name="$(var.ProductName) $(var.TracExplorerVersion) $(var.PlatformUserVisible)$(var.StatusVersionSuffix)"
+           Name="$(var.ProductName) $(var.TracExplorerVersion)$(var.StatusVersionSuffix)"
            Language="1033" 
            Version="$(var.TracExplorerVersion)"
            Manufacturer="TracExplorer" 
@@ -26,11 +26,6 @@
 
     <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED"/>
 
-    <?if $(var.Platform) = "x86" ?>
-      <Condition Message="TracExplorer installation on a 64-bit operating system requires the 64-bit TracExplorer installation package. Please get the 64-bit installer and try again.">
-        <![CDATA[Not VersionNT64]]>
-      </Condition>
-    <?endif?>
     <Condition Message="This application requires .NET Framework 4.8 or later. Please install the .NET Framework then run this installer again.">
       <![CDATA[Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED]]>
     </Condition>

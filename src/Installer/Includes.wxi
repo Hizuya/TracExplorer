@@ -21,12 +21,10 @@
     <?define Win64YesNo="yes" ?>
     <?define ReleasePath="Release64" ?>
     <?define PlatformPathExtension="x64" ?>
-    <?define PlatformUserVisible="(64 bit)" ?>
   <?else?>
     <?define Win64YesNo="no" ?>
     <?define ReleasePath="Release" ?>
     <?define PlatformPathExtension="win32" ?>
-    <?define PlatformUserVisible="(32 bit)" ?>
   <?endif?>
 
 </Include>

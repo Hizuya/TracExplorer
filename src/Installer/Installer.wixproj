@@ -1,42 +1,24 @@
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
     <ProductVersion>3.0</ProductVersion>
     <ProjectGuid>{572fc8c1-816a-4b3a-8d87-57c405f8c704}</ProjectGuid>
     <SchemaVersion>2.0</SchemaVersion>
-    <OutputName>TracExplorer</OutputName>
     <OutputType>Package</OutputType>
     <DefineSolutionProperties>false</DefineSolutionProperties>
     <WixTargetsPath Condition=" '$(WixTargetsPath)' == '' ">$(MSBuildExtensionsPath32)\Microsoft\WiX\v3.x\Wix.targets</WixTargetsPath>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
-    <OutputPath>..\..\bin\$(Platform)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
-    <DefineConstants>Debug;BUILD=Debug</DefineConstants>
-    <CompilerAdditionalOptions>
-    </CompilerAdditionalOptions>
-    <WixVariables>
-    </WixVariables>
+  <Import Project="..\..\Directory.Build.props" />
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <PdbOutputPath>$(IntermediateOutputPath)</PdbOutputPath>
+    <OutputName>TracExplorer-$(TracExplorerVersion)</OutputName>
+    <OutputPath Condition="'$(Configuration)' == 'Release'">$(TracExplorerRoot)dist\</OutputPath>
+    <DefineConstants>BUILD=$(Configuration);TracExplorerVersion=$(TracExplorerVersion)</DefineConstants>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
-    <OutputPath>..\..\bin\$(Platform)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
-    <DefineConstants>BUILD=Release</DefineConstants>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
-    <DefineConstants>Debug;BUILD=Debug</DefineConstants>
-    <CompilerAdditionalOptions>
-    </CompilerAdditionalOptions>
-    <WixVariables>
-    </WixVariables>
-    <OutputPath>..\..\bin\$(Platform)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath>obj\$(Platform)\$(Configuration)\</IntermediateOutputPath>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
-    <DefineConstants>BUILD=Release</DefineConstants>
-    <OutputPath>..\..\bin\$(Platform)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath>obj\$(Platform)\$(Configuration)\</IntermediateOutputPath>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);Debug</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="StructureFragment64.wxs" />
@@ -59,22 +41,20 @@
       <Name>TracExplorer.Common</Name>
       <Project>{a2c1f604-df0d-4514-a2b0-8e2c30907f05}</Project>
       <Private>True</Private>
+      <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
       <SetPlatform>Platform=AnyCPU</SetPlatform>
     </ProjectReference>
     <ProjectReference Include="..\TracExplorer.TSVNTrac\TracExplorer.TSVNTrac.csproj">
       <Name>TracExplorer.TSVNTrac</Name>
       <Project>{7be482d5-18f8-4234-85c8-a65298b21a64}</Project>
       <Private>True</Private>
+      <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
       <SetPlatform>Platform=AnyCPU</SetPlatform>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes.wxi" />
   </ItemGroup>
-  <Import Project="..\..\build\Version.props" />
-  <PropertyGroup>
-    <DefineConstants>$(DefineConstants);TracExplorerVersion=$(TracExplorerVersion)</DefineConstants>
-  </PropertyGroup>
   <Import Project="$(WixTargetsPath)" />
   <Target Name="ReadTsvnTracAssemblyIdentity" BeforeTargets="Compile" DependsOnTargets="ResolveProjectReferences">
     <ItemGroup>

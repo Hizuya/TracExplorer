@@ -27,15 +27,15 @@ configuring multiple Trac servers, working with tickets, and editing wiki pages.
 - Build `src/TracExplorer2026.sln`.
 - Uses Windows PowerShell to generate version information.
 - Uses [Kveer.XmlRPC 1.3.1](https://github.com/LordVeovis/xmlrpc), included in `ext/kveer.xmlrpc/`.
-- Uses [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) to build the MSI. The `wix314-binaries.zip` distribution is sufficient.
+- Release builds download [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) to `obj/` when needed.
 
-The solution builds the VSTrac VSIX. Build `src/Installer/Installer.wixproj`
-separately for an x86 or x64 TSVNTrac MSI.
+The solution builds the VSTrac VSIX. A Release build also writes the
+versioned TSVNTrac MSI to `dist/`.
 
 ## Release procedure
 
 Update the release version in `build/Version.props`. Build the VSIX and the
-x86 and x64 MSI packages from the release tag.
+versioned MSI from the release tag.
 
 ## Debugging
 
