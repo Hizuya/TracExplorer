@@ -1,0 +1,15 @@
+<Include>
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\Implemented Categories\{3494FA92-B139-4730-9591-01135D5E7831}" Value="" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="Class" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="Assembly" Value="$(var.TsvnTracAssemblyIdentity)" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="CodeBase" Value="file:///[INSTALL_BIN]$(var.TsvnTracFileName)" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32" Value="mscoree.dll" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32" Name="ThreadingModel" Value="Both" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32" Name="Class" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32" Name="Assembly" Value="$(var.TsvnTracAssemblyIdentity)" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\InprocServer32" Name="CodeBase" Value="file:///[INSTALL_BIN]$(var.TsvnTracFileName)" Type="string" Action="write" />
+  <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)\ProgId" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
+</Include>

@@ -11,9 +11,19 @@ configuring multiple Trac servers, working with tickets, and editing wiki pages.
 
 ## Installation
 
-- **VSTrac** — Install `TracExplorer.VSTrac.vsix` for Visual Studio 2026 (x64).
-- **TSVNTrac** — Install `TracExplorer.msi` for your Windows architecture.
-  The MSI requires .NET Framework 4.8 or later. Provider startup was verified with TortoiseSVN 1.15.0 (x64).
+Install `TracExplorer-<version>.msi`. In **Custom** setup, choose the
+TortoiseSVN integration, the Visual Studio integration, or both.
+The common libraries are installed with the selected integrations.
+
+Setup runs for the current Windows user and installs under
+`%LOCALAPPDATA%\Programs\TracExplorer`. Uninstall any TracExplorer version earlier than 0.3.0 or any different build
+of the same version before running setup. Close Visual Studio before
+installing or removing VSTrac.
+
+- **VSTrac** supports Visual Studio 2022 (17.14) and Visual Studio 2026 on x64.
+  The standalone `TracExplorer.VSTrac.vsix` is also available.
+- **TSVNTrac** requires .NET Framework 4.8 or later.
+  Provider startup was verified with TortoiseSVN 1.15.0 (x64).
 
 ## Usage
 
@@ -30,7 +40,7 @@ configuring multiple Trac servers, working with tickets, and editing wiki pages.
 - Release builds download [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) to `obj/` when needed.
 
 The solution builds the VSTrac VSIX. A Release build also writes the
-versioned TSVNTrac MSI to `dist/`.
+versioned MSI to `dist/` with both integrations.
 
 ## Release procedure
 

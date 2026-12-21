@@ -10,7 +10,7 @@
   <?endif?>
 
   <?define PackageKeywords="SourceCodeManagement;Bugtracking" ?>
-  <?define PackageDescription="Trac Integration for TortoiseSVN" ?>
+  <?define PackageDescription="Trac Integration for TortoiseSVN and Visual Studio" ?>
   <?define PackageComments="TracExplorer $(var.TracExplorerVersion)$(var.StatusVersionSuffix), $(var.BUILD)" ?>
 	<?define PackageManufacturer="Jan Linnenkohl" ?>
 	<?define TracExplorerOrg="http://tracexplorer.devjavu.com/"?>

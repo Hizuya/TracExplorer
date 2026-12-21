@@ -12,6 +12,8 @@
   <Import Project="..\..\Directory.Build.props" />
   <PropertyGroup>
     <InstallerPlatform>x64</InstallerPlatform>
+    <!-- ICE91 warns about per-machine installs, which this package explicitly disallows. -->
+    <SuppressIces>$(SuppressIces);ICE91</SuppressIces>
     <PdbOutputPath>$(IntermediateOutputPath)</PdbOutputPath>
     <OutputName>TracExplorer-$(TracExplorerVersion)</OutputName>
     <OutputPath Condition="'$(Configuration)' == 'Release'">$(TracExplorerRoot)dist\</OutputPath>
@@ -21,7 +23,6 @@
     <DefineConstants>$(DefineConstants);Debug</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="StructureFragment64.wxs" />
     <Compile Include="TracExplorer.wxs" />
     <Compile Include="StructureFragment.wxs" />
   </ItemGroup>
@@ -31,6 +32,9 @@
     </WixExtension>
     <WixExtension Include="WixUIExtension">
       <HintPath>$(WixExtDir)\WixUIExtension.dll</HintPath>
+    </WixExtension>
+    <WixExtension Include="WixVSExtension">
+      <HintPath>$(WixExtDir)\WixVSExtension.dll</HintPath>
     </WixExtension>
     <WixExtension Include="WixNetFxExtension">
       <HintPath>$(WixExtDir)\WixNetFxExtension.dll</HintPath>
@@ -51,11 +55,33 @@
       <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
       <SetPlatform>Platform=AnyCPU</SetPlatform>
     </ProjectReference>
+    <ProjectReference Include="..\TracExplorer.VSTrac\TracExplorer.VSTrac.csproj">
+      <Name>TracExplorer.VSTrac</Name>
+      <Project>{982475DE-0783-43B8-BF89-324366449D50}</Project>
+      <Private>True</Private>
+      <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
+      <SetPlatform>Platform=AnyCPU</SetPlatform>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes.wxi" />
+    <Content Include="TsvnTracComRegistration.wxi" />
   </ItemGroup>
   <Import Project="$(WixTargetsPath)" />
+  <Target Name="BuildInstallerActions" BeforeTargets="Compile">
+    <!-- Keep restore and build evaluations separate so restored NuGet targets are imported. -->
+    <MSBuild Projects="CustomActions\Installer.CustomActions.csproj"
+             Targets="Restore"
+             Properties="Configuration=$(Configuration);Platform=x64;RestoreProjectStyle=PackageReference" />
+    <MSBuild Projects="CustomActions\Installer.CustomActions.csproj"
+             Targets="BuildCustomActionPackage"
+             Properties="Configuration=$(Configuration);Platform=x64">
+      <Output TaskParameter="TargetOutputs" ItemName="InstallerCustomActions" />
+    </MSBuild>
+    <PropertyGroup>
+      <DefineConstants>$(DefineConstants);InstallerCustomActions=@(InstallerCustomActions)</DefineConstants>
+    </PropertyGroup>
+  </Target>
   <Target Name="ReadTsvnTracAssemblyIdentity" BeforeTargets="Compile" DependsOnTargets="ResolveProjectReferences">
     <ItemGroup>
       <TsvnTracAssembly Include="@(_ResolvedProjectReferencePaths)"

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?define Property_UpgradeCode = "be3717b5-4eac-4d7d-ba75-c5b0e3d83782" ?>
-<?define RTMProductVersion="0.0.0" ?>
+<?define FirstUserProfileVersion="0.3.0" ?>
 
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
      xmlns:netfx="http://schemas.microsoft.com/wix/NetFxExtension">
@@ -14,7 +14,8 @@
            UpgradeCode="$(var.Property_UpgradeCode)">
     
 		<Package Id="*" 
-             InstallerVersion="200" 
+             InstallerVersion="200"
+             InstallScope="perUser" InstallPrivileges="limited"
              Keywords="$(var.PackageKeywords)"
 		         Description="$(var.PackageDescription)"
 		         Comments="$(var.PackageComments)"
@@ -25,32 +26,68 @@
 		<Media Id="1" Cabinet="Installer.cab" EmbedCab="yes" />
 
     <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED"/>
+    <Condition Message="TracExplorer can only be installed for the current user.">NOT ALLUSERS</Condition>
 
     <Condition Message="This application requires .NET Framework 4.8 or later. Please install the .NET Framework then run this installer again.">
       <![CDATA[Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED]]>
     </Condition>
 
-    <!-- Prevent downgrading -->
+    <Property Id="TracExplorerVsixInstaller" Hidden="yes" />
+    <Property Id="TracExplorerFirstUserProfileVersion" Value="$(var.FirstUserProfileVersion)" />
+    <Binary Id="InstallerActions" SourceFile="$(var.InstallerCustomActions)" />
+    <CustomAction Id="FindLegacyTracExplorer" BinaryKey="InstallerActions"
+                  DllEntry="FindLegacyInstallation" Execute="immediate" Return="check" />
+    <CustomAction Id="RequireLegacyTracExplorerUninstalled"
+                  Error="TracExplorer earlier than $(var.FirstUserProfileVersion) is installed. Uninstall the older version in Settings > Apps > Installed apps, then run this installer again." />
+    <CustomAction Id="RequireDifferentTracExplorerBuildUninstalled"
+                  Error="A different build of TracExplorer $(var.TracExplorerVersion) is installed. Uninstall it in Settings > Apps > Installed apps, then run this installer again." />
+    <CustomAction Id="FindTracExplorerVisualStudio" BinaryKey="InstallerActions"
+                  DllEntry="FindVisualStudio" Execute="immediate" Return="check" />
+    <CustomAction Id="RequireTracExplorerFeature" Error="Select at least one TracExplorer integration to install." />
+    <CustomAction Id="RequireVSTracVisualStudio" Error="VSTrac requires Visual Studio 2022 17.14 or Visual Studio 2026." />
+    <CustomAction Id="RequireVisualStudioClosed" BinaryKey="InstallerActions"
+                  DllEntry="RequireVisualStudioClosed" Execute="immediate" Return="check" />
+    <CustomAction Id="RemoveVSTracVsix" BinaryKey="InstallerActions"
+                  DllEntry="RemoveVSTracVsix" Execute="deferred" Impersonate="yes" Return="check" />
+    <CustomAction Id="RestoreVSTracVsix" BinaryKey="InstallerActions"
+                  DllEntry="RestoreVSTracVsix" Execute="rollback" Impersonate="yes" Return="ignore" />
+    <SetProperty Id="RemoveVSTracVsix" Value="Installer=[TracExplorerVsixInstaller]"
+                 Before="RemoveVSTracVsix" Sequence="execute"><![CDATA[TracExplorerVsixInstaller AND $VSTracVsix = 2 AND ?VSTracVsix > 2]]></SetProperty>
+    <SetProperty Id="RestoreVSTracVsix" Value="Installer=[TracExplorerVsixInstaller];Package=[#VSTracVsixFile]"
+                 Before="RestoreVSTracVsix" Sequence="execute"><![CDATA[TracExplorerVsixInstaller AND $VSTracVsix = 2 AND ?VSTracVsix > 2]]></SetProperty>
     <CustomAction Id="PreventDowngrading"
               Error="Newer version already installed." />
     
     <InstallExecuteSequence>
-      <!-- AppSearch must be done before RemoveExistingProducts and before FindRelatedProducts -->
-      <AppSearch Sequence="1"></AppSearch>
-      <LaunchConditions After="AppSearch" />
-      <RemoveExistingProducts After="InstallValidate"><![CDATA[PREVIOUSVERSIONSINSTALLED]]></RemoveExistingProducts>
+      <Custom Action="PreventDowngrading" After="FindRelatedProducts">NEWPRODUCTFOUND</Custom>
+      <Custom Action="FindLegacyTracExplorer" After="LaunchConditions">NOT Installed</Custom>
+      <Custom Action="RequireLegacyTracExplorerUninstalled" After="FindLegacyTracExplorer">NOT Installed AND TracExplorerLegacyInstallation</Custom>
+      <Custom Action="RequireDifferentTracExplorerBuildUninstalled" After="RequireLegacyTracExplorerUninstalled">NOT Installed AND DifferentTracExplorerBuildInstalled</Custom>
+      <Custom Action="FindTracExplorerVisualStudio" Before="CostInitialize">1</Custom>
+      <Custom Action="RequireTracExplorerFeature" After="CostFinalize"><![CDATA[NOT Installed AND &TSVNTrac <> 3 AND &VSTrac <> 3]]></Custom>
+      <Custom Action="RequireVSTracVisualStudio" After="RequireTracExplorerFeature"><![CDATA[&VSTrac = 3 AND NOT TracExplorerVsixInstaller]]></Custom>
+      <Custom Action="RequireVisualStudioClosed" Before="InstallValidate"><![CDATA[TracExplorerVsixInstaller AND ($VSTracVsix = 3 OR ($VSTracVsix = 2 AND ?VSTracVsix > 2))]]></Custom>
+      <RemoveExistingProducts After="InstallInitialize"><![CDATA[PREVIOUSVERSIONSINSTALLED]]></RemoveExistingProducts>
+      <Custom Action="RestoreVSTracVsix" Before="RemoveVSTracVsix"><![CDATA[TracExplorerVsixInstaller AND $VSTracVsix = 2 AND ?VSTracVsix > 2]]></Custom>
+      <Custom Action="RemoveVSTracVsix" Before="RemoveFiles"><![CDATA[TracExplorerVsixInstaller AND $VSTracVsix = 2 AND ?VSTracVsix > 2]]></Custom>
     </InstallExecuteSequence>
 
     <InstallUISequence>
+      <Custom Action="FindLegacyTracExplorer" After="LaunchConditions">NOT Installed</Custom>
+      <Custom Action="RequireLegacyTracExplorerUninstalled" After="FindLegacyTracExplorer">NOT Installed AND TracExplorerLegacyInstallation</Custom>
+      <Custom Action="RequireDifferentTracExplorerBuildUninstalled" After="RequireLegacyTracExplorerUninstalled">NOT Installed AND DifferentTracExplorerBuildInstalled</Custom>
+      <Custom Action="FindTracExplorerVisualStudio" Before="CostInitialize">1</Custom>
       <Custom Action="PreventDowngrading"
 		          After="FindRelatedProducts">NEWPRODUCTFOUND</Custom>
     </InstallUISequence>
 
     <Upgrade Id="$(var.Property_UpgradeCode)">
-      <!-- upgrade is flagged if current-install is newer than or equal to package - TODO: should make a dialog appear asking user to confirm downgrade.  -->
+      <!-- Block newer versions and only replace older user-profile versions. -->
       <UpgradeVersion Property="NEWPRODUCTFOUND" Minimum="$(var.TracExplorerVersion)" IncludeMinimum="no" OnlyDetect="yes" />
-      <!-- flag is set if the install will trigger an upgrade of an existing install -->
-      <UpgradeVersion Property="PREVIOUSVERSIONSINSTALLED" Maximum="$(var.TracExplorerVersion)" IncludeMaximum="no" />
+      <?if $(var.TracExplorerVersion) != "$(var.FirstUserProfileVersion)" ?>
+      <UpgradeVersion Property="PREVIOUSVERSIONSINSTALLED" Minimum="$(var.FirstUserProfileVersion)" IncludeMinimum="yes"
+                      Maximum="$(var.TracExplorerVersion)" IncludeMaximum="no" />
+      <?endif?>
     </Upgrade>
 
     <!-- Add/Remove Programs (ARP) related properties ................................ -->
@@ -63,33 +100,30 @@
     <Property Id="ARPNOREPAIR">1</Property>
     <Property Id="ARPURLINFOABOUT">$(var.TracExplorerOrg)</Property>
 
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLLOCATION]" After="CostFinalize" Sequence="execute" />
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLLOCATION"/>
     <UIRef Id="WixUI_Mondo" />
     <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
     <WixVariable Id="WixUIDialogBmp" Value="TracDialog.bmp" />
     <WixVariable Id="WixUIBannerBmp" Value="TracBanner.bmp" />
 
-    <Feature Id="Common" Title="Common" 
-             Description ="Common files"
-             Level="1" Absent="disallow" >
-      <ComponentRef Id="TracExplorer.Common.dll" />
-      <?if $(sys.BUILDARCH) = "x64" ?>
-        <ComponentRef Id="TracExplorer.Common.dll64" />
-        <ComponentRef Id="Kveer.XmlRPC.dll64"/>
-      <?endif?>
-      <ComponentRef Id="Kveer.XmlRPC.dll"/>
+    <Feature Id="TSVNTrac" Title="TortoiseSVN integration"
+             Description="Select Trac tickets from the TortoiseSVN commit dialog."
+             Level="1" Absent="allow" AllowAdvertise="no">
+      <ComponentRef Id="TracExplorer.Common.dll64" />
+      <ComponentRef Id="TracExplorer.TSVNTrac.dll64" />
+      <ComponentRef Id="TsvnTracCom32" />
+      <ComponentRef Id="Interop.BugTraqProvider.dll64" />
+      <ComponentRef Id="Kveer.XmlRPC.dll64" />
       <ComponentRef Id="KveerXmlRpcLicense" />
       <ComponentRef Id="ApplicationShortcut" />
-		</Feature>
-    <Feature Id="TSVNTrac" Title="Trac Provider for TortoiseSVN" 
-             Description ="Uses the IBugTraqProvider from TortoiseSVN to select Trac tickets in the commit dialog"
-             Level="1" Absent="allow">
-      <?if $(sys.BUILDARCH) = "x64" ?>
-        <ComponentRef Id="TracExplorer.TSVNTrac.dll64" />
-        <ComponentRef Id="Interop.BugTraqProvider.dll64"/>
-      <?endif?>
-      <ComponentRef Id="TracExplorer.TSVNTrac.dll" />
-      <ComponentRef Id="Interop.BugTraqProvider.dll"/>
+    </Feature>
+    <Feature Id="VSTrac" Title="Visual Studio integration"
+             Description="Add Trac Explorer to Visual Studio 2022 or Visual Studio 2026."
+             Level="1" Absent="allow" AllowAdvertise="no">
+      <Condition Level="0">NOT Installed AND NOT TracExplorerVsixInstaller</Condition>
+      <ComponentRef Id="VSTracVsix" />
+      <ComponentRef Id="ApplicationShortcut" />
     </Feature>
 	</Product>
 </Wix>

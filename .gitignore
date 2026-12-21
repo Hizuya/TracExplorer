@@ -6,6 +6,7 @@
 .vs/
 *.suo
 *.user
+/src/TracExplorer.VSTrac/Properties/launchSettings.json
 
 # Generated version information
 /src/GlobalAssemblyInfo.cs

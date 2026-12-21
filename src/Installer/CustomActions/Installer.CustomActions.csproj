@@ -1,0 +1,21 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <OutputType>Library</OutputType>
+    <AssemblyName>TracExplorer.InstallerActions</AssemblyName>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);https://api.nuget.org/v3/index.json</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="LegacyInstallationDetection.cs" />
+    <Compile Include="VisualStudioDetection.cs" />
+    <Content Include="CustomAction.config" />
+    <Reference Include="System" />
+    <PackageReference Include="WixToolset.Dtf.CustomAction" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Dtf.WindowsInstaller" Version="5.0.2" />
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Target Name="BuildCustomActionPackage"
+          DependsOnTargets="Build;PackCustomAction"
+          Returns="$(IntermediateOutputPath)$(TargetCAFileName)" />
+</Project>

@@ -17,11 +17,16 @@
     <StartProgram>$(DevEnvDir)devenv.exe</StartProgram>
     <StartArguments>/RootSuffix Exp</StartArguments>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(SolutionFileName)' == 'TracExplorer2026.sln'">
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.14.40265" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="18.5.38461" PrivateAssets="all" />
     <Reference Include="System.Design" />
     <ProjectReference Include="..\TracExplorer.Common\TracExplorer.Common.csproj" />
+    <ProjectReference Include="..\TracExplorer.TSVNTrac\TracExplorer.TSVNTrac.csproj" ReferenceOutputAssembly="false" />
+    <Content Include="..\..\ext\kveer.xmlrpc\LICENSE" Link="LICENSE" IncludeInVSIX="true" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="VSPackage.resx">
@@ -34,4 +39,5 @@
   </ItemGroup>
 
   <Target Name="GetVsixVersion" Outputs="$(TracExplorerBinaryVersion)" />
+  <Import Project="..\..\build\Installer.targets" />
 </Project>

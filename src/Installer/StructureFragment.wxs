@@ -1,56 +1,66 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
-     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
-  <?include Includes.wxi?>
-	<Fragment Id="StructureFragment">
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension"
+     xmlns:vs="http://schemas.microsoft.com/wix/VSExtension">
+  <?define TsvnTracClsid="{05BC2E49-E116-44E3-BF43-DD90EEC031DD}" ?>
+  <?define TsvnTracFileName="TracExplorer.TSVNTrac.dll" ?>
+  <Fragment Id="StructureFragment">
     <Directory Id="TARGETDIR" Name="SourceDir">
-      <Directory Id="ProgramFilesFolder">
-        <Directory Id="INSTALLLOCATION" Name="TracExplorer">
-          <Directory Id="INSTALL_BIN" Name="bin">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="UserProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLLOCATION" Name="TracExplorer">
+            <Directory Id="INSTALL_BIN" Name="bin" />
           </Directory>
         </Directory>
       </Directory>
       <Directory Id="ProgramMenuFolder">
-        <Directory Id="ApplicationProgramsFolder" Name="TracExplorer"/>
+        <Directory Id="ApplicationProgramsFolder" Name="TracExplorer" />
       </Directory>
     </Directory>
 
     <DirectoryRef Id="INSTALL_BIN">
-      <Component Id="TracExplorer.Common.dll" Guid="C3E3A6E6-23AC-4a73-8220-5503D9946110" Win64="no">
-        <File Id="TracExplorer.Common.dll" Source="$(var.TracExplorer.Common.TargetPath)" KeyPath="yes" Checksum="yes"/>
+      <Component Id="TracExplorer.Common.dll64" Guid="fa4ddab1-fcd6-4333-a23e-b574e2a13598" Win64="yes">
+        <File Id="TracExplorer.Common.dll64" Source="$(var.TracExplorer.Common.TargetPath)" Checksum="yes"/>
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Common" Value="1" Type="integer" KeyPath="yes" />
       </Component>
-      <Component Id="TracExplorer.TSVNTrac.dll" Guid="9B906EC1-5E59-41f9-A245-21271A746319" Win64="no">
-        <File Id="TracExplorer.TSVNTrac.dll" Source="$(var.TracExplorer.TSVNTrac.TargetPath)" KeyPath="yes" Checksum="yes" />
-        <RegistryValue Root="HKCR" Key="TracExplorer.TSVNTrac.TracProvider" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write"/>
-        <RegistryValue Root="HKCR" Key="TracExplorer.TSVNTrac.TracProvider\CLSID" Value="{05BC2E49-E116-44E3-BF43-DD90EEC031DD}" Type="string" Action="write"/>
+      <Component Id="TracExplorer.TSVNTrac.dll64" Guid="0d25a0cd-638e-4278-9d7b-c7825495662a" Win64="yes">
+        <File Id="TracExplorer.TSVNTrac.dll64" Name="$(var.TsvnTracFileName)" Source="$(var.TracExplorer.TSVNTrac.TargetPath)" Checksum="yes" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\TracExplorer.TSVNTrac.TracProvider" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write"/>
+        <RegistryValue Root="HKCU" Key="Software\Classes\TracExplorer.TSVNTrac.TracProvider\CLSID" Value="$(var.TsvnTracClsid)" Type="string" Action="write"/>
 
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Value="" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\Implemented Categories\{3494FA92-B139-4730-9591-01135D5E7831}" Value="" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="Class" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="Assembly" Value="$(var.TsvnTracAssemblyIdentity)" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32\$(var.TsvnTracAssemblyVersion)" Name="CodeBase" Value="file:///[#TracExplorer.TSVNTrac.dll]" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32" Value="mscoree.dll" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32" Name="ThreadingModel" Value="Both" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32" Name="Class" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32" Name="Assembly" Value="$(var.TsvnTracAssemblyIdentity)" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32" Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\InprocServer32" Name="CodeBase" Value="file:///[#TracExplorer.TSVNTrac.dll]" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="CLSID\{05BC2E49-E116-44E3-BF43-DD90EEC031DD}\ProgId" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
-        <RegistryValue Root="HKCR" Key="Component Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" Name="0" Value=".NET Category" Type="string" Action="write" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
+        <?include TsvnTracComRegistration.wxi ?>
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Provider" Value="1" Type="integer" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallerBin" Directory="INSTALL_BIN" On="uninstall" />
       </Component>
-      <Component Id="Interop.BugTraqProvider.dll" Guid="1993FBD7-9018-4593-B555-D00E07330381" Win64="no">
-        <File Source="..\..\ext\tortoisesvn.net\Interop.BugTraqProvider.dll" KeyPath="yes" Checksum="yes"/>
+      <Component Id="Interop.BugTraqProvider.dll64" Guid="52d9cb94-499e-4864-bd72-9d9504cc040f" Win64="yes">
+        <File Id="Interop.BugTraqProvider.dll64" Source="..\..\ext\tortoisesvn.net\Interop.BugTraqProvider.dll" Checksum="yes"/>
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Interop" Value="1" Type="integer" KeyPath="yes" />
       </Component>
-      <Component Id="Kveer.XmlRPC.dll" Guid="31c8964f-22ac-47cf-9031-4b2349d514c9" Win64="no">
-        <File Source="..\..\ext\kveer.xmlrpc\Kveer.XmlRPC.dll" KeyPath="yes" Checksum="yes"/>
+      <Component Id="Kveer.XmlRPC.dll64" Guid="9a1874ae-e4c3-4b74-9864-02459c78bb77" Win64="yes">
+        <File Id="Kveer.XmlRPC.dll64" Source="..\..\ext\kveer.xmlrpc\Kveer.XmlRPC.dll" Checksum="yes"/>
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Kveer" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="TARGETDIR">
+      <Component Id="TsvnTracCom32" Guid="5d0811c1-c79c-4b14-862b-7bf0fd5865c3" Win64="no">
+        <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" KeyPath="yes" />
+        <?include TsvnTracComRegistration.wxi ?>
       </Component>
     </DirectoryRef>
 
     <DirectoryRef Id="INSTALLLOCATION">
-      <Component Id="KveerXmlRpcLicense" Guid="54d98cf2-3c05-44b6-9b8c-047191072927" Win64="no">
-        <File Id="KveerXmlRpcLicenseFile" Name="Kveer.XmlRPC-LICENSE.txt" Source="..\..\ext\kveer.xmlrpc\LICENSE" KeyPath="yes" />
+      <Component Id="KveerXmlRpcLicense" Guid="ee7e3883-a2e1-4f25-bbaf-1a15fc066fb1" Win64="yes">
+        <File Id="KveerXmlRpcLicenseFile" Name="Kveer.XmlRPC-LICENSE.txt" Source="..\..\ext\kveer.xmlrpc\LICENSE" />
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="KveerLicense" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+      <Component Id="VSTracVsix" Guid="0f6fd385-7a25-4b6f-8587-ada01a04078a" Win64="yes">
+        <File Id="VSTracVsixFile" Source="$(var.TracExplorer.VSTrac.TargetDir)TracExplorer.VSTrac.vsix">
+          <!-- The checked RemoveVSTracVsix action handles uninstallation. -->
+          <vs:VsixPackage PackageId="TracExplorer.VSTrac" VsixInstallerPathProperty="TracExplorerVsixInstaller" Permanent="yes" />
+        </File>
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="VSTracVsix" Value="1" Type="integer" KeyPath="yes" />
       </Component>
     </DirectoryRef>
 
@@ -61,7 +71,11 @@
                    Target="http://sourceforge.net/apps/trac/vstrac/wiki/"/>
         <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall"/>
         <RegistryValue Root="HKCU" Key="Software\TracExplorer" Name="installed" Type="integer" Value="1" KeyPath="yes"/>
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="InstallLocation" Value="[INSTALLLOCATION]" Type="string" />
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Version" Value="[ProductVersion]" Type="string" />
+        <RemoveFolder Id="RemoveInstallerLocation" Directory="INSTALLLOCATION" On="uninstall" />
+        <RemoveFolder Id="RemoveUserProgramsIfEmpty" Directory="UserProgramsFolder" On="uninstall" />
       </Component>
     </DirectoryRef>
-	</Fragment>
+  </Fragment>
 </Wix>
