@@ -80,9 +80,14 @@ namespace TracExplorer.Common
 
         private void lnkFilterHelp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            if (TracConnect != null)
+            try
             {
-                TracConnect.OpenBrowser("http://trac.edgewall.org/wiki/TracQuery#QueryLanguage"); //TODO: Place this in config somewhere?
+                if (TracConnect != null)
+                    TracConnect.OpenBrowser("http://trac.edgewall.org/wiki/TracQuery#QueryLanguage");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message);
             }
         }
 

@@ -6,6 +6,7 @@
     <Buttons>
       <Button guid="guidVSTracCommands" id="ShowExplorer" priority="0x0100" type="Button">
         <Parent guid="guidSHLMainMenu" id="IDG_VS_WNDO_OTRWNDWSEXPLORERS" />
+        <Icon guid="guidTracImages" id="TracIcon" />
         <Strings>
           <ButtonText>Trac Explorer</ButtonText>
           <CommandName>View.TracExplorer</CommandName>
@@ -13,12 +14,32 @@
           <CanonicalName>.View.TracExplorer</CanonicalName>
         </Strings>
       </Button>
+      <Button guid="guidVSTracCommands" id="LegacyShowExplorer" priority="0x0101" type="Button">
+        <Parent guid="guidSHLMainMenu" id="IDG_VS_WNDO_OTRWNDWSEXPLORERS" />
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <Strings>
+          <ButtonText>Trac Explorer</ButtonText>
+          <CommandName>TracExplorer.VSTrac.Connect.TracExplorer</CommandName>
+          <LocCanonicalName>.TracExplorer.VSTrac.Connect.TracExplorer</LocCanonicalName>
+          <CanonicalName>.TracExplorer.VSTrac.Connect.TracExplorer</CanonicalName>
+        </Strings>
+      </Button>
     </Buttons>
+    <Bitmaps>
+      <Bitmap guid="guidTracImages" href="Resources\trac_VS2008.bmp" usedList="TracIcon" />
+    </Bitmaps>
   </Commands>
+  <CommandPlacements>
+    <CommandPlacement guid="guidVSTracCommands" id="ShowExplorer" priority="0x0700">
+      <Parent guid="guidSHLMainMenu" id="IDG_VS_VIEW_WINDOWS" />
+    </CommandPlacement>
+  </CommandPlacements>
   <Symbols>
     <GuidSymbol name="guidVSTracPackage" value="{DF2F01E5-5DF4-4AF0-8C2A-C5DFBFE9B0B9}" />
     <GuidSymbol name="guidVSTracCommands" value="{2E2280B8-E27E-48E7-A2C1-A8B62BACE5F4}">
       <IDSymbol name="ShowExplorer" value="0x0100" />
+      <IDSymbol name="LegacyShowExplorer" value="0x0101" />
     </GuidSymbol>
+    <GuidSymbol name="guidTracImages" value="{46B4F9BC-5C3C-4897-985A-EE6D04BB4C40}"><IDSymbol name="TracIcon" value="1" /></GuidSymbol>
   </Symbols>
 </CommandTable>

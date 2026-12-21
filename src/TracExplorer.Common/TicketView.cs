@@ -51,6 +51,8 @@ namespace TracExplorer.Common
         public TicketView()
         {
             InitializeComponent();
+            bgwTickets.WorkerReportsProgress = true;
+            bgwTickets.ProgressChanged += bgwTickets_ProgressChanged;
         } 
         #endregion
 
@@ -166,70 +168,59 @@ namespace TracExplorer.Common
         private void bgwTickets_DoWork(object sender, DoWorkEventArgs e)
         {
 
-            try
+            ITrac trac = TracCommon.GetTrac(ServerDetails);
+
+            // Trac's max=0 disables pagination. Some versions return the same
+            // first page for every page number when the result fits on one page.
+            string filter = TicketDefinition.Filter ?? "";
+            string query = string.IsNullOrEmpty(filter) ? "max=0" : filter + "&max=0";
+            ((BackgroundWorker)sender).ReportProgress(0);
+            int[] tickets = trac.queryTickets(query);
+
+            List<MulticallItem> ticketItems = new List<MulticallItem>();
+
+            foreach (int id in tickets)
+                ticketItems.Add(new MulticallItem("ticket.get", new string[] { id.ToString() }));
+
+            ((BackgroundWorker)sender).ReportProgress(1);
+            object[] results = ticketItems.Count == 0 ? new object[0] : trac.multicall(ticketItems.ToArray());
+
+            // convert
+            SortableBindingList<Ticket> ticketArr = new SortableBindingList<Ticket>();
+
+            foreach (object[] result in results)
             {
-                ITrac trac = TracCommon.GetTrac(ServerDetails);
+                object[] items = result[0] as object[];
+                XmlRpcStruct attributes = items[3] as XmlRpcStruct;
 
-                List<int> tickets = new List<int>();
+                Ticket t = new Ticket();
 
-                try
-                {
-                    for (int i = 1; i < 1000; i++)///TODO: replace 1000 by number of tickets/100
-                        tickets.AddRange(trac.queryTickets(string.Format("{0}&page={1}", TicketDefinition.Filter, i)));
-                }
-                catch (XmlRpcFaultException)
-                {
-                    //There are no more pages left to fetch   
-                }
+                t.Id = int.Parse(items[0].ToString());
+                t.Created = ParseDate(items[1]);
+                t.LastModified = ParseDate(items[2]);
 
-                List<MulticallItem> ticketItems = new List<MulticallItem>();
+                t.Status = (string)attributes["status"];
+                t.Description = (string)attributes["description"];
+                t.Reporter = (string)attributes["reporter"];
+                t.CC = (string)attributes["cc"];
+                t.Resolution = (string)attributes["resolution"];
+                t.Component = (string)attributes["component"];
+                t.Summary = (string)attributes["summary"];
+                t.Priority = (string)attributes["priority"];
+                t.Keywords = (string)attributes["keywords"];
+                t.Version = (string)attributes["version"];
+                t.Milestone = (string)attributes["milestone"];
+                t.Owner = (string)attributes["owner"];
+                t.TicketType = (string)attributes["type"];
+                t.Severity = (string)attributes["severity"];
 
-                foreach (int id in tickets)
-                    ticketItems.Add(new MulticallItem("ticket.get", new string[] { id.ToString() }));
+                t.Icon = string.IsNullOrEmpty(t.Resolution) ? Resources.newticket : Resources.closedticket;
 
-                object[] results = trac.multicall(ticketItems.ToArray());
-
-                // convert
-                SortableBindingList<Ticket> ticketArr = new SortableBindingList<Ticket>();
-
-                foreach (object[] result in results)
-                {
-                    object[] items = result[0] as object[];
-                    XmlRpcStruct attributes = items[3] as XmlRpcStruct;
-
-                    Ticket t = new Ticket();
-
-                    t.Id = int.Parse(items[0].ToString());
-                    t.Created = ParseDate(items[1]);
-                    t.LastModified = ParseDate(items[2]);
-
-                    t.Status = (string)attributes["status"];
-                    t.Description = (string)attributes["description"];
-                    t.Reporter = (string)attributes["reporter"];
-                    t.CC = (string)attributes["cc"];
-                    t.Resolution = (string)attributes["resolution"];
-                    t.Component = (string)attributes["component"];
-                    t.Summary = (string)attributes["summary"];
-                    t.Priority = (string)attributes["priority"];
-                    t.Keywords = (string)attributes["keywords"];
-                    t.Version = (string)attributes["version"];
-                    t.Milestone = (string)attributes["milestone"];
-                    t.Owner = (string)attributes["owner"];
-                    t.TicketType = (string)attributes["type"];
-                    t.Severity = (string)attributes["severity"];
-
-                    t.Icon = string.IsNullOrEmpty(t.Resolution) ? Resources.newticket : Resources.closedticket;
-
-                    ticketArr.Add(t);
-                }
-
-                e.Result = ticketArr;
-
+                ticketArr.Add(t);
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+
+            e.Result = ticketArr;
+
         }
 
         /// <summary>
@@ -247,9 +238,18 @@ namespace TracExplorer.Common
                 return new DateTime(1970, 1, 1, 0, 0, 0, 0).AddSeconds((int)value); // convert from unit timestamp
         }
 
+        private void bgwTickets_ProgressChanged(object sender, ProgressChangedEventArgs e)
+        {
+            lblResults.Text = e.ProgressPercentage == 0 ? "Searching..." : "Loading ticket details...";
+        }
         private void bgwTickets_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (e.Result != null)
+            if (e.Error != null)
+            {
+                lblResults.Text = "Error refreshing. Please check server connection and try again.";
+                MessageBox.Show(this, e.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            else if (e.Result != null)
             {
                 allTickets = e.Result as SortableBindingList<Ticket>;
                 dataGridView1.AutoGenerateColumns = false;

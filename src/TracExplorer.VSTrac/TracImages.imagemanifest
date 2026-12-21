@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageManifest xmlns="http://schemas.microsoft.com/VisualStudio/ImageManifestSchema/2014">
+  <Images>
+    <Image Guid="{46B4F9BC-5C3C-4897-985A-EE6D04BB4C40}" ID="1">
+      <Source Uri="/TracExplorer.VSTrac;Component/Resources/trac.png" />
+    </Image>
+  </Images>
+</ImageManifest>

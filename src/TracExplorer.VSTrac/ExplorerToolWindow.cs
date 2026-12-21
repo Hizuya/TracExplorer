@@ -14,6 +14,7 @@ namespace TracExplorer.VSTrac
 
         public ExplorerToolWindow()
         {
+            BitmapImageMoniker = new Microsoft.VisualStudio.Imaging.Interop.ImageMoniker { Guid = new Guid("46B4F9BC-5C3C-4897-985A-EE6D04BB4C40"), Id = 1 };
             Caption = "Trac Explorer";
             host = new WindowsFormsHost
             {
@@ -25,14 +26,13 @@ namespace TracExplorer.VSTrac
         void ITracConnect.OpenBrowser(string url)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            VsShellUtilities.OpenSystemBrowser(url);
+            VSTracPackage.Instance.OpenBrowser(url);
         }
 
         void ITracConnect.CreateTicketWindow(ServerDetails server, TicketQueryDefinition query, string guid)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            MessageBox.Show(host.Child, "Ticket query windows are not yet available in this extension.",
-                Caption, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            VSTracPackage.Instance.CreateTicketWindow(server, query, this);
         }
 
         protected override void Dispose(bool disposing)

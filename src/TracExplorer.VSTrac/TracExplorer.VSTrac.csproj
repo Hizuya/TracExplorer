@@ -38,6 +38,10 @@
     </VSCTCompile>
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Resources\trac.png" />
+    <Content Include="TracImages.imagemanifest" IncludeInVSIX="true" />
+  </ItemGroup>
   <Target Name="GetVsixVersion" Outputs="$(TracExplorerBinaryVersion)" />
   <Import Project="..\..\build\Installer.targets" />
 </Project>

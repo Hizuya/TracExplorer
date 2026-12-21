@@ -501,20 +501,33 @@ namespace TracExplorer.Common
 
         private void btnQueryOpen_Click(object sender, EventArgs e)
         {
-            TicketNode node = treeTrac.SelectedNode as TicketNode;
-
-            TracConnect.CreateTicketWindow(node.ServerDetails, node.TicketDefinition, null);
+            try
+            {
+                TicketNode node = treeTrac.SelectedNode as TicketNode;
+                TracConnect.CreateTicketWindow(node.ServerDetails, node.TicketDefinition, null);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message);
+            }
         }
         #endregion
 
         #region Double Click Handlers
         private void WikiPageDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
         {
-            WikiPageNode wikiPageNode = e.Node as WikiPageNode;
-            ServerNode serverNode = e.Node.Parent.Parent as ServerNode;
+            try
+            {
+                WikiPageNode wikiPageNode = e.Node as WikiPageNode;
+                ServerNode serverNode = e.Node.Parent.Parent as ServerNode;
 
-            string UrlEncoded = HttpUtility.UrlPathEncode(wikiPageNode.Text);
-            TracConnect.OpenBrowser(serverNode.ServerDetails.WikiPageUrl(UrlEncoded));
+                string UrlEncoded = HttpUtility.UrlPathEncode(wikiPageNode.Text);
+                TracConnect.OpenBrowser(serverNode.ServerDetails.WikiPageUrl(UrlEncoded));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         private void TicketDoubleClick(object sender, TreeNodeMouseClickEventArgs e)
