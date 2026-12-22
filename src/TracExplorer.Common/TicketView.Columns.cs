@@ -305,6 +305,7 @@ namespace TracExplorer.Common
         private void DisposeColumnCustomization()
         {
             SaveColumnSettings();
+            if (countToolTip != null) countToolTip.Dispose();
             if (columnSaveTimer != null) columnSaveTimer.Dispose();
             if (columnMenu != null) columnMenu.Dispose();
         }

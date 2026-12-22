@@ -50,6 +50,180 @@ namespace TracExplorer.CommonTest
         }
 
         [TestMethod]
+        public void SearchBoxGrowsAndShrinksWithWindow()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false, Width = 700 })
+                    using (var view = new TicketView { Dock = DockStyle.Fill })
+                    {
+                        form.Controls.Add(view);
+                        form.Show();
+                        var search = Field<ToolStripTextBox>(view, "searchTextBox");
+                        var server = Field<ToolStripTextBox>(view, "cmbServer");
+                        server.Text = "https://trac.example.com/projects/example/";
+                        view.GetType().GetMethod("UpdateServerWidth", PrivateInstance).Invoke(view, null);
+                        Application.DoEvents();
+                        int narrowWidth = search.Width;
+                        form.Width = 1000;
+                        Application.DoEvents();
+                        int wideWidth = search.Width;
+                        Assert.IsTrue(wideWidth > narrowWidth, "Search should grow as the window widens.");
+                        form.Width = 700;
+                        Application.DoEvents();
+                        Assert.AreEqual(narrowWidth, search.Width);
+                        Assert.IsTrue(search.Width > 0);
+                        Assert.IsTrue(Field<Label>(view, "countLabel").Padding.Left > 0);
+                        form.Close();
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void CountsStayInFrontWhenSearchChangesDigitCount()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false, Width = 900 })
+                    using (var view = new TicketView { Dock = DockStyle.Fill })
+                    {
+                        view.SelectionItems = new SortableBindingList<string>();
+                        view.SelectionItems.Add("fixed");
+                        form.Controls.Add(view);
+                        form.Show();
+                        var tickets = new SortableBindingList<Ticket>();
+                        for (int i = 1; i <= 15; i++)
+                            tickets.Add(new Ticket { Id = i, Summary = "Ticket", Selection = i == 1 ? "fixed" : null });
+                        view.GetType().GetField("allTickets", PrivateInstance).SetValue(view, tickets);
+                        var search = Field<ToolStripTextBox>(view, "searchTextBox");
+                        search.Text = "#1";
+                        Application.DoEvents();
+                        var message = Field<Label>(view, "lblResults");
+                        var count = Field<Label>(view, "countLabel");
+                        Assert.IsTrue(count.Parent.Controls.GetChildIndex(count) < count.Parent.Controls.GetChildIndex(message));
+                        int ticketRight = count.PointToScreen(System.Drawing.Point.Empty).X + count.Width;
+                        Assert.AreEqual("Selected: 1   Tickets: 1/15", count.Text);
+                        Field<ToolStripButton>(view, "clearSearchButton").PerformClick();
+                        Application.DoEvents();
+                        Assert.AreEqual("Selected: 1   Tickets: 15/15", count.Text);
+                        Assert.AreEqual(ticketRight, count.PointToScreen(System.Drawing.Point.Empty).X + count.Width);
+                        Assert.IsTrue(count.Parent.Controls.GetChildIndex(count) < count.Parent.Controls.GetChildIndex(message));
+                        form.Close();
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void SearchRetainsSortAndHiddenSelectionsAcrossReload()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false, Width = 900 })
+                    using (var view = new TicketView { Dock = DockStyle.Fill })
+                    {
+                        view.SelectionItems = new SortableBindingList<string>();
+                        view.SelectionItems.Add("fixes");
+                        form.Controls.Add(view);
+                        form.Show();
+                        view.GetType().GetMethod("InitSelection", PrivateInstance).Invoke(view, null);
+                        var grid = Field<DataGridView>(view, "dataGridView1");
+                        grid.DataError += delegate(object sender, DataGridViewDataErrorEventArgs e) { e.ThrowException = true; };
+                        grid.AutoGenerateColumns = false;
+                        var first = new Ticket { Id = 10, Summary = "alpha", Description = "Hidden Needle", Selection = "fixes" };
+                        var second = new Ticket { Id = 20, Summary = "beta", Owner = "NEEDLE" };
+                        var tickets = new SortableBindingList<Ticket>();
+                        tickets.Add(first);
+                        tickets.Add(second);
+                        view.GetType().GetField("allTickets", PrivateInstance).SetValue(view, tickets);
+                        Bind(view, tickets);
+                        grid.Sort(grid.Columns["colId"], ListSortDirection.Descending);
+                        var search = Field<ToolStripTextBox>(view, "searchTextBox");
+                        search.Text = "needle";
+                        Assert.AreEqual(2, grid.Rows.Count);
+                        Assert.AreEqual(20, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        Assert.AreEqual("Selected: 1   Tickets: 2/2", Field<Label>(view, "countLabel").Text);
+                        var countLabel = Field<Label>(view, "countLabel");
+                        Application.DoEvents();
+                        var messagePanel = Field<Panel>(view, "panel3");
+                        Assert.IsTrue(messagePanel.Height >= countLabel.Height, string.Format("The message strip must show the count label: panel={0}, label={1}, text={2}", messagePanel.Size, countLabel.Size, countLabel.Text));
+                        Assert.IsTrue(countLabel.Height > 0 && countLabel.Bottom <= messagePanel.Height, "The ticket count must fit in the message strip.");
+                        var message = Field<Label>(view, "lblResults");
+                        message.Text = "Refreshing...";
+                        Application.DoEvents();
+                        Assert.IsTrue(message.Width > 0 && message.Height > 0, "The status message must have room to display.");
+                        Assert.IsTrue(messagePanel.Controls.GetChildIndex(countLabel) < messagePanel.Controls.GetChildIndex(message),
+                            "Counts must be in front of the status message.");
+                        message.Text = "";
+                        int right = countLabel.PointToScreen(System.Drawing.Point.Empty).X + countLabel.Width;
+                        grid.Rows[1].Cells["colSelection"].Value = null;
+                        Application.DoEvents();
+                        Assert.AreEqual("Tickets: 2/2", countLabel.Text);
+                        Assert.AreEqual(right, countLabel.PointToScreen(System.Drawing.Point.Empty).X + countLabel.Width);
+                        grid.Rows[1].Cells["colSelection"].Value = "fixes";
+                        Application.DoEvents();
+                        Assert.AreEqual("Selected: 1   Tickets: 2/2", countLabel.Text);
+                        Assert.AreEqual(right, countLabel.PointToScreen(System.Drawing.Point.Empty).X + countLabel.Width);
+                        search.Text = "#20";
+                        Assert.AreEqual(1, grid.Rows.Count);
+                        Assert.AreEqual(20, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        Assert.AreEqual(1, view.SelectedTickets().Count);
+                        Assert.AreSame(first, view.SelectedTickets()[0]);
+                        Assert.AreEqual("Selected: 1   Tickets: 1/2", countLabel.Text);
+                        search.Text = "#999999999999999999999";
+                        Assert.AreEqual(0, grid.Rows.Count);
+                        search.Text = "#2x";
+                        Assert.AreEqual(0, grid.Rows.Count);
+                        search.Text = "fixes";
+                        Assert.AreEqual(1, grid.Rows.Count);
+                        Assert.AreSame(first, grid.Rows[0].DataBoundItem);
+                        grid.Rows[0].Cells["colSelection"].Value = null;
+                        Application.DoEvents();
+                        Assert.AreEqual(0, grid.Rows.Count, "Editing Selection should remove a row that no longer matches.");
+                        search.Text = "needle";
+                        var reloaded = new SortableBindingList<Ticket>();
+                        reloaded.Add(new Ticket { Id = 30, Summary = "needle" });
+                        reloaded.Add(new Ticket { Id = 40, Description = "NEEDLE" });
+                        view.GetType().GetMethod("bgwTickets_RunWorkerCompleted", PrivateInstance).Invoke(view,
+                            new object[] { null, new RunWorkerCompletedEventArgs(reloaded, null, false) });
+                        Assert.AreEqual("needle", search.Text);
+                        Assert.AreEqual(2, grid.Rows.Count);
+                        Assert.AreEqual(40, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        Assert.AreEqual("Tickets: 2/2", countLabel.Text);
+                        Field<ToolStripButton>(view, "clearSearchButton").PerformClick();
+                        Assert.AreEqual("", search.Text);
+                        form.Close();
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
         public void GridRemainsUnbufferedDuringResizingAndHeaderInteractions()
         {
             Exception failure = null;

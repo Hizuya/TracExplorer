@@ -22,6 +22,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using CookComputing.XmlRpc;
@@ -42,6 +43,11 @@ namespace TracExplorer.Common
         private TicketQueryDefinition ticketDefinition;
         private SortableBindingList<string> selectionItems;
         private object parentWindow;
+        private ToolStripButton clearSearchButton;
+        private Label countLabel;
+        private ToolTip countToolTip;
+        private bool selectionSearchPending;
+        private bool updatingToolbarWidths;
         #endregion
 
         public delegate void TicketQueryUpdateEvent(object sender, TicketQueryArgs e);
@@ -53,6 +59,9 @@ namespace TracExplorer.Common
             InitializeComponent();
             DoubleBuffered = true;
             InitializeColumnCustomization();
+            InitializeSearchControls();
+            dataGridView1.CellValueChanged += dataGridView1_CellValueChanged;
+            dataGridView1.CurrentCellDirtyStateChanged += dataGridView1_CurrentCellDirtyStateChanged;
             dataGridView1.CellFormatting += dataGridView1_CellFormatting;
             dataGridView1.CellToolTipTextNeeded += dataGridView1_CellToolTipTextNeeded;
             bgwTickets.WorkerReportsProgress = true;
@@ -132,7 +141,8 @@ namespace TracExplorer.Common
             cmbTicketQuery.Enabled = false;
             searchLabel.Enabled = false;
             searchTextBox.Enabled = false;
-            searchTextBox.Text = "";
+            clearSearchButton.Enabled = false;
+            btnRefresh.Enabled = false;
             if (!bgwTickets.IsBusy) 
  	        {
                 bgwTickets.RunWorkerAsync();
@@ -146,29 +156,32 @@ namespace TracExplorer.Common
 
         private void UpdateServerWidth()
         {
-            int desiredWidth = TextRenderer.MeasureText(cmbServer.Text, cmbServer.Font).Width + 20;
-            int minimumWidth = TextRenderer.MeasureText("MMMMMMMM", cmbServer.Font).Width;
-            int availableWidth = toolStrip1.ClientSize.Width - btnRefresh.Width - toolStripSeparator1.Width
-                - cmbTicketQuery.Width - searchTextBox.Width - searchLabel.Width - 35;
-            int width = Math.Max(minimumWidth, Math.Min(desiredWidth, availableWidth));
-            if (cmbServer.Width != width)
-                cmbServer.Width = width;
+            if (updatingToolbarWidths) return;
+            updatingToolbarWidths = true;
+            try
+            {
+                int desiredServerWidth = TextRenderer.MeasureText(cmbServer.Text, cmbServer.Font).Width + 20;
+                int minimumServerWidth = TextRenderer.MeasureText("MMMMMMMM", cmbServer.Font).Width;
+                int maximumServerWidth = TextRenderer.MeasureText("MMMMMMMMMMMMMMMMMMMM", cmbServer.Font).Width;
+                int minimumSearchWidth = (int)Math.Round(100.0 * toolStrip1.DeviceDpi / 96.0);
+                int availableWidth = toolStrip1.ClientSize.Width - btnRefresh.Width - toolStripSeparator1.Width
+                    - cmbTicketQuery.Width - searchLabel.Width - (clearSearchButton == null ? 0 : clearSearchButton.Width) - 35;
+                int serverWidth = Math.Max(minimumServerWidth, Math.Min(Math.Min(desiredServerWidth, maximumServerWidth),
+                    availableWidth - minimumSearchWidth));
+                int searchWidth = Math.Max(minimumSearchWidth, availableWidth - serverWidth);
+                if (cmbServer.Width != serverWidth) cmbServer.Width = serverWidth;
+                if (searchTextBox.Width != searchWidth) searchTextBox.Width = searchWidth;
+            }
+            finally { updatingToolbarWidths = false; }
         }
 
         public List<Ticket> SelectedTickets()
         {
-            List<Ticket> TicketList = new List<Ticket>();
-
-            for (int i = 0; i < dataGridView1.RowCount; i++)
-            {
-                Ticket ticket = (Ticket)dataGridView1.Rows[i].DataBoundItem;
-
-                if (ticket.Selection != null && ticket.Selection.Length != 0)
-                {
-                    TicketList.Add(ticket);
-                }
-            }
-            return TicketList;
+            dataGridView1.EndEdit();
+            List<Ticket> tickets = new List<Ticket>();
+            foreach (Ticket ticket in allTickets)
+                if (!string.IsNullOrEmpty(ticket.Selection)) tickets.Add(ticket);
+            return tickets;
         }
 
         private void OpenInBrowser(int id)
@@ -274,9 +287,8 @@ namespace TracExplorer.Common
             {
                 allTickets = e.Result as SortableBindingList<Ticket>;
                 dataGridView1.AutoGenerateColumns = false;
-                BindTickets(allTickets);
-
-                lblResults.Text = string.Format("{0} Tickets returned", allTickets.Count);
+                ApplySearch();
+                lblResults.Text = "";
             }
             else
             {
@@ -286,6 +298,8 @@ namespace TracExplorer.Common
             cmbTicketQuery.Enabled = true;
             searchLabel.Enabled = true;
             searchTextBox.Enabled = true;
+            clearSearchButton.Enabled = true;
+            btnRefresh.Enabled = true;
         }
 
         private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -337,30 +351,145 @@ namespace TracExplorer.Common
             }
         }
 
+        private void InitializeSearchControls()
+        {
+            const string searchHint = "Search all text columns, including hidden columns. Use # followed by a number for an exact ticket ID.";
+            searchTextBox.AutoSize = false;
+            searchTextBox.ToolTipText = searchHint;
+            searchLabel.ToolTipText = searchHint;
+            clearSearchButton = new ToolStripButton("×");
+            clearSearchButton.Alignment = ToolStripItemAlignment.Right;
+            clearSearchButton.ToolTipText = "Clear search";
+            clearSearchButton.Click += delegate { searchTextBox.Clear(); searchTextBox.Focus(); };
+            toolStrip1.Items.Insert(toolStrip1.Items.IndexOf(searchTextBox), clearSearchButton);
+
+            countLabel = new Label { AutoSize = true, Dock = DockStyle.Right,
+                BackColor = panel3.BackColor, Padding = new Padding(16, 3, 4, 3) };
+            panel3.Controls.Add(countLabel);
+            countLabel.BringToFront();
+            lblResults.AutoSize = false;
+            lblResults.Dock = DockStyle.Fill;
+            lblResults.AutoEllipsis = true;
+            lblResults.Padding = new Padding(4, 3, 0, 3);
+            lblResults.Text = "";
+            panel3.MinimumSize = new System.Drawing.Size(0, Math.Max(lblResults.PreferredHeight,
+                countLabel.Font.Height + countLabel.Padding.Vertical));
+            countToolTip = new ToolTip();
+            countToolTip.SetToolTip(countLabel, "Selected: all selected tickets, including those hidden by search. Tickets: displayed / retrieved.");
+            UpdateCounts();
+            UpdateServerWidth();
+        }
+
         private void searchTextBox_TextChanged(object sender, EventArgs e)
         {
-            string searchText = searchTextBox.Text;
-            searchText = searchText.ToLowerInvariant();
+            ApplySearch();
+        }
 
-            if (searchText == "")
+        private void ApplySearch()
+        {
+            string searchText = searchTextBox.Text;
+            if (searchText.Length == 0)
             {
                 BindTickets(allTickets);
-                lblResults.Text = string.Format("{0} Tickets returned", allTickets.Count);
             }
             else
             {
-                searchTickets.Clear();
+                bool idSearch = searchText.Length > 1 && searchText[0] == '#';
+                for (int i = 1; idSearch && i < searchText.Length; i++)
+                    idSearch = searchText[i] >= '0' && searchText[i] <= '9';
+                int id = 0;
+                bool validId = idSearch && int.TryParse(searchText.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out id);
+                var properties = TypeDescriptor.GetProperties(typeof(Ticket));
+                var textProperties = new List<PropertyDescriptor>();
+                foreach (DataGridViewColumn column in dataGridView1.Columns)
+                {
+                    PropertyDescriptor property = properties.Find(column.DataPropertyName, false);
+                    if (property != null && property.PropertyType == typeof(string)) textProperties.Add(property);
+                }
+                var matches = new SortableBindingList<Ticket>();
                 foreach (Ticket ticket in allTickets)
                 {
-                    if (ticket.Summary.ToLowerInvariant().Contains(searchText))
-                    {
-                        searchTickets.Add(ticket);
-                    }
+                    bool match = idSearch && validId && ticket.Id == id;
+                    if (!idSearch)
+                        foreach (PropertyDescriptor property in textProperties)
+                        {
+                            string value = property.GetValue(ticket) as string;
+                            if (value != null && value.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                match = true;
+                                break;
+                            }
+                        }
+                    if (match) matches.Add(ticket);
                 }
+                searchTickets = matches;
                 BindTickets(searchTickets);
-                lblResults.Text = string.Format("{0} from {1} Tickets filtered", searchTickets.Count, allTickets.Count);
             }
+            UpdateCounts();
         }
+
+        private void UpdateCounts()
+        {
+            if (countLabel == null) return;
+            var displayed = dataGridView1.DataSource as SortableBindingList<Ticket>;
+            int selected = 0;
+            if (SelectionItems != null)
+                foreach (Ticket ticket in allTickets)
+                    if (!string.IsNullOrEmpty(ticket.Selection)) selected++;
+            string tickets = string.Format("Tickets: {0}/{1}", displayed == null ? 0 : displayed.Count, allTickets.Count);
+            countLabel.Text = selected > 0 ? string.Format("Selected: {0}   {1}", selected, tickets) : tickets;
+            if (panel3.MinimumSize.Height < countLabel.PreferredHeight)
+                panel3.MinimumSize = new System.Drawing.Size(0, countLabel.PreferredHeight);
+        }
+
+        private void dataGridView1_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (dataGridView1.IsCurrentCellDirty && dataGridView1.CurrentCell != null &&
+                dataGridView1.CurrentCell.OwningColumn == colSelection)
+                dataGridView1.CommitEdit(DataGridViewDataErrorContexts.Commit);
+        }
+
+        private bool MatchesCurrentSearch(Ticket ticket)
+        {
+            string search = searchTextBox.Text;
+            if (search.Length == 0) return true;
+            bool idSearch = search.Length > 1 && search[0] == '#';
+            for (int i = 1; idSearch && i < search.Length; i++)
+                idSearch = search[i] >= '0' && search[i] <= '9';
+            if (idSearch)
+            {
+                int id;
+                return int.TryParse(search.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out id) && ticket.Id == id;
+            }
+            var properties = TypeDescriptor.GetProperties(typeof(Ticket));
+            foreach (DataGridViewColumn column in dataGridView1.Columns)
+            {
+                PropertyDescriptor property = properties.Find(column.DataPropertyName, false);
+                if (property == null || property.PropertyType != typeof(string)) continue;
+                string value = property.GetValue(ticket) as string;
+                if (value != null && value.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
+            return false;
+        }
+
+        private void dataGridView1_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex != colSelection.Index || rebindingTickets) return;
+            UpdateCounts();
+            var ticket = dataGridView1.Rows[e.RowIndex].DataBoundItem as Ticket;
+            if (ticket == null || MatchesCurrentSearch(ticket) || selectionSearchPending || !IsHandleCreated) return;
+            selectionSearchPending = true;
+            BeginInvoke((MethodInvoker)delegate
+            {
+                selectionSearchPending = false;
+                if (IsDisposed || Disposing || bgwTickets.IsBusy || MatchesCurrentSearch(ticket)) return;
+                if (dataGridView1.DataSource != searchTickets || !searchTickets.Contains(ticket)) return;
+                dataGridView1.EndEdit();
+                dataGridView1.CurrentCell = null;
+                ApplySearch();
+            });
+        }
+
     }
 
     internal sealed class TicketColumnGrid : DataGridView
