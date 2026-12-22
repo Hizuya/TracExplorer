@@ -82,6 +82,14 @@ namespace TracExplorer.TSVNTrac
         private void MyIssuesForm_Load(object sender, EventArgs e)
         {
             UpdateButtonWidths();
+            TicketSelectorPlacement.Restore(this);
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (!e.Cancel)
+                TicketSelectorPlacement.Save(this);
         }
     }
     internal sealed class BufferedButtonPanel : FlowLayoutPanel
