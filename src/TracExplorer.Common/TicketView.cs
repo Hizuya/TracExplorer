@@ -51,6 +51,7 @@ namespace TracExplorer.Common
         public TicketView()
         {
             InitializeComponent();
+            DoubleBuffered = true;
             bgwTickets.WorkerReportsProgress = true;
             bgwTickets.ProgressChanged += bgwTickets_ProgressChanged;
         } 
@@ -121,6 +122,7 @@ namespace TracExplorer.Common
             InitSelection();
 
             cmbServer.ToolTipText = cmbServer.Text = serverDetails.ToString();
+            UpdateServerWidth();
             cmbTicketQuery.ToolTipText = cmbTicketQuery.Text = TicketDefinition.ToString();
 
             lblResults.Text = "Refreshing...";
@@ -132,6 +134,22 @@ namespace TracExplorer.Common
  	        {
                 bgwTickets.RunWorkerAsync();
             }
+        }
+
+        private void toolStrip1_SizeChanged(object sender, EventArgs e)
+        {
+            UpdateServerWidth();
+        }
+
+        private void UpdateServerWidth()
+        {
+            int desiredWidth = TextRenderer.MeasureText(cmbServer.Text, cmbServer.Font).Width + 20;
+            int minimumWidth = TextRenderer.MeasureText("MMMMMMMM", cmbServer.Font).Width;
+            int availableWidth = toolStrip1.ClientSize.Width - btnRefresh.Width - toolStripSeparator1.Width
+                - cmbTicketQuery.Width - searchTextBox.Width - searchLabel.Width - 35;
+            int width = Math.Max(minimumWidth, Math.Min(desiredWidth, availableWidth));
+            if (cmbServer.Width != width)
+                cmbServer.Width = width;
         }
 
         public List<Ticket> SelectedTickets()
@@ -321,4 +339,12 @@ namespace TracExplorer.Common
             }
         }
     }
+    internal sealed class BufferedTicketGrid : DataGridView
+    {
+        public BufferedTicketGrid()
+        {
+            DoubleBuffered = true;
+        }
+    }
+
 }

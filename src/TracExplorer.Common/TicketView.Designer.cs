@@ -33,10 +33,10 @@
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
             this.btnRefresh = new System.Windows.Forms.ToolStripButton();
             this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.cmbServer = new System.Windows.Forms.ToolStripComboBox();
+            this.cmbServer = new System.Windows.Forms.ToolStripTextBox();
             this.cmbTicketQuery = new System.Windows.Forms.ToolStripComboBox();
             this.toolStripContainer1 = new System.Windows.Forms.ToolStripContainer();
-            this.dataGridView1 = new System.Windows.Forms.DataGridView();
+            this.dataGridView1 = new BufferedTicketGrid();
             this.colSelection = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.selectionBindingSource = new System.Windows.Forms.BindingSource(this.components);
             this.colIcon = new System.Windows.Forms.DataGridViewImageColumn();
@@ -80,6 +80,7 @@
             // 
             this.toolStrip1.Dock = System.Windows.Forms.DockStyle.None;
             this.toolStrip1.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            this.toolStrip1.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.btnRefresh,
             this.toolStripSeparator1,
@@ -92,6 +93,7 @@
             this.toolStrip1.Padding = new System.Windows.Forms.Padding(0);
             this.toolStrip1.Size = new System.Drawing.Size(609, 26);
             this.toolStrip1.Stretch = true;
+            this.toolStrip1.SizeChanged += new System.EventHandler(this.toolStrip1_SizeChanged);
             this.toolStrip1.TabIndex = 0;
             // 
             // btnRefresh
@@ -111,8 +113,9 @@
             // 
             // cmbServer
             // 
+            this.cmbServer.AutoSize = false;
             this.cmbServer.AutoToolTip = true;
-            this.cmbServer.Enabled = false;
+            this.cmbServer.ReadOnly = true;
             this.cmbServer.Name = "cmbServer";
             this.cmbServer.Size = new System.Drawing.Size(250, 26);
             // 
@@ -153,7 +156,7 @@
             this.dataGridView1.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dataGridView1.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.dataGridView1.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dataGridView1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridView1.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colSelection,
             this.colIcon,
@@ -340,6 +343,7 @@
             // 
             // panel1
             // 
+            this.panel1.AutoSize = true;
             this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.panel1.Controls.Add(this.panel2);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
@@ -351,9 +355,10 @@
             // 
             // panel2
             // 
+            this.panel2.AutoSize = true;
             this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(172)))), ((int)(((byte)(168)))), ((int)(((byte)(153)))));
             this.panel2.Controls.Add(this.panel3);
-            this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel2.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel2.Location = new System.Drawing.Point(0, 1);
             this.panel2.Name = "panel2";
             this.panel2.Padding = new System.Windows.Forms.Padding(0, 1, 0, 1);
@@ -362,9 +367,10 @@
             // 
             // panel3
             // 
+            this.panel3.AutoSize = true;
             this.panel3.BackColor = System.Drawing.SystemColors.Info;
             this.panel3.Controls.Add(this.lblResults);
-            this.panel3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel3.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel3.Location = new System.Drawing.Point(0, 1);
             this.panel3.Name = "panel3";
             this.panel3.Size = new System.Drawing.Size(609, 21);
@@ -375,6 +381,7 @@
             this.lblResults.AutoSize = true;
             this.lblResults.Location = new System.Drawing.Point(4, 3);
             this.lblResults.Name = "lblResults";
+            this.lblResults.Padding = new System.Windows.Forms.Padding(0, 0, 0, 3);
             this.lblResults.Size = new System.Drawing.Size(94, 13);
             this.lblResults.TabIndex = 0;
             this.lblResults.Text = "0 Tickets returned";
@@ -412,7 +419,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(172)))), ((int)(((byte)(168)))), ((int)(((byte)(153)))));
             this.Controls.Add(this.toolStripContainer1);
-            this.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.Name = "TicketView";
             this.Padding = new System.Windows.Forms.Padding(1);
             this.Size = new System.Drawing.Size(611, 364);
@@ -441,12 +448,12 @@
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.ImageList imgTickets;
         private System.ComponentModel.BackgroundWorker bgwTickets;
-        private System.Windows.Forms.DataGridView dataGridView1;
+        private BufferedTicketGrid dataGridView1;
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Panel panel3;
         private System.Windows.Forms.Label lblResults;
         private System.Windows.Forms.BindingSource selectionBindingSource;
-        private System.Windows.Forms.ToolStripComboBox cmbServer;
+        private System.Windows.Forms.ToolStripTextBox cmbServer;
         private System.Windows.Forms.ToolStripComboBox cmbTicketQuery;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
         private System.Windows.Forms.DataGridViewComboBoxColumn colSelection;

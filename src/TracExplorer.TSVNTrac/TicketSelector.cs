@@ -37,6 +37,7 @@ namespace TracExplorer.TSVNTrac
         public TicketSelector(ServerDetails serverDetails, TicketQueryDefinition ticketDefinition, Selection selection)
         {
             InitializeComponent();
+            DoubleBuffered = true;
         
             ticketView.ServerDetails = serverDetails;
             ticketView.TicketDefinition = ticketDefinition;
@@ -53,6 +54,23 @@ namespace TracExplorer.TSVNTrac
         public TicketSelector()
         {
             InitializeComponent();
+            DoubleBuffered = true;
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            UpdateButtonWidths();
+        }
+
+        private void UpdateButtonWidths()
+        {
+            if (okButton == null || cancelButton == null)
+                return;
+
+            int width = Math.Max(75, TextRenderer.MeasureText("MMMMMMMM", Font).Width + Font.Height);
+            okButton.MinimumSize = new Size(width, okButton.MinimumSize.Height);
+            cancelButton.MinimumSize = new Size(width, cancelButton.MinimumSize.Height);
         }
 
         private void okButton_Click(object sender, EventArgs e)
@@ -63,7 +81,18 @@ namespace TracExplorer.TSVNTrac
 
         private void MyIssuesForm_Load(object sender, EventArgs e)
         {
-            
+            UpdateButtonWidths();
         }
     }
+    internal sealed class BufferedButtonPanel : FlowLayoutPanel
+    {
+        public BufferedButtonPanel()
+        {
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.ResizeRedraw, true);
+        }
+
+
+    }
+
 }

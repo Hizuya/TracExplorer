@@ -32,13 +32,16 @@
             this.cancelButton = new System.Windows.Forms.Button();
             this.okButton = new System.Windows.Forms.Button();
             this.ticketView = new TracExplorer.Common.TicketView();
+            this.buttonPanel = new BufferedButtonPanel();
+            this.buttonPanel.SuspendLayout();
             this.SuspendLayout();
             // 
             // cancelButton
             // 
-            this.cancelButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.cancelButton.AutoSize = true;
             this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.cancelButton.Location = new System.Drawing.Point(538, 349);
+            this.cancelButton.MinimumSize = new System.Drawing.Size(75, 23);
             this.cancelButton.Name = "cancelButton";
             this.cancelButton.Size = new System.Drawing.Size(75, 23);
             this.cancelButton.TabIndex = 1;
@@ -47,9 +50,10 @@
             // 
             // okButton
             // 
-            this.okButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.okButton.AutoSize = true;
             this.okButton.DialogResult = System.Windows.Forms.DialogResult.OK;
             this.okButton.Location = new System.Drawing.Point(457, 349);
+            this.okButton.MinimumSize = new System.Drawing.Size(75, 23);
             this.okButton.Name = "okButton";
             this.okButton.Size = new System.Drawing.Size(75, 23);
             this.okButton.TabIndex = 2;
@@ -59,11 +63,9 @@
             // 
             // ticketView
             // 
-            this.ticketView.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-                        | System.Windows.Forms.AnchorStyles.Left)
-                        | System.Windows.Forms.AnchorStyles.Right)));
+            this.ticketView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ticketView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(172)))), ((int)(((byte)(168)))), ((int)(((byte)(153)))));
-            this.ticketView.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.ticketView.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.ticketView.Location = new System.Drawing.Point(2, 2);
             this.ticketView.Name = "ticketView";
             this.ticketView.Padding = new System.Windows.Forms.Padding(1);
@@ -75,29 +77,44 @@
             this.ticketView.TicketDefinition = null;
             this.ticketView.TracConnect = null;
             // 
+            // buttonPanel
+            //
+            this.buttonPanel.AutoSize = true;
+            this.buttonPanel.Controls.Add(this.cancelButton);
+            this.buttonPanel.Controls.Add(this.okButton);
+            this.buttonPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.buttonPanel.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            this.buttonPanel.Name = "buttonPanel";
+            this.buttonPanel.Padding = new System.Windows.Forms.Padding(3, 3, 9, 3);
+            this.buttonPanel.WrapContents = false;
+            //
             // TicketSelector
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(625, 384);
+            this.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.Controls.Add(this.ticketView);
-            this.Controls.Add(this.okButton);
-            this.Controls.Add(this.cancelButton);
+            this.Controls.Add(this.buttonPanel);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(459, 218);
             this.Name = "TicketSelector";
             this.ShowInTaskbar = false;
+            this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Hide;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Please select your tickets";
             this.Load += new System.EventHandler(this.MyIssuesForm_Load);
+            this.buttonPanel.ResumeLayout(false);
+            this.buttonPanel.PerformLayout();
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
+        private BufferedButtonPanel buttonPanel;
         private System.Windows.Forms.Button cancelButton;
         private System.Windows.Forms.Button okButton;
         private TracExplorer.Common.TicketView ticketView;
