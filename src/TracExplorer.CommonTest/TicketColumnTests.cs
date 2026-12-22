@@ -50,6 +50,228 @@ namespace TracExplorer.CommonTest
         }
 
         [TestMethod]
+        public void SelectionSurvivesAbsentResultsAndClearing()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    using (var view = new TicketView())
+                    {
+                        view.SelectionItems = new SortableBindingList<string>();
+                        view.SelectionItems.Add("fixes");
+                        var replace = view.GetType().GetMethod("ReplaceTickets", PrivateInstance);
+                        var initial = new SortableBindingList<Ticket>();
+                        initial.Add(new Ticket { Id = 123, Selection = "fixes" });
+                        view.GetType().GetField("allTickets", PrivateInstance).SetValue(view, initial);
+                        var other = new SortableBindingList<Ticket>();
+                        other.Add(new Ticket { Id = 456 });
+                        replace.Invoke(view, new object[] { other });
+                        Assert.AreEqual(0, view.SelectedTickets().Count);
+                        var again = new SortableBindingList<Ticket>();
+                        again.Add(new Ticket { Id = 123 });
+                        replace.Invoke(view, new object[] { again });
+                        Assert.AreEqual("fixes", again[0].Selection);
+                        Assert.AreEqual(1, view.SelectedTickets().Count);
+                        again[0].Selection = null;
+                        replace.Invoke(view, new object[] { other });
+                        var cleared = new SortableBindingList<Ticket>();
+                        cleared.Add(new Ticket { Id = 123 });
+                        replace.Invoke(view, new object[] { cleared });
+                        Assert.IsTrue(string.IsNullOrEmpty(cleared[0].Selection));
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void QueryAndServerUpdatesUseLatestLockedFile()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var pathField = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            pathField.SetValue(null, Path.Combine(directory, "settings.xml"));
+            try
+            {
+                var first = new ServerDetails("server-a");
+                first.TicketQueries.Add(new TicketQueryDefinition("old", "status=new"));
+                CommonRoot.SaveServer(null, first);
+                CommonRoot.SaveServer(null, new ServerDetails("server-b"));
+                bool found;
+                CommonRoot.ChangeQuery("server-a", "old", new TicketQueryDefinition("new", "status=closed"), out found);
+                Assert.IsTrue(found);
+                var latest = CommonRoot.ReadLatest();
+                Assert.AreEqual(2, latest.Servers.Count);
+                Assert.AreEqual("status=closed", latest.Servers.Find(x => x.Server == "server-a").TicketQueries[0].Filter);
+                CommonRoot.ChangeQuery("server-a", "missing", new TicketQueryDefinition("new", "status=assigned"), out found);
+                Assert.AreEqual("status=assigned", CommonRoot.ReadLatest().Servers.Find(x => x.Server == "server-a").TicketQueries[0].Filter);
+                var staleEdit = new ServerDetails("server-a") { Username = "edited" };
+                staleEdit.TicketQueries.Add(new TicketQueryDefinition("stale", "status=new"));
+                CommonRoot.SaveServer("server-a", staleEdit);
+                var savedServer = CommonRoot.ReadLatest().Servers.Find(x => x.Server == "server-a");
+                Assert.AreEqual("edited", savedServer.Username);
+                Assert.AreEqual(1, savedServer.TicketQueries.Count);
+                Assert.AreEqual("status=assigned", savedServer.TicketQueries[0].Filter);
+                CommonRoot.ChangeQuery("server-a", "new", null, out found);
+                Assert.AreEqual(0, CommonRoot.ReadLatest().Servers.Find(x => x.Server == "server-a").TicketQueries.Count);
+                Exception concurrentFailure = null;
+                var workers = new Thread[8];
+                for (int i = 0; i < workers.Length; i++)
+                {
+                    int number = i;
+                    workers[i] = new Thread(delegate()
+                    {
+                        try
+                        {
+                            bool serverFound;
+                            CommonRoot.ChangeQuery("server-a", null, new TicketQueryDefinition("q" + number, "filter" + number), out serverFound);
+                            if (!serverFound) throw new InvalidOperationException("Server unexpectedly missing.");
+                        }
+                        catch (Exception ex) { concurrentFailure = ex; }
+                    });
+                    workers[i].Start();
+                }
+                foreach (Thread worker in workers) worker.Join();
+                if (concurrentFailure != null) Assert.Fail(concurrentFailure.ToString());
+                Assert.AreEqual(workers.Length, CommonRoot.ReadLatest().Servers.Find(x => x.Server == "server-a").TicketQueries.Count);
+                CommonRoot.DeleteServer("server-a");
+                CommonRoot.ChangeQuery("server-a", null, new TicketQueryDefinition("x", "status=new"), out found);
+                Assert.IsFalse(found);
+                Assert.AreEqual(1, CommonRoot.ReadLatest().Servers.Count);
+                CommonRoot.SaveServer("server-b", new ServerDetails("server-c"));
+                Assert.AreEqual("server-c", CommonRoot.ReadLatest().Servers[0].Server);
+            }
+            finally
+            {
+                pathField.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestMethod]
+        public void TicketViewKeepsItsOwnServerAndQuerySnapshot()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    var server = new ServerDetails("server");
+                    var query = new TicketQueryDefinition("query", "status=new");
+                    server.TicketQueries.Add(query);
+                    using (var view = new TicketView { ServerDetails = server, TicketDefinition = query })
+                    {
+                        query.Filter = "status=closed";
+                        server.TicketQueries.Clear();
+                        Assert.AreEqual("status=new", view.TicketDefinition.Filter);
+                        Assert.AreEqual(1, view.ServerDetails.TicketQueries.Count);
+                        Assert.AreEqual("status=new", view.ServerDetails.TicketQueries[0].Filter);
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void QueryChoicesUpdateWithoutChangingExecutingDefinition()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    var server = new ServerDetails("server");
+                    server.TicketQueries.Add(new TicketQueryDefinition("first", "original"));
+                    using (var view = new TicketView { ServerDetails = server, TicketDefinition = server.TicketQueries[0] })
+                    {
+                        var init = view.GetType().GetMethod("InitTicketQueries", PrivateInstance);
+                        init.Invoke(view, null);
+                        var choices = Field<ToolStripComboBox>(view, "cmbTicketQuery");
+                        Assert.AreEqual("first", choices.SelectedItem);
+                        view.ServerDetails.TicketQueries.Clear();
+                        view.ServerDetails.TicketQueries.Add(new TicketQueryDefinition("first", "changed"));
+                        init.Invoke(view, null);
+                        Assert.AreEqual("first", choices.SelectedItem);
+                        Assert.AreEqual("original", view.TicketDefinition.Filter);
+                        view.ServerDetails.TicketQueries.Clear();
+                        view.ServerDetails.TicketQueries.Add(new TicketQueryDefinition("other", "filter"));
+                        init.Invoke(view, null);
+                        Assert.AreEqual("other", choices.SelectedItem);
+                        Assert.AreEqual("original", view.TicketDefinition.Filter);
+                        view.ServerDetails.TicketQueries.Clear();
+                        init.Invoke(view, null);
+                        Assert.AreEqual(-1, choices.SelectedIndex);
+                        Assert.AreEqual("original", view.TicketDefinition.Filter);
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void TicketsRootOpensAndUpdatesQueries()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var pathField = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            pathField.SetValue(null, Path.Combine(directory, "settings.xml"));
+            Exception failure = null;
+            try
+            {
+                var server = new ServerDetails("server");
+                server.TicketQueries.Add(new TicketQueryDefinition("first", "old"));
+                CommonRoot.SaveServer(null, server);
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        using (var control = new TracExplorerControl())
+                        {
+                            control.ShowTicketsRoot(CommonRoot.ReadLatest().Servers[0]);
+                            var tree = Field<TreeView>(control, "treeTrac");
+                            Assert.AreEqual(1, tree.Nodes.Count);
+                            Assert.AreEqual(1, tree.Nodes[0].Nodes.Count);
+                            control.GetType().GetMethod("ApplyQueryChange", PrivateInstance).Invoke(control,
+                                new object[] { control.ManagedServer, "first", new TicketQueryDefinition("second", "new") });
+                            Assert.AreEqual("second", tree.Nodes[0].Nodes[0].Text);
+                            Assert.AreEqual("new", control.ManagedServer.TicketQueries[0].Filter);
+                            TicketQueryDefinition opened = null;
+                            control.ManagedQueryOpen += delegate(object sender, TicketQueryArgs e) { opened = e.TicketQuery; };
+                            tree.SelectedNode = tree.Nodes[0].Nodes[0];
+                            control.GetType().GetMethod("btnQueryOpen_Click", PrivateInstance).Invoke(control, new object[] { control, EventArgs.Empty });
+                            Assert.IsNotNull(opened);
+                            Assert.AreEqual("second", opened.Name);
+                        }
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally
+            {
+                pathField.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestMethod]
         public void SearchBoxGrowsAndShrinksWithWindow()
         {
             Exception failure = null;

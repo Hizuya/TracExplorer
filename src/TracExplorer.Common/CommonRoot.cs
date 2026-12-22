@@ -30,7 +30,6 @@ namespace TracExplorer.Common
     [XmlRoot("root")]
     public class CommonRoot
     {
-        static private CommonRoot instance = null;
 
         private List<ServerDetails> servers = new List<ServerDetails>();
 
@@ -42,48 +41,94 @@ namespace TracExplorer.Common
 
         static public CommonRoot Instance
         {
-            get
+            get { return ReadLatest(); }
+        }
+
+        private static string configPathOverride = null;
+
+        private static string ConfigPath
+        {
+            get { return configPathOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TracExplorer", "TracExplorer.Common.user.config"); }
+        }
+
+        private static FileStream OpenExclusive()
+        {
+            string path = ConfigPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            for (int attempt = 0; ; attempt++)
             {
-                if (instance == null)
+                try { return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+                catch (IOException)
                 {
-                    // Deserialization
-                    try
-                    {
-                        String path = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                        String fileName = path + @"\TracExplorer\TracExplorer.Common.user.config";                
-                        XmlSerializer s = new XmlSerializer(typeof(CommonRoot));
-                        TextReader r = new StreamReader(fileName);
-                        instance = (CommonRoot)s.Deserialize(r);
-                        r.Close();
-                    }
-                    catch (Exception)
-                    {
-                        instance = new CommonRoot();
-                    }
+                    if (attempt >= 50) throw;
+                    System.Threading.Thread.Sleep(100);
                 }
-                return instance;
             }
         }
 
-        static public void SaveInstance()
+        private static CommonRoot ReadLocked(FileStream stream)
         {
-            // Serialization
-            try
+            if (stream.Length == 0) return new CommonRoot();
+            stream.Position = 0;
+            return (CommonRoot)new XmlSerializer(typeof(CommonRoot)).Deserialize(stream);
+        }
+
+        public static CommonRoot ReadLatest()
+        {
+            using (FileStream stream = OpenExclusive()) return ReadLocked(stream);
+        }
+
+        private static void WriteLocked(FileStream stream, CommonRoot root)
+        {
+            using (var buffer = new MemoryStream())
             {
-                String path = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                path += @"\TracExplorer";
-                if (!Directory.Exists(path))
-                {
-                    Directory.CreateDirectory(path);
-                }
-                String fileName = path + @"\TracExplorer.Common.user.config";
-                XmlSerializer s = new XmlSerializer(typeof(CommonRoot));
-                TextWriter w = new StreamWriter(fileName);
-                s.Serialize(w, instance);
-                w.Close();
+                new XmlSerializer(typeof(CommonRoot)).Serialize(buffer, root);
+                stream.Position = 0;
+                buffer.Position = 0;
+                buffer.CopyTo(stream);
+                stream.SetLength(stream.Position);
+                stream.Flush(true);
             }
-            catch (Exception)
+        }
+
+        public static CommonRoot SaveServer(string oldName, ServerDetails server)
+        {
+            using (FileStream stream = OpenExclusive())
             {
+                CommonRoot root = ReadLocked(stream);
+                ServerDetails existing = root.Servers.Find(x => x.Server == oldName);
+                if (existing == null) existing = root.Servers.Find(x => x.Server == server.Server);
+                if (existing != null) server.TicketQueries = existing.TicketQueries;
+                root.Servers.RemoveAll(x => x.Server == oldName || x.Server == server.Server);
+                root.Servers.Add(server);
+                WriteLocked(stream, root);
+                return root;
+            }
+        }
+
+        public static CommonRoot DeleteServer(string serverName)
+        {
+            using (FileStream stream = OpenExclusive())
+            {
+                CommonRoot root = ReadLocked(stream);
+                root.Servers.RemoveAll(x => x.Server == serverName);
+                WriteLocked(stream, root);
+                return root;
+            }
+        }
+
+        public static CommonRoot ChangeQuery(string serverName, string oldName, TicketQueryDefinition query, out bool serverFound)
+        {
+            using (FileStream stream = OpenExclusive())
+            {
+                CommonRoot root = ReadLocked(stream);
+                ServerDetails server = root.Servers.Find(x => x.Server == serverName);
+                serverFound = server != null;
+                if (!serverFound) return root;
+                server.TicketQueries.RemoveAll(x => x.Name == oldName || (query != null && x.Name == query.Name));
+                if (query != null) server.TicketQueries.Add(query);
+                WriteLocked(stream, root);
+                return root;
             }
         }
     }

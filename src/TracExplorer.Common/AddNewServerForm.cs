@@ -39,6 +39,7 @@ namespace TracExplorer.Common
     {
         private ServerDetails _server;
         private bool _editMode = false;
+        private string _originalServerName;
         private MemoryStream _memoryStream = new MemoryStream();
 
         public AddNewServerForm()
@@ -50,11 +51,11 @@ namespace TracExplorer.Common
         public AddNewServerForm(ServerDetails server)
         {
             _editMode = true;
-            _server = server;
-
+            _originalServerName = server.Server;
             XmlSerializer s = new XmlSerializer(typeof(ServerDetails));
             s.Serialize(_memoryStream, server);
-
+            _memoryStream.Position = 0;
+            _server = (ServerDetails)s.Deserialize(_memoryStream);
             InitializeComponent();
         }
 
@@ -256,6 +257,10 @@ namespace TracExplorer.Common
                 AddOnlyNewQuery(queries, new TicketQueryDefinition("Tickets Reported By Me", "reporter=" + _server.Username));
             }
 
+            // Existing query definitions are managed separately and are preserved on save.
+            if (_editMode) label4.Text = "Existing queries are preserved when server settings are saved. Manage queries from the Tickets tree.";
+            lstTicketQueries.Enabled = !_editMode;
+            chkSelectAll.Enabled = !_editMode;
             lstTicketQueries.BeginUpdate();
             lstTicketQueries.Items.Clear();
             lstTicketQueries.Items.AddRange(_server.TicketQueries.ToArray());
@@ -287,11 +292,15 @@ namespace TracExplorer.Common
                 _server.TicketQueries.Add(query);
             }
 
-            if (!_editMode)
+            try
             {
-                CommonRoot.Instance.Servers.Add(_server);
+                CommonRoot.SaveServer(_originalServerName, _server);
             }
-            CommonRoot.SaveInstance();
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Unable to save server", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                e.Page = wizardPage3;
+            }
         }
 
         private void chkSelectAll_CheckedChanged(object sender, EventArgs e)

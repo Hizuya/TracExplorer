@@ -38,12 +38,15 @@ namespace TracExplorer.Common
         #region Private Variables
         private SortableBindingList<Ticket> allTickets = new SortableBindingList<Ticket>();
         private SortableBindingList<Ticket> searchTickets = new SortableBindingList<Ticket>();
+        private readonly Dictionary<int, string> selectionsByTicketId = new Dictionary<int, string>();
         private ITracConnect _tracConnect;
         private ServerDetails serverDetails;
         private TicketQueryDefinition ticketDefinition;
         private SortableBindingList<string> selectionItems;
         private object parentWindow;
         private ToolStripButton clearSearchButton;
+        private ToolStripButton manageQueriesButton;
+        private bool updatingQueries;
         private Label countLabel;
         private ToolTip countToolTip;
         private bool selectionSearchPending;
@@ -60,6 +63,7 @@ namespace TracExplorer.Common
             DoubleBuffered = true;
             InitializeColumnCustomization();
             InitializeSearchControls();
+            InitializeQueryManagement();
             dataGridView1.CellValueChanged += dataGridView1_CellValueChanged;
             dataGridView1.CurrentCellDirtyStateChanged += dataGridView1_CurrentCellDirtyStateChanged;
             dataGridView1.CellFormatting += dataGridView1_CellFormatting;
@@ -79,13 +83,21 @@ namespace TracExplorer.Common
         public ServerDetails ServerDetails
         {
             get { return serverDetails; }
-            set { serverDetails = value; }
+            set
+            {
+                if (value == null) { serverDetails = null; return; }
+                var copy = new ServerDetails(value.Server) { RequiredAuthentication = value.RequiredAuthentication,
+                    Username = value.Username, EncryptPassword = value.EncryptPassword == null ? null : (byte[])value.EncryptPassword.Clone() };
+                foreach (TicketQueryDefinition query in value.TicketQueries)
+                    copy.TicketQueries.Add(new TicketQueryDefinition(query.Name, query.Filter));
+                serverDetails = copy;
+            }
         }
 
         public TicketQueryDefinition TicketDefinition
         {
             get { return ticketDefinition; }
-            set { ticketDefinition = value; }
+            set { ticketDefinition = value == null ? null : new TicketQueryDefinition(value.Name, value.Filter); }
         }
 
         public SortableBindingList<string> SelectionItems
@@ -117,28 +129,112 @@ namespace TracExplorer.Common
 
         private void InitTicketQueries()
         {
-            if (ServerDetails != null)
+            if (ServerDetails == null) return;
+            updatingQueries = true;
+            try
             {
                 cmbTicketQuery.Items.Clear();
-
                 foreach (TicketQueryDefinition item in ServerDetails.TicketQueries)
-                {
                     cmbTicketQuery.Items.Add(item.Name);
+                int index = TicketDefinition == null ? -1 : cmbTicketQuery.Items.IndexOf(TicketDefinition.Name);
+                cmbTicketQuery.SelectedIndex = index >= 0 ? index : (cmbTicketQuery.Items.Count > 0 ? 0 : -1);
+                cmbTicketQuery.ToolTipText = cmbTicketQuery.Text;
+            }
+            finally { updatingQueries = false; }
+        }
+
+        // Lucide list-filter, ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
+        // Permission to use, copy, modify, and/or distribute this software for any purpose
+        // with or without fee is hereby granted, provided that the above copyright notice and
+        // this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND
+        // THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
+        // IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR
+        // BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
+        // DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+        // ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+        // CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+        private void InitializeQueryManagement()
+        {
+            var image = new System.Drawing.Bitmap(24, 24);
+            using (var graphics = System.Drawing.Graphics.FromImage(image))
+            using (var pen = new System.Drawing.Pen(System.Drawing.SystemColors.ControlText, 2))
+            {
+                graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                pen.StartCap = pen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
+                graphics.DrawLine(pen, 2, 5, 22, 5);
+                graphics.DrawLine(pen, 6, 12, 18, 12);
+                graphics.DrawLine(pen, 9, 19, 15, 19);
+            }
+            manageQueriesButton = new ToolStripButton { DisplayStyle = ToolStripItemDisplayStyle.Image,
+                Image = image, Text = "Manage queries", ToolTipText = "Manage queries" };
+            manageQueriesButton.Click += ManageQueries_Click;
+            toolStrip1.Items.Insert(toolStrip1.Items.IndexOf(cmbTicketQuery) + 1, manageQueriesButton);
+            UpdateServerWidth();
+        }
+
+        private void ManageQueries_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                CommonRoot latest = CommonRoot.ReadLatest();
+                ServerDetails server = latest.Servers.Find(x => x.Server == ServerDetails.Server);
+                if (server == null)
+                {
+                    MessageBox.Show(this, "The server settings no longer exist; queries cannot be managed.", "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                using (var dialog = new Form { Text = "Manage queries", StartPosition = FormStartPosition.CenterParent,
+                    Width = 420, Height = 400, MinimizeBox = false, MaximizeBox = false })
+                using (var control = new TracExplorerControl { Dock = DockStyle.Fill, TracConnect = TracConnect })
+                {
+                    TicketQueryDefinition opened = null;
+                    control.ShowTicketsRoot(server);
+                    control.ManagedQueryOpen += delegate(object eventSender, TicketQueryArgs args)
+                    {
+                        opened = new TicketQueryDefinition(args.TicketQuery.Name, args.TicketQuery.Filter);
+                        dialog.DialogResult = DialogResult.OK;
+                        dialog.Close();
+                    };
+                    var close = new Button { Text = "Close", AutoSize = true, Anchor = AnchorStyles.Right };
+                    var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40,
+                        FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
+                    close.Click += delegate { dialog.Close(); };
+                    footer.Controls.Add(close);
+                    dialog.Controls.Add(control);
+                    dialog.Controls.Add(footer);
+                    dialog.CancelButton = close;
+                    DialogResult result = dialog.ShowDialog(this);
+                    if (result == DialogResult.Abort || control.ServerMissing) return;
+                    ServerDetails.TicketQueries = control.ManagedServer.TicketQueries;
+                    InitTicketQueries();
+                    if (opened != null)
+                    {
+                        TicketDefinition = opened;
+                        InitTicketQueries();
+                        if (TicketQueryUpdate != null) TicketQueryUpdate(this, new TicketQueryArgs(ServerDetails, TicketDefinition));
+                        RunQuery();
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Unable to manage queries", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
-        
+
         public void RunQuery()
         {
+            dataGridView1.EndEdit();
             InitTicketQueries();
             InitSelection();
 
             cmbServer.ToolTipText = cmbServer.Text = serverDetails.ToString();
             UpdateServerWidth();
-            cmbTicketQuery.ToolTipText = cmbTicketQuery.Text = TicketDefinition.ToString();
+            cmbTicketQuery.ToolTipText = cmbTicketQuery.Text;
 
             lblResults.Text = "Refreshing...";
             cmbTicketQuery.Enabled = false;
+            manageQueriesButton.Enabled = false;
             searchLabel.Enabled = false;
             searchTextBox.Enabled = false;
             clearSearchButton.Enabled = false;
@@ -165,7 +261,7 @@ namespace TracExplorer.Common
                 int maximumServerWidth = TextRenderer.MeasureText("MMMMMMMMMMMMMMMMMMMM", cmbServer.Font).Width;
                 int minimumSearchWidth = (int)Math.Round(100.0 * toolStrip1.DeviceDpi / 96.0);
                 int availableWidth = toolStrip1.ClientSize.Width - btnRefresh.Width - toolStripSeparator1.Width
-                    - cmbTicketQuery.Width - searchLabel.Width - (clearSearchButton == null ? 0 : clearSearchButton.Width) - 35;
+                    - cmbTicketQuery.Width - (manageQueriesButton == null ? 0 : manageQueriesButton.Width) - searchLabel.Width - (clearSearchButton == null ? 0 : clearSearchButton.Width) - 35;
                 int serverWidth = Math.Max(minimumServerWidth, Math.Min(Math.Min(desiredServerWidth, maximumServerWidth),
                     availableWidth - minimumSearchWidth));
                 int searchWidth = Math.Max(minimumSearchWidth, availableWidth - serverWidth);
@@ -285,7 +381,8 @@ namespace TracExplorer.Common
             }
             else if (e.Result != null)
             {
-                allTickets = e.Result as SortableBindingList<Ticket>;
+                dataGridView1.EndEdit();
+                ReplaceTickets(e.Result as SortableBindingList<Ticket>);
                 dataGridView1.AutoGenerateColumns = false;
                 ApplySearch();
                 lblResults.Text = "";
@@ -296,10 +393,35 @@ namespace TracExplorer.Common
             }
 
             cmbTicketQuery.Enabled = true;
+            manageQueriesButton.Enabled = true;
             searchLabel.Enabled = true;
             searchTextBox.Enabled = true;
             clearSearchButton.Enabled = true;
             btnRefresh.Enabled = true;
+        }
+
+        private void ReplaceTickets(SortableBindingList<Ticket> tickets)
+        {
+            RememberSelections();
+            allTickets = tickets;
+            foreach (Ticket ticket in allTickets)
+            {
+                string selection;
+                if (selectionsByTicketId.TryGetValue(ticket.Id, out selection))
+                    ticket.Selection = selection;
+            }
+        }
+
+        private void RememberSelections()
+        {
+            if (SelectionItems == null) return;
+            foreach (Ticket ticket in allTickets)
+            {
+                if (string.IsNullOrEmpty(ticket.Selection))
+                    selectionsByTicketId.Remove(ticket.Id);
+                else
+                    selectionsByTicketId[ticket.Id] = ticket.Selection;
+            }
         }
 
         private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -333,22 +455,12 @@ namespace TracExplorer.Common
 
         private void cmbTicketQuery_SelectedIndexChanged(object sender, EventArgs e)
         {
-            TicketQueryDefinition ticketQueryDef;
-
-            ticketQueryDef = serverDetails.TicketQueries.Find(delegate(TicketQueryDefinition obj) { return (obj.Name == cmbTicketQuery.SelectedItem.ToString()); });
-
-            // Check if query is valid
-            if ((ticketQueryDef != null) && (ticketDefinition != ticketQueryDef))
-            {
-                ticketDefinition = ticketQueryDef;
-
-                if (TicketQueryUpdate != null)
-                {
-                    TicketQueryUpdate(this, new TicketQueryArgs(ServerDetails, ticketQueryDef));
-                }
-
-                RunQuery();
-            }
+            if (updatingQueries || serverDetails == null || cmbTicketQuery.SelectedItem == null) return;
+            TicketQueryDefinition selected = serverDetails.TicketQueries.Find(x => x.Name == cmbTicketQuery.SelectedItem.ToString());
+            if (selected == null) return;
+            TicketDefinition = selected;
+            if (TicketQueryUpdate != null) TicketQueryUpdate(this, new TicketQueryArgs(ServerDetails, TicketDefinition));
+            RunQuery();
         }
 
         private void InitializeSearchControls()

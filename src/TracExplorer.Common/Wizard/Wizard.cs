@@ -422,6 +422,11 @@ namespace Gui.Wizard
 			Debug.Assert(this.PageIndex >=0,"Page Index was below 0");
 			//Tell the Application I just closed a Page
 			int newPage = vActivePage.OnCloseFromNext(this);
+            if (newPage == PageIndex)
+            {
+                if (ParentForm != null) ParentForm.DialogResult = DialogResult.None;
+                return;
+            }
 
 			//Did I just press Finish instead of Next
 			if (this.PageIndex <vPages.Count -1

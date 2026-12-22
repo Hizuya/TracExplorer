@@ -27,6 +27,7 @@
     <ProjectReference Include="..\TracExplorer.Common\TracExplorer.Common.csproj" />
     <ProjectReference Include="..\TracExplorer.TSVNTrac\TracExplorer.TSVNTrac.csproj" ReferenceOutputAssembly="false" />
     <Content Include="..\..\ext\kveer.xmlrpc\LICENSE" Link="LICENSE" IncludeInVSIX="true" />
+    <Content Include="..\..\ext\lucide\Lucide-LICENSE.txt" Link="Lucide-LICENSE.txt" IncludeInVSIX="true" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="VSPackage.resx">

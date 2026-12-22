@@ -344,6 +344,69 @@ namespace TracExplorer.Common
         #region Private Variables
         private Dictionary<Type, TreeNodeMouseClickEventHandler> doubleClickHandlers = new Dictionary<Type, TreeNodeMouseClickEventHandler>();
         private ITracConnect _tracConnect;
+        private bool ticketsRootMode;
+        private string ticketsServerName;
+        public bool ServerMissing { get; private set; }
+        public ServerDetails ManagedServer { get; private set; }
+        public event EventHandler<TicketQueryArgs> ManagedQueryOpen;
+
+        public void ShowTicketsRoot(ServerDetails server)
+        {
+            ticketsRootMode = true;
+            ticketsServerName = server.Server;
+            ManagedServer = server;
+            toolStrip1.Visible = false;
+            treeTrac.Nodes.Clear();
+            var root = new TicketsNode(server);
+            treeTrac.Nodes.Add(root);
+            root.Expand();
+        }
+
+        private void RefreshServers(CommonRoot root)
+        {
+            TreeNode servers = treeTrac.Nodes["nodeServers"];
+            if (servers == null) return;
+            servers.Nodes.Clear();
+            foreach (ServerDetails server in root.Servers) servers.Nodes.Add(new ServerNode(server));
+            servers.Expand();
+        }
+
+        private void ApplyQueryChange(ServerDetails server, string oldName, TicketQueryDefinition query)
+        {
+            try
+            {
+                bool found;
+                CommonRoot root = CommonRoot.ChangeQuery(server.Server, oldName, query, out found);
+                if (!found)
+                {
+                    MessageBox.Show(this, "The server settings no longer exist; the query could not be saved.", "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    if (ticketsRootMode)
+                    {
+                        ServerMissing = true;
+                        Form form = FindForm();
+                        if (form != null) { form.DialogResult = DialogResult.Abort; form.Close(); }
+                    }
+                    else RefreshServers(root);
+                    return;
+                }
+                if (ticketsRootMode)
+                    ShowTicketsRoot(root.Servers.Find(x => x.Server == ticketsServerName));
+                else RefreshServers(root);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Unable to save query", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void OpenTicketQuery(TicketNode node)
+        {
+            if (ticketsRootMode)
+            {
+                if (ManagedQueryOpen != null) ManagedQueryOpen(this, new TicketQueryArgs(node.ServerDetails, node.TicketDefinition));
+            }
+            else TracConnect.CreateTicketWindow(node.ServerDetails, node.TicketDefinition, null);
+        }
         #endregion
 
         public delegate void TicketQueryClickEvent(object sender, TicketQueryArgs e);
@@ -394,7 +457,8 @@ namespace TracExplorer.Common
             AddNewServerForm form = new AddNewServerForm();
             if (form.ShowDialog() == DialogResult.OK)
             {
-                treeTrac.Nodes["nodeServers"].Nodes.Add(new ServerNode(form.Result));
+                try { RefreshServers(CommonRoot.ReadLatest()); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message); }
                 
             }
         }
@@ -462,9 +526,8 @@ namespace TracExplorer.Common
 
             if (MessageBox.Show(string.Format(Properties.Resources.ConfirmDelTracServer, node.ServerDetails.Server), Properties.Resources.CaptionConfirmDelete, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                CommonRoot.Instance.Servers.Remove(node.ServerDetails);
-                CommonRoot.SaveInstance();
-                node.Remove();
+                try { RefreshServers(CommonRoot.DeleteServer(node.ServerDetails.Server)); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, "Unable to remove server", MessageBoxButtons.OK, MessageBoxIcon.Error); }
             }
         }
 
@@ -472,7 +535,8 @@ namespace TracExplorer.Common
         {
             ServerNode node = treeTrac.SelectedNode as ServerNode;
 
-            node.Refresh();
+            try { RefreshServers(CommonRoot.ReadLatest()); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message); }
         }
 
         private void btnNewTicketQuery_Click(object sender, EventArgs e)
@@ -483,20 +547,14 @@ namespace TracExplorer.Common
 
             if (form.ShowDialog() == DialogResult.OK)
             {
-                TicketQueryDefinition ticketQueryDef = form.TicketDefinition;
-                node.ServerDetails.TicketQueries.Add(ticketQueryDef);
-                CommonRoot.SaveInstance();
-
-                node.Refresh();
+                ApplyQueryChange(node.ServerDetails, null, form.TicketDefinition);
             }
         }
 
         private void btnDelQuery_Click(object sender, EventArgs e)
         {
             TicketNode node = treeTrac.SelectedNode as TicketNode;
-            node.ServerDetails.TicketQueries.Remove(node.TicketDefinition);
-            CommonRoot.SaveInstance();
-            node.Remove();
+            ApplyQueryChange(node.ServerDetails, node.TicketDefinition.Name, null);
         }
 
         private void btnQueryOpen_Click(object sender, EventArgs e)
@@ -504,7 +562,7 @@ namespace TracExplorer.Common
             try
             {
                 TicketNode node = treeTrac.SelectedNode as TicketNode;
-                TracConnect.CreateTicketWindow(node.ServerDetails, node.TicketDefinition, null);
+                OpenTicketQuery(node);
             }
             catch (Exception ex)
             {
@@ -535,7 +593,7 @@ namespace TracExplorer.Common
             try
             {
                 TicketNode ticketNode = e.Node as TicketNode;
-                TracConnect.CreateTicketWindow(ticketNode.ServerDetails, ticketNode.TicketDefinition, null);
+                OpenTicketQuery(ticketNode);
             }
             catch (Exception ex)
             {
@@ -549,13 +607,13 @@ namespace TracExplorer.Common
         {
             TicketNode node = treeTrac.SelectedNode as TicketNode;
 
-            AddNewTicketQueryForm form = new AddNewTicketQueryForm(this._tracConnect,node.TicketDefinition);
+            string oldName = node.TicketDefinition.Name;
+            var copy = new TicketQueryDefinition(node.TicketDefinition.Name, node.TicketDefinition.Filter);
+            AddNewTicketQueryForm form = new AddNewTicketQueryForm(this._tracConnect, copy);
 
             if (form.ShowDialog() == DialogResult.OK)
             {
-                CommonRoot.SaveInstance();
-
-                node.Refresh();
+                ApplyQueryChange(node.ServerDetails, oldName, form.TicketDefinition);
             }
         }
 
@@ -566,7 +624,8 @@ namespace TracExplorer.Common
             AddNewServerForm form = new AddNewServerForm(node.ServerDetails);
             if (form.ShowDialog() == DialogResult.OK)
             {
-                node.Refresh();
+                try { RefreshServers(CommonRoot.ReadLatest()); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message); }
             }
         }
     }

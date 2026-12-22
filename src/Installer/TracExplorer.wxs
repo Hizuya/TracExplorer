@@ -116,6 +116,7 @@
       <ComponentRef Id="Interop.BugTraqProvider.dll64" />
       <ComponentRef Id="Kveer.XmlRPC.dll64" />
       <ComponentRef Id="KveerXmlRpcLicense" />
+      <ComponentRef Id="LucideLicense" />
       <ComponentRef Id="ApplicationShortcut" />
     </Feature>
     <Feature Id="VSTrac" Title="Visual Studio integration"

@@ -51,6 +51,10 @@
     </DirectoryRef>
 
     <DirectoryRef Id="INSTALLLOCATION">
+      <Component Id="LucideLicense" Guid="cbd351ea-d9f6-433b-ae8b-fecf72a4fc36" Win64="yes">
+        <File Id="LucideLicenseFile" Name="Lucide-LICENSE.txt" Source="..\..\ext\lucide\Lucide-LICENSE.txt" />
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="LucideLicense" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
       <Component Id="KveerXmlRpcLicense" Guid="ee7e3883-a2e1-4f25-bbaf-1a15fc066fb1" Win64="yes">
         <File Id="KveerXmlRpcLicenseFile" Name="Kveer.XmlRPC-LICENSE.txt" Source="..\..\ext\kveer.xmlrpc\LICENSE" />
         <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="KveerLicense" Value="1" Type="integer" KeyPath="yes" />
