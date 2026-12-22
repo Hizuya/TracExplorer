@@ -13,9 +13,10 @@
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
-                components.Dispose();
+                DisposeColumnCustomization();
+                if (components != null) components.Dispose();
             }
             base.Dispose(disposing);
         }
@@ -36,7 +37,7 @@
             this.cmbServer = new System.Windows.Forms.ToolStripTextBox();
             this.cmbTicketQuery = new System.Windows.Forms.ToolStripComboBox();
             this.toolStripContainer1 = new System.Windows.Forms.ToolStripContainer();
-            this.dataGridView1 = new BufferedTicketGrid();
+            this.dataGridView1 = new TicketColumnGrid();
             this.colSelection = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.selectionBindingSource = new System.Windows.Forms.BindingSource(this.components);
             this.colIcon = new System.Windows.Forms.DataGridViewImageColumn();
@@ -210,12 +211,13 @@
             this.colIcon.Image = ((System.Drawing.Image)(resources.GetObject("colIcon.Image")));
             this.colIcon.Name = "colIcon";
             this.colIcon.ReadOnly = true;
-            this.colIcon.Resizable = System.Windows.Forms.DataGridViewTriState.False;
+            this.colIcon.Resizable = System.Windows.Forms.DataGridViewTriState.True;
             this.colIcon.Width = 16;
             // 
             // colId
             // 
             this.colId.DataPropertyName = "Id";
+            this.colId.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
             this.colId.HeaderText = "Id";
             this.colId.Name = "colId";
             this.colId.ReadOnly = true;
@@ -448,7 +450,7 @@
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.ImageList imgTickets;
         private System.ComponentModel.BackgroundWorker bgwTickets;
-        private BufferedTicketGrid dataGridView1;
+        private TicketColumnGrid dataGridView1;
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Panel panel3;
         private System.Windows.Forms.Label lblResults;

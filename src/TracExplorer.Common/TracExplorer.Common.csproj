@@ -85,6 +85,9 @@
     <Compile Include="Ticket.cs" />
     <Compile Include="TicketQueryArgs.cs" />
     <Compile Include="TicketQueryDefinition.cs" />
+    <Compile Include="TicketView.Columns.cs">
+      <DependentUpon>TicketView.cs</DependentUpon>
+    </Compile>
     <Compile Include="TicketView.cs">
       <SubType>UserControl</SubType>
     </Compile>

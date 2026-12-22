@@ -39,6 +39,9 @@ namespace TracExplorer.TSVNTrac
             InitializeComponent();
             DoubleBuffered = true;
         
+            ticketView.ConfigureColumnSettings(System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "TracExplorer", "TracExplorer.TSVNTrac.columns.config"));
             ticketView.ServerDetails = serverDetails;
             ticketView.TicketDefinition = ticketDefinition;
             ticketView.TracConnect = new BrowserConnect();
@@ -89,7 +92,10 @@ namespace TracExplorer.TSVNTrac
         {
             base.OnFormClosing(e);
             if (!e.Cancel)
+            {
+                ticketView.SaveColumnSettings();
                 TicketSelectorPlacement.Save(this);
+            }
         }
     }
     internal sealed class BufferedButtonPanel : FlowLayoutPanel

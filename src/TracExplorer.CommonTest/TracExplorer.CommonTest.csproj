@@ -47,6 +47,8 @@
       <RequiredTargetFramework>3.5</RequiredTargetFramework>
     </Reference>
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -56,6 +58,7 @@
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
     <Compile Include="XmlRpcTests.cs" />
+    <Compile Include="TicketColumnTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\avatar.gif" />

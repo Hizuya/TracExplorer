@@ -34,13 +34,12 @@ public class SortableBindingList<T> : BindingList<T>
 
     protected override void ApplySortCore(PropertyDescriptor prop, ListSortDirection direction)
     {
+        this.propertyDescriptor = prop;
+        this.listSortDirection = direction;
+        this.isSorted = true;
         List<T> itemsList = this.Items as List<T>;
         itemsList.Sort(delegate(T t1, T t2)
         {
-            this.propertyDescriptor = prop;
-            this.listSortDirection = direction;
-            this.isSorted = true;
-
             int reverse = direction == ListSortDirection.Ascending ? 1 : -1;
 
             PropertyInfo propertyInfo = typeof(T).GetProperty(prop.Name);

@@ -52,6 +52,9 @@ namespace TracExplorer.Common
         {
             InitializeComponent();
             DoubleBuffered = true;
+            InitializeColumnCustomization();
+            dataGridView1.CellFormatting += dataGridView1_CellFormatting;
+            dataGridView1.CellToolTipTextNeeded += dataGridView1_CellToolTipTextNeeded;
             bgwTickets.WorkerReportsProgress = true;
             bgwTickets.ProgressChanged += bgwTickets_ProgressChanged;
         } 
@@ -271,7 +274,7 @@ namespace TracExplorer.Common
             {
                 allTickets = e.Result as SortableBindingList<Ticket>;
                 dataGridView1.AutoGenerateColumns = false;
-                dataGridView1.DataSource = allTickets;
+                BindTickets(allTickets);
 
                 lblResults.Text = string.Format("{0} Tickets returned", allTickets.Count);
             }
@@ -283,6 +286,26 @@ namespace TracExplorer.Common
             cmbTicketQuery.Enabled = true;
             searchLabel.Enabled = true;
             searchTextBox.Enabled = true;
+        }
+
+        private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex != colDescription.Index || !(e.Value is string))
+                return;
+
+            string text = (string)e.Value;
+            e.Value = text.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
+            e.FormattingApplied = true;
+        }
+
+        private void dataGridView1_CellToolTipTextNeeded(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex != colDescription.Index)
+                return;
+
+            string text = dataGridView1.Rows[e.RowIndex].Cells[e.ColumnIndex].Value as string;
+            if (text != null)
+                e.ToolTipText = text.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\n", "\r\n");
         }
 
         private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
@@ -321,7 +344,7 @@ namespace TracExplorer.Common
 
             if (searchText == "")
             {
-                dataGridView1.DataSource = allTickets;
+                BindTickets(allTickets);
                 lblResults.Text = string.Format("{0} Tickets returned", allTickets.Count);
             }
             else
@@ -334,16 +357,50 @@ namespace TracExplorer.Common
                         searchTickets.Add(ticket);
                     }
                 }
-                dataGridView1.DataSource = searchTickets;
+                BindTickets(searchTickets);
                 lblResults.Text = string.Format("{0} from {1} Tickets filtered", searchTickets.Count, allTickets.Count);
             }
         }
     }
-    internal sealed class BufferedTicketGrid : DataGridView
+
+    internal sealed class TicketColumnGrid : DataGridView
     {
-        public BufferedTicketGrid()
+        private bool restoreColumnOrdering;
+
+        protected override void OnMouseDown(MouseEventArgs e)
         {
-            DoubleBuffered = true;
+            DataGridView.HitTestInfo hit = HitTest(e.X, e.Y);
+            if (e.Button == MouseButtons.Left && hit.Type == DataGridViewHitTestType.ColumnHeader &&
+                hit.ColumnIndex >= 0 && Columns[hit.ColumnIndex].Frozen && AllowUserToOrderColumns)
+            {
+                restoreColumnOrdering = true;
+                AllowUserToOrderColumns = false;
+            }
+            try { base.OnMouseDown(e); }
+            catch
+            {
+                RestoreColumnOrdering();
+                throw;
+            }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            try { base.OnMouseUp(e); }
+            finally { RestoreColumnOrdering(); }
+        }
+
+        protected override void OnMouseCaptureChanged(EventArgs e)
+        {
+            base.OnMouseCaptureChanged(e);
+            if (!Capture) RestoreColumnOrdering();
+        }
+
+        private void RestoreColumnOrdering()
+        {
+            if (!restoreColumnOrdering) return;
+            restoreColumnOrdering = false;
+            AllowUserToOrderColumns = true;
         }
     }
 
