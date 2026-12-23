@@ -317,9 +317,19 @@ namespace TracExplorer.CommonTest
                     {
                         var items = (TextBox)type.GetField("items", PrivateInstance).GetValue(dialog);
                         var format = (TextBox)type.GetField("format", PrivateInstance).GetValue(dialog);
+                        var errors = (ErrorProvider)type.GetField("errorProvider", PrivateInstance).GetValue(dialog);
+                        items.Text = "  \r\n";
+                        format.Text = "";
+                        type.GetMethod("SaveSettings", PrivateInstance).Invoke(dialog, new object[] { dialog, EventArgs.Empty });
+                        Assert.AreNotEqual("", errors.GetError(items));
+                        Assert.AreNotEqual("", errors.GetError(format));
+                        Assert.AreNotEqual(DialogResult.OK, dialog.DialogResult);
+
                         items.Text = "fixes\r\nrefs";
                         format.Text = "{0} #{1}\\n";
                         type.GetMethod("SaveSettings", PrivateInstance).Invoke(dialog, new object[] { dialog, EventArgs.Empty });
+                        Assert.AreEqual("", errors.GetError(items));
+                        Assert.AreEqual("", errors.GetError(format));
                         var saved = (TracExplorer.Desktop.DesktopSettings)type.GetProperty("Settings").GetValue(dialog, null);
                         Assert.AreEqual(DialogResult.OK, dialog.DialogResult);
                         CollectionAssert.AreEqual(new[] { "fixes", "refs" }, saved.Items);

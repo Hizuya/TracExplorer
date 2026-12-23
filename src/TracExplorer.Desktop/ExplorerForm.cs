@@ -235,61 +235,96 @@ namespace TracExplorer.Desktop
     {
         private readonly TextBox items;
         private readonly TextBox format;
+        private readonly Label itemsLabel;
+        private readonly Label formatLabel;
+        private readonly Button ok;
+        private readonly Button cancel;
+        private readonly ErrorProvider errorProvider;
         public DesktopSettings Settings { get; private set; }
 
         public SelectionSettingsForm(DesktopSettings current)
         {
             Icon = TracExplorerIcon.Value;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96F, 96F);
+            Font = SystemFonts.MessageBoxFont;
+            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(6F, 13F);
             Text = "Selection settings";
             StartPosition = FormStartPosition.CenterParent;
-            Width = 430;
-            Height = 390;
+            ClientSize = new Size(420, 300);
             MinimizeBox = false;
             MaximizeBox = false;
-            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(10), ColumnCount = 1, RowCount = 5 };
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            items = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill,
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            SizeGripStyle = SizeGripStyle.Hide;
+
+            itemsLabel = new Label { Text = "Selection options (one per line):", AutoSize = true };
+            items = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Lines = current.Items.ToArray(), AcceptsReturn = true };
-            format = new TextBox { Dock = DockStyle.Fill, Text = current.Format };
-            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
-            var ok = new Button { Text = "OK", AutoSize = true };
-            var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
+            formatLabel = new Label { Text = "Format: {0} Selection, {1} ID, {2} summary; \\n for newline. Applies to newly opened lists.", AutoSize = true };
+            format = new TextBox { Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Text = current.Format };
+            ok = new Button { Text = "OK", FlatStyle = FlatStyle.System, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            cancel = new Button { Text = "Cancel", FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            errorProvider = new ErrorProvider { ContainerControl = this };
+            errorProvider.SetIconAlignment(items, ErrorIconAlignment.MiddleLeft);
+            errorProvider.SetIconAlignment(format, ErrorIconAlignment.MiddleLeft);
             ok.Click += SaveSettings;
-            buttons.Controls.Add(cancel);
-            buttons.Controls.Add(ok);
-            layout.Controls.Add(new Label { Text = "Selection options (one per line):", AutoSize = true });
-            layout.Controls.Add(items);
-            layout.Controls.Add(new Label { Text = "Format: {0} Selection, {1} ID, {2} summary; \\n for newline. Applies to newly opened lists.", AutoSize = true, MaximumSize = new Size(380, 0) });
-            layout.Controls.Add(format);
-            layout.Controls.Add(buttons);
-            Controls.Add(layout);
+            Controls.AddRange(new Control[] { itemsLabel, items, formatLabel, format, ok, cancel });
             AcceptButton = ok;
             CancelButton = cancel;
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            int gap = Math.Max(6, Font.Height / 2);
+            int edge = Math.Max(errorProvider.Icon.Width + gap, Math.Max(12, Font.Height));
+            int inputLeft = edge + Math.Max(1, Font.Height / 6);
+            int buttonGap = Math.Max(8, Font.Height / 2);
+            Size buttonSize = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
+            int labelWidth = ClientSize.Width - edge * 2;
+
+            SuspendLayout();
+            itemsLabel.Location = new Point(edge, edge);
+            items.Location = new Point(inputLeft, itemsLabel.Bottom + gap);
+            items.Size = new Size(ClientSize.Width - edge - inputLeft, Math.Max(70, Font.Height * 4));
+            formatLabel.Location = new Point(edge, items.Bottom + gap * 2);
+            formatLabel.MaximumSize = new Size(labelWidth, 0);
+            format.Location = new Point(inputLeft, formatLabel.Bottom + gap);
+            format.Width = items.Width;
+            ok.Size = cancel.Size = buttonSize;
+            cancel.Location = new Point(ClientSize.Width - edge - buttonSize.Width, format.Bottom + gap * 2);
+            ok.Location = new Point(cancel.Left - buttonGap - buttonSize.Width, cancel.Top);
+            ClientSize = new Size(ClientSize.Width, cancel.Bottom + edge);
+            ResumeLayout(false);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && errorProvider != null)
+                errorProvider.Dispose();
+            base.Dispose(disposing);
         }
 
         private void SaveSettings(object sender, EventArgs e)
         {
             var result = new DesktopSettings { Format = format.Text, Items = new List<string>() };
+            bool duplicate = false;
             foreach (string line in items.Lines)
             {
                 string item = line.Trim();
                 if (item.Length == 0) continue;
-                if (result.Items.Contains(item))
-                {
-                    MessageBox.Show(this, "Selection options must be unique.");
-                    return;
-                }
-                result.Items.Add(item);
+                if (result.Items.Contains(item)) duplicate = true;
+                else result.Items.Add(item);
             }
-            if (result.Items.Count == 0 || string.IsNullOrEmpty(result.Format))
+            bool missingItems = result.Items.Count == 0;
+            bool missingFormat = string.IsNullOrEmpty(result.Format);
+            errorProvider.SetError(items, missingItems ? "Enter at least one selection option." : "");
+            errorProvider.SetError(format, missingFormat ? "Enter a format." : "");
+            if (missingItems || missingFormat) return;
+            if (duplicate)
             {
-                MessageBox.Show(this, "Enter at least one selection option and a format.");
+                MessageBox.Show(this, "Selection options must be unique.");
                 return;
             }
             try { string.Format(result.Format.Replace("\\n", "\n"), "fixes", 123, "Summary"); }
