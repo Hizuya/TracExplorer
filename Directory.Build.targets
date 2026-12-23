@@ -1,5 +1,13 @@
 <Project>
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <TracExplorerDescription Condition="'$(MSBuildProjectName)' == 'TracExplorer.Desktop'">TracExplorer desktop application</TracExplorerDescription>
+    <TracExplorerDescription Condition="'$(MSBuildProjectName)' == 'TracExplorer.Common'">TracExplorer shared components</TracExplorerDescription>
+    <TracExplorerDescription Condition="'$(MSBuildProjectName)' == 'TracExplorer.TSVNTrac'">TracExplorer integration for TortoiseSVN</TracExplorerDescription>
+    <TracExplorerDescription Condition="'$(MSBuildProjectName)' == 'TracExplorer.VSTrac'">TracExplorer integration for Visual Studio</TracExplorerDescription>
+    <TracExplorerDescription Condition="'$(MSBuildProjectName)' == 'Installer.CustomActions'">TracExplorer installer custom actions</TracExplorerDescription>
+    <TracExplorerDescription Condition="'$(TracExplorerDescription)' == ''">$(MSBuildProjectName)</TracExplorerDescription>
+    <TracExplorerCopyright>Copyright © 2007–2008 Mladen Mihajlovic, Jan Linnenkohl; Copyright © 2026 Hizuya Atsuzaki</TracExplorerCopyright>
+    <TracExplorerCopyright Condition="'$(MSBuildProjectName)' == 'Installer.CustomActions'">Copyright © 2026 Hizuya Atsuzaki</TracExplorerCopyright>
     <TracExplorerAssemblyInfoTemplate>$(TracExplorerRoot)src\GlobalAssemblyInfo.cs.in</TracExplorerAssemblyInfoTemplate>
     <TracExplorerVersionScript>$(TracExplorerRoot)build\generate_version.ps1</TracExplorerVersionScript>
     <TracExplorerAssemblyInfoFile>$(IntermediateOutputPath)GlobalAssemblyInfo.g.cs</TracExplorerAssemblyInfoFile>
@@ -14,7 +22,7 @@
           Inputs="$(MSBuildAllProjects);$(TracExplorerAssemblyInfoTemplate);$(TracExplorerVersionScript)"
           Outputs="$(TracExplorerAssemblyInfoFile)">
     <MakeDir Directories="$(IntermediateOutputPath)" />
-    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(TracExplorerVersionScript)&quot; &quot;$(TracExplorerAssemblyInfoTemplate)&quot; &quot;$(TracExplorerAssemblyInfoFile)&quot; &quot;$(TracExplorerBinaryVersion)&quot;" />
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(TracExplorerVersionScript)&quot; &quot;$(TracExplorerAssemblyInfoTemplate)&quot; &quot;$(TracExplorerAssemblyInfoFile)&quot; &quot;$(TracExplorerBinaryVersion)&quot; &quot;$(TracExplorerDescription)&quot; &quot;$(TracExplorerCopyright)&quot; &quot;$(Configuration)&quot;" />
     <ItemGroup>
       <FileWrites Include="$(TracExplorerAssemblyInfoFile)" />
     </ItemGroup>

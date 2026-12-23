@@ -8,7 +8,7 @@
   
   <?include Includes.wxi?>
 	<Product Id="*" 
-           Name="$(var.ProductName) $(var.TracExplorerVersion)$(var.StatusVersionSuffix)"
+           Name="$(var.ProductName)"
            Language="1033" 
            Version="$(var.TracExplorerVersion)"
            Manufacturer="TracExplorer" 
