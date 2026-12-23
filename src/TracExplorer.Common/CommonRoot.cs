@@ -199,6 +199,62 @@ namespace TracExplorer.Common
             }
         }
 
+        // Only the authentication fields are updated, and only if they still
+        // describe the settings that were used to start this request.
+        internal static bool SaveAuthenticated(AuthenticationAttempt attempt)
+        {
+            using (FileStream stream = OpenExclusive())
+            {
+                CommonRoot root = ReadLocked(stream);
+                ServerDetails latest = root.Servers.Find(x => x.Server == attempt.Original.Server);
+                if (latest == null || latest.RequiredAuthentication != attempt.Original.RequiredAuthentication ||
+                    latest.Username != attempt.Original.Username ||
+                    latest.CertificateThumbprint != attempt.Original.CertificateThumbprint)
+                    return false;
+
+                if (latest.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
+                {
+                    byte[] originalBytes = attempt.Original.EncryptPassword;
+                    byte[] latestBytes = latest.EncryptPassword;
+                    if ((originalBytes == null) != (latestBytes == null)) return false;
+                    if (originalBytes != null)
+                    {
+                        if (originalBytes.Length != latestBytes.Length) return false;
+                        for (int i = 0; i < originalBytes.Length; i++)
+                            if (originalBytes[i] != latestBytes[i]) return false;
+                    }
+                    string current = null;
+                    bool hasCurrent = true;
+                    try { current = latest.Password; }
+                    catch (InvalidOperationException) { hasCurrent = false; }
+                    catch (System.Security.Cryptography.CryptographicException) { hasCurrent = false; }
+                    if (hasCurrent != attempt.HadPassword || current != attempt.OriginalPassword) return false;
+
+                    string priorUser, priorPassword;
+                    bool hadCredential = CredentialStore.TryRead(latest.Server, out priorUser, out priorPassword);
+                    CredentialStore.Write(latest.Server, attempt.Server.Username, attempt.Server.Password);
+                    try
+                    {
+                        latest.Username = attempt.Server.Username;
+                        latest.EncryptPassword = null;
+                        WriteLocked(stream, root);
+                    }
+                    catch
+                    {
+                        if (hadCredential) CredentialStore.Write(latest.Server, priorUser, priorPassword);
+                        else CredentialStore.Delete(latest.Server);
+                        throw;
+                    }
+                }
+                else if (latest.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
+                {
+                    latest.CertificateThumbprint = attempt.Server.CertificateThumbprint;
+                    WriteLocked(stream, root);
+                }
+                return true;
+            }
+        }
+
         public static CommonRoot DeleteServer(string serverName)
         {
             using (FileStream stream = OpenExclusive())

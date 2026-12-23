@@ -33,6 +33,7 @@ namespace TracExplorer.Common
         private string server;
         private AuthenticationTypes requiredAuthentication;
         private string username;
+        private string certificateThumbprint;
         private byte[] encryptPassword;
         private List<TicketQueryDefinition> ticketQueries = new List<TicketQueryDefinition>();
         #endregion
@@ -51,6 +52,15 @@ namespace TracExplorer.Common
             get { return this.requiredAuthentication; }
             set { this.requiredAuthentication = value; }
         }
+
+        public string CertificateThumbprint
+        {
+            get { return certificateThumbprint; }
+            set { certificateThumbprint = value; }
+        }
+
+        [XmlIgnore]
+        internal System.Security.Cryptography.X509Certificates.X509Certificate2 ClientCertificate { get; set; }
 
         public string Username
         {

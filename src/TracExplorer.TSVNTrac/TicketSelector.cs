@@ -44,7 +44,7 @@ namespace TracExplorer.TSVNTrac
             ticketView.TicketDefinition = ticketDefinition;
             ticketView.TracConnect = new BrowserConnect();
             ticketView.SelectionItems = selection.Items;
-            ticketView.RunQuery();
+            Shown += delegate { ticketView.RunQuery(); };
         }
 
         public IEnumerable<Ticket> TicketsFixed

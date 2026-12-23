@@ -41,11 +41,41 @@ namespace TracExplorer.Common
         private bool _editMode = false;
         private string _originalServerName;
         private MemoryStream _memoryStream = new MemoryStream();
+        private TextBox certificateName;
+        private Button selectCertificate;
+        private Label certificateExpiry;
+        private X509Certificate2 selectedCertificate;
+
+        private void InitializeCertificateControls()
+        {
+            certificateName = new TextBox { ReadOnly = true, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            selectCertificate = new Button { Text = "Select...", AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            certificateExpiry = new Label { AutoSize = true };
+            selectCertificate.Click += delegate
+            {
+                try
+                {
+                    var cert = AuthenticationAttempt.SelectCertificate(this);
+                    if (cert != null) { selectedCertificate = cert; UpdateCertificateDisplay(); ControlChangedEvent(this, EventArgs.Empty); }
+                }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, "Select certificate", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            };
+            grpBoxAuth.Controls.AddRange(new Control[] { certificateName, selectCertificate, certificateExpiry });
+        }
+
+        private void UpdateCertificateDisplay()
+        {
+            certificateName.Text = selectedCertificate == null ? "" : selectedCertificate.GetNameInfo(X509NameType.SimpleName, false);
+            certificateExpiry.Text = selectedCertificate == null ? "No certificate selected" :
+                "Valid until: " + selectedCertificate.NotAfter.ToString("d");
+        }
+
 
         public AddNewServerForm()
         {
             _server = new ServerDetails();
             InitializeComponent();
+            InitializeCertificateControls();
         }
 
         public AddNewServerForm(ServerDetails server)
@@ -57,6 +87,7 @@ namespace TracExplorer.Common
             _memoryStream.Position = 0;
             _server = (ServerDetails)s.Deserialize(_memoryStream);
             InitializeComponent();
+            InitializeCertificateControls();
         }
 
         public ServerDetails Result 
@@ -87,7 +118,18 @@ namespace TracExplorer.Common
             }
             _server.Server = uriServer.ToString();
             _server.RequiredAuthentication = SelectedAuthType();
-            _server.Username = txtUsername.Text;
+            if (_server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
+            {
+                _server.Username = selectedCertificate.GetNameInfo(X509NameType.SimpleName, false);
+                _server.CertificateThumbprint = selectedCertificate.Thumbprint;
+                _server.ClientCertificate = selectedCertificate;
+            }
+            else
+            {
+                _server.Username = txtUsername.Text;
+                _server.CertificateThumbprint = null;
+                _server.ClientCertificate = null;
+            }
             if (_server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
                 _server.Password = txtPassword.Text;
             else
@@ -133,6 +175,10 @@ namespace TracExplorer.Common
 
             grpBoxAuth.Enabled = rdoAuth_Basic.Checked || rdoAuth_ClientCert.Checked;
             txtPassword.Enabled = rdoAuth_Basic.Checked;
+            bool certMode = rdoAuth_ClientCert.Checked;
+            txtUsername.Visible = !certMode;
+            txtPassword.Visible = label3.Visible = !certMode;
+            certificateName.Visible = selectCertificate.Visible = certificateExpiry.Visible = certMode;
 
             Uri uri;
             string serverText = txtServer.Text.Trim();
@@ -143,7 +189,7 @@ namespace TracExplorer.Common
                 !String.IsNullOrEmpty(uri.Fragment))
                 canMoveNext = false;
 
-            label2.Text = rdoAuth_ClientCert.Checked ? "Certificate subject name:" : "Username:";
+            label2.Text = rdoAuth_ClientCert.Checked ? "Certificate:" : "Username:";
 
             if (rdoAuth_Basic.Checked && txtUsername.Text.Trim().Length == 0)
                 canMoveNext = false;
@@ -151,7 +197,7 @@ namespace TracExplorer.Common
             if (rdoAuth_Basic.Checked && txtPassword.Text.Length == 0)
                 canMoveNext = false;
 
-            if (rdoAuth_ClientCert.Checked && txtUsername.Text.Trim().Length == 0)
+            if (rdoAuth_ClientCert.Checked && selectedCertificate == null)
                 canMoveNext = false;
 
             wizard1.NextEnabled = canMoveNext;
@@ -234,6 +280,11 @@ namespace TracExplorer.Common
             label3.Top = txtUsername.Bottom + gap * 2;
             txtPassword.Top = label3.Bottom + gap;
             grpBoxAuth.Height = txtPassword.Bottom + gap * 2;
+            selectCertificate.Size = new Size(Math.Max(selectCertificate.PreferredSize.Width + gap, Font.Height * 5), Math.Max(txtUsername.Height, Font.Height + 8));
+            selectCertificate.Location = new Point(grpBoxAuth.ClientSize.Width - selectCertificate.Width - gap * 2, txtUsername.Top);
+            certificateName.SetBounds(txtUsername.Left, txtUsername.Top, selectCertificate.Left - txtUsername.Left - gap, txtUsername.Height);
+            certificateExpiry.Location = new Point(label3.Left, label3.Top);
+            UpdateCertificateDisplay();
 
             int requiredHeight = grpBoxAuth.Bottom + gap * 2 + wizard1.pnlButtons.Height;
             if (ClientSize.Height < requiredHeight)
@@ -252,7 +303,13 @@ namespace TracExplorer.Common
             {
                 if (_editMode) this.Text = Properties.Resources.CaptionEditServer;
                 txtServer.Text = _server.Server; 
-                txtUsername.Text = _server.Username; 
+                txtUsername.Text = _server.Username;
+                if (_server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
+                {
+                    try { selectedCertificate = AuthenticationAttempt.FindCertificate(_server); }
+                    catch (Exception ex) { MessageBox.Show(this, ex.Message, "Certificate", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                    UpdateCertificateDisplay();
+                }
                 if (_server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
                 {
                     try { txtPassword.Text = _server.Password; }

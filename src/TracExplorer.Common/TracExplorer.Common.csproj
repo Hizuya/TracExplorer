@@ -64,6 +64,7 @@
       <DependentUpon>AddNewTicketQueryForm.cs</DependentUpon>
     </Compile>
     <Compile Include="AuthenticationTypes.cs" />
+    <Compile Include="AuthenticationAttempt.cs" />
     <Compile Include="CertErrorForm.cs">
       <SubType>Form</SubType>
     </Compile>

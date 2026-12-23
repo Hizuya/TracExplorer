@@ -88,7 +88,17 @@ namespace TracExplorer.VSTrac
             ticketView.ServerDetails = server;
             ticketView.TicketDefinition = query;
             Caption = query.Name;
-            ticketView.RunQuery();
+            if (host.IsLoaded) ticketView.RunQuery();
+            else
+            {
+                System.Windows.RoutedEventHandler onLoaded = null;
+                onLoaded = delegate
+                {
+                    host.Loaded -= onLoaded;
+                    if (!ticketView.IsDisposed) ticketView.RunQuery();
+                };
+                host.Loaded += onLoaded;
+            }
         }
 
         private void OnTicketQueryUpdate(object sender, TicketQueryArgs e)

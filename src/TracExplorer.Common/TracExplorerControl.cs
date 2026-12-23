@@ -68,16 +68,20 @@ namespace TracExplorer.Common
             private TicketsNode nodeTickets;
             private AttributesNode nodeAttributes;
             private bool detailsLoaded;
+            private readonly TracExplorerControl owner;
+            private AuthenticationAttempt attempt;
+            private bool handlingFailure;
 
-            public ServerNode(ServerDetails serverDetails) : base(serverDetails.Server, 1, 1)
+            public ServerNode(ServerDetails serverDetails, TracExplorerControl owner) : base(serverDetails.Server, 1, 1)
             {
                 this.ServerDetails = serverDetails;
+                this.owner = owner;
 
                 try
                 {
-                    nodeWikiPages = new WikiPagesNode(serverDetails);
+                    nodeWikiPages = new WikiPagesNode(serverDetails, this);
                     nodeTickets = new TicketsNode(serverDetails);
-                    nodeAttributes = new AttributesNode(serverDetails);
+                    nodeAttributes = new AttributesNode(serverDetails, this);
 
                     this.Nodes.Add(nodeWikiPages);
                     this.Nodes.Add(nodeTickets);
@@ -97,43 +101,93 @@ namespace TracExplorer.Common
 
             public override void Refresh()
             {
-                nodeWikiPages.Refresh();
-                nodeTickets.Refresh();
-                nodeAttributes.Refresh();
+                try
+                {
+                    var latest = CommonRoot.ReadLatest().Servers.Find(x => x.Server == ServerDetails.Server) ?? ServerDetails;
+                    attempt = new AuthenticationAttempt(latest);
+                    if (!attempt.Prepare(owner)) { DetailsLoaded = false; return; }
+                    nodeTickets.Refresh();
+                    StartRequests();
+                    this.Text = this.ServerDetails.Server;
+                    DetailsLoaded = true;
+                }
+                catch (Exception ex)
+                {
+                    DetailsLoaded = false;
+                    MessageBox.Show(owner, ex.Message, "Unable to prepare authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            private void StartRequests()
+            {
+                nodeWikiPages.Start(attempt);
+                nodeAttributes.Start(attempt);
+            }
 
-                this.Text = this.ServerDetails.Server;
+            internal void RequestSucceeded(AuthenticationAttempt completed)
+            {
+                try
+                {
+                    if (completed.Changed && !completed.SaveAfterSuccess())
+                    {
+                        completed.Changed = false;
+                        MessageBox.Show(owner, "The server settings changed while the request was running. The new authentication information was not saved.",
+                            "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
+                catch (Exception ex) { MessageBox.Show(owner, ex.Message, "Unable to save authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            }
 
-                DetailsLoaded = true;
+            internal void RequestFailed(AuthenticationAttempt failed, Exception error)
+            {
+                if (handlingFailure || failed != attempt) return;
+                handlingFailure = true;
+                try
+                {
+                    if (attempt.OfferRetry(owner, error))
+                    {
+                        StartRequests();
+                    }
+                    else DetailsLoaded = false;
+                }
+                catch (Exception ex)
+                {
+                    DetailsLoaded = false;
+                    MessageBox.Show(owner, ex.Message, "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally { handlingFailure = false; }
             }
         }
 
         private class WikiPagesNode : TracNode
         {
             private BackgroundWorker bgWorker = new BackgroundWorker();
+            private readonly ServerNode owner;
+            private AuthenticationAttempt running, queued;
 
-            public WikiPagesNode(ServerDetails serverDetails)
+            public WikiPagesNode(ServerDetails serverDetails, ServerNode owner)
             {
+                this.owner = owner;
+                bgWorker.DoWork += bgWorker_DoWork;
+                bgWorker.RunWorkerCompleted += bgWorker_RunWorkerCompleted;
                 this.Text = Properties.Resources.NodeWikiPages;
                 this.ImageIndex = this.SelectedImageIndex = 2;
                 this.ServerDetails = serverDetails;
             }
 
-            public override void Refresh()
+            public void Start(AuthenticationAttempt attempt)
             {
+                if (bgWorker.IsBusy) { queued = attempt; return; }
+                running = attempt;
                 this.Text = string.Format("{0} ({1})", Properties.Resources.NodeWikiPages, Properties.Resources.NodeWaiting);
-
-                //start thread for adding wiki pages
-                bgWorker.DoWork += new DoWorkEventHandler(bgWorker_DoWork);
-                bgWorker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(bgWorker_RunWorkerCompleted);
-                if (!bgWorker.IsBusy)
-                {
-                    bgWorker.RunWorkerAsync(ServerDetails);
-                }
+                bgWorker.RunWorkerAsync(AuthenticationAttempt.Copy(attempt.Server));
             }
 
             void bgWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
             {
+                if (queued != null) { var next = queued; queued = null; Start(next); return; }
                 this.Nodes.Clear();
+                if (e.Result is Exception) owner.RequestFailed(running, (Exception)e.Result);
+                else owner.RequestSucceeded(running);
 
                 if ( e.Result is List<string> )
                 {
@@ -228,38 +282,41 @@ namespace TracExplorer.Common
         private class AttributesNode : TracNode
         {
             private BackgroundWorker bgWorker = new BackgroundWorker();
+            private readonly ServerNode owner;
+            private AuthenticationAttempt running, queued;
 
-            public AttributesNode(ServerDetails serverDetails)
+            public AttributesNode(ServerDetails serverDetails, ServerNode owner)
             {
+                this.owner = owner;
+                bgWorker.DoWork += bgWorker_DoWork;
+                bgWorker.RunWorkerCompleted += bgWorker_RunWorkerCompleted;
                 this.Text = Properties.Resources.NodeAttributes;
                 this.ImageIndex = this.SelectedImageIndex = 2;
                 this.ServerDetails = serverDetails;
             }
 
-            public override void Refresh()
+            public void Start(AuthenticationAttempt attempt)
             {
+                if (bgWorker.IsBusy) { queued = attempt; return; }
+                running = attempt;
                 this.Text = string.Format("{0} ({1})", Properties.Resources.NodeAttributes, Properties.Resources.NodeWaiting);
-
-                bgWorker.DoWork += new DoWorkEventHandler(bgWorker_DoWork);
-                bgWorker.RunWorkerCompleted += new RunWorkerCompletedEventHandler(bgWorker_RunWorkerCompleted);
-                if (!bgWorker.IsBusy)
-                {
-                    bgWorker.RunWorkerAsync(this.ServerDetails);
-                }
+                bgWorker.RunWorkerAsync(AuthenticationAttempt.Copy(attempt.Server));
             }
 
             void bgWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
             {
+                if (queued != null) { var next = queued; queued = null; Start(next); return; }
                 if (e.Result is Exception)
                 {
                     Exception ex = (Exception)e.Result;
-
+                    owner.RequestFailed(running, ex);
                     this.Text = string.Format("{0} ({1})", Properties.Resources.NodeAttributes, ex.Message);
                     return;
                 }
 
                 if (e.Result is object[])
                 {
+                    owner.RequestSucceeded(running);
                     this.Nodes.Clear();
                     this.Text = Properties.Resources.NodeAttributes;
 
@@ -367,7 +424,7 @@ namespace TracExplorer.Common
             TreeNode servers = treeTrac.Nodes["nodeServers"];
             if (servers == null) return;
             servers.Nodes.Clear();
-            foreach (ServerDetails server in root.Servers) servers.Nodes.Add(new ServerNode(server));
+            foreach (ServerDetails server in root.Servers) servers.Nodes.Add(new ServerNode(server, this));
             servers.Expand();
         }
 
@@ -430,7 +487,7 @@ namespace TracExplorer.Common
 
             foreach (ServerDetails server in servers.Servers)
             {
-                ServerNode nodeServer = new ServerNode(server);
+                ServerNode nodeServer = new ServerNode(server, this);
                 treeTrac.Nodes["nodeServers"].Nodes.Add(nodeServer);
             }
 

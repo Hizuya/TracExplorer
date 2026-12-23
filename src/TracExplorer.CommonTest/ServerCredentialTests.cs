@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Drawing;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Windows.Forms;
 using System.Xml.Serialization;
@@ -70,6 +72,203 @@ namespace TracExplorer.CommonTest
             }
         }
 
+        private static object CreateAttempt(ServerDetails server)
+        {
+            var type = typeof(CommonRoot).Assembly.GetType("TracExplorer.Common.AuthenticationAttempt");
+            return Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic,
+                null, new object[] { server }, null);
+        }
+
+        private static ServerDetails AttemptServer(object attempt)
+        {
+            return (ServerDetails)attempt.GetType().GetField("Server", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(attempt);
+        }
+
+        private static bool SaveAttempt(object attempt)
+        {
+            attempt.GetType().GetField("Changed", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(attempt, true);
+            return (bool)attempt.GetType().GetMethod("SaveAfterSuccess", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(attempt, null);
+        }
+
+        [TestMethod]
+        public void SuccessfulAuthenticationPreservesQueriesAndRejectsStaleChanges()
+        {
+            var field = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-auth-" + Guid.NewGuid().ToString("N"));
+            string server = "https://example.invalid/" + Guid.NewGuid().ToString("N") + "/";
+            object previous = field.GetValue(null);
+            Directory.CreateDirectory(directory);
+            try
+            {
+                field.SetValue(null, Path.Combine(directory, "settings.xml"));
+                CommonRoot.SaveServer(null, new ServerDetails(server, "first", "first-password"));
+                var attempt = CreateAttempt(CommonRoot.ReadLatest().Servers[0]);
+                AttemptServer(attempt).Username = "second";
+                AttemptServer(attempt).Password = "second-password";
+                bool found;
+                CommonRoot.ChangeQuery(server, null, new TicketQueryDefinition("added", "status=new"), out found);
+                Assert.IsTrue(SaveAttempt(attempt));
+                var saved = CommonRoot.ReadLatest().Servers[0];
+                Assert.AreEqual("second", saved.Username);
+                Assert.AreEqual("second-password", saved.Password);
+                Assert.AreEqual(1, saved.TicketQueries.Count);
+
+                var stale = CreateAttempt(saved);
+                AttemptServer(stale).Username = "stale";
+                AttemptServer(stale).Password = "stale-password";
+                CommonRoot.SaveServer(server, new ServerDetails(server, "newer", "newer-password"));
+                Assert.IsFalse(SaveAttempt(stale));
+                saved = CommonRoot.ReadLatest().Servers[0];
+                Assert.AreEqual("newer", saved.Username);
+                Assert.AreEqual("newer-password", saved.Password);
+
+                var passwordStale = CreateAttempt(saved);
+                AttemptServer(passwordStale).Password = "candidate-password";
+                CommonRoot.SaveServer(server, new ServerDetails(server, "newer", "changed-elsewhere"));
+                Assert.IsFalse(SaveAttempt(passwordStale));
+                Assert.AreEqual("changed-elsewhere", CommonRoot.ReadLatest().Servers[0].Password);
+
+                var certificateServer = new ServerDetails(server) { RequiredAuthentication = AuthenticationTypes.ClientCertAuthentication,
+                    Username = "original subject", CertificateThumbprint = "old" };
+                CommonRoot.SaveServer(server, certificateServer);
+                var certAttempt = CreateAttempt(CommonRoot.ReadLatest().Servers[0]);
+                AttemptServer(certAttempt).CertificateThumbprint = "new";
+                Assert.IsTrue(SaveAttempt(certAttempt));
+                saved = CommonRoot.ReadLatest().Servers[0];
+                Assert.AreEqual("new", saved.CertificateThumbprint);
+                Assert.AreEqual("original subject", saved.Username);
+                Assert.AreEqual(1, saved.TicketQueries.Count);
+                CommonRoot.DeleteServer(server);
+            }
+            finally
+            {
+                var store = typeof(CommonRoot).Assembly.GetType("TracExplorer.Common.CredentialStore");
+                try { store.GetMethod("Delete", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { server }); }
+                finally { field.SetValue(null, previous); Directory.Delete(directory, true); }
+            }
+        }
+
+        [TestMethod]
+        public void UnreadableLegacyPasswordCanBeReplacedAfterAuthentication()
+        {
+            var field = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-auth-" + Guid.NewGuid().ToString("N"));
+            string server = "https://example.invalid/" + Guid.NewGuid().ToString("N") + "/";
+            string config = Path.Combine(directory, "settings.xml");
+            object previous = field.GetValue(null);
+            Directory.CreateDirectory(directory);
+            try
+            {
+                field.SetValue(null, config);
+                var legacy = new ServerDetails(server) { RequiredAuthentication = AuthenticationTypes.BasicAuthentication,
+                    Username = "user", EncryptPassword = new byte[] { 1, 2, 3 } };
+                var root = new CommonRoot();
+                root.Servers.Add(legacy);
+                using (var file = File.Create(config)) new XmlSerializer(typeof(CommonRoot)).Serialize(file, root);
+                var attempt = CreateAttempt(legacy);
+                AttemptServer(attempt).Password = "replacement";
+                Assert.IsTrue(SaveAttempt(attempt));
+                Assert.AreEqual("replacement", CommonRoot.ReadLatest().Servers[0].Password);
+                CommonRoot.DeleteServer(server);
+            }
+            finally
+            {
+                var store = typeof(CommonRoot).Assembly.GetType("TracExplorer.Common.CredentialStore");
+                try { store.GetMethod("Delete", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { server }); }
+                finally { field.SetValue(null, previous); Directory.Delete(directory, true); }
+            }
+        }
+
+        [TestMethod]
+        public void CancelledBasicPromptDoesNotSaveAndPromptsAreExclusive()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    string server = "https://example.invalid/" + Guid.NewGuid().ToString("N") + "/";
+                    var source = new ServerDetails(server) { RequiredAuthentication = AuthenticationTypes.BasicAuthentication, Username = "user" };
+                    var first = CreateAttempt(source);
+                    var second = CreateAttempt(source);
+                    var type = first.GetType();
+                    var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                    var enter = type.GetMethod("EnterPrompt", flags);
+                    var leave = type.GetMethod("LeavePrompt", flags);
+                    Assert.IsTrue((bool)enter.Invoke(first, null));
+                    try { Assert.IsFalse((bool)enter.Invoke(second, null)); }
+                    finally { leave.Invoke(first, null); }
+
+                    using (var timer = new System.Windows.Forms.Timer { Interval = 50 })
+                    {
+                        timer.Tick += delegate
+                        {
+                            foreach (Form form in Application.OpenForms)
+                            {
+                                if (form.Text == "Trac authentication")
+                                {
+                                    timer.Stop();
+                                    form.DialogResult = DialogResult.Cancel;
+                                    form.Close();
+                                    break;
+                                }
+                            }
+                        };
+                        timer.Start();
+                        var prompt = type.GetMethod("Prompt", flags, null, new[] { typeof(IWin32Window) }, null);
+                        Assert.IsFalse((bool)prompt.Invoke(first, new object[] { null }));
+                    }
+                    Assert.IsFalse((bool)type.GetField("Changed", flags).GetValue(first));
+                    AssertMissing(server);
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void CertificateSelectionAndLookupUseTimeAndPrivateKeyWithoutTrustValidation()
+        {
+            var type = typeof(CommonRoot).Assembly.GetType("TracExplorer.Common.AuthenticationAttempt");
+            var flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var usableMethod = type.GetMethod("UsableCertificates", flags);
+            var findMethod = type.GetMethod("FindUsableCertificate", flags);
+            string subject = "TracExplorer-test-" + Guid.NewGuid().ToString("N");
+            using (var key = new RSACng(2048))
+            {
+                var request = new CertificateRequest("CN=" + subject, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                using (var valid = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-2), DateTimeOffset.UtcNow.AddDays(2)))
+                using (var expired = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-4), DateTimeOffset.UtcNow.AddDays(-2)))
+                using (var publicOnly = new X509Certificate2(valid.RawData))
+                {
+                    Assert.IsFalse(valid.Verify(), "The self-signed test certificate must not be trusted.");
+                    var certificates = new X509Certificate2Collection();
+                    certificates.Add(valid);
+                    certificates.Add(expired);
+                    certificates.Add(publicOnly);
+                    DateTime now = DateTime.Now;
+                    var usable = (X509Certificate2Collection)usableMethod.Invoke(null, new object[] { certificates, now });
+                    Assert.AreEqual(1, usable.Count);
+                    Assert.AreEqual(valid.Thumbprint, usable[0].Thumbprint);
+
+                    var server = new ServerDetails("https://example.invalid/") {
+                        RequiredAuthentication = AuthenticationTypes.ClientCertAuthentication, Username = subject };
+                    var bySubject = (X509Certificate2)findMethod.Invoke(null, new object[] { certificates, server, now });
+                    Assert.IsNotNull(bySubject);
+                    Assert.AreEqual(valid.Thumbprint, bySubject.Thumbprint);
+                    server.CertificateThumbprint = valid.Thumbprint;
+                    var byThumbprint = (X509Certificate2)findMethod.Invoke(null, new object[] { certificates, server, now });
+                    Assert.IsNotNull(byThumbprint);
+                    Assert.AreEqual(valid.Thumbprint, byThumbprint.Thumbprint);
+                    server.CertificateThumbprint = expired.Thumbprint;
+                    Assert.IsNull(findMethod.Invoke(null, new object[] { certificates, server, now }));
+                }
+            }
+        }
+
         private static void AssertServerLayout(AddNewServerForm form)
         {
             var type = typeof(AddNewServerForm);
@@ -121,7 +320,8 @@ namespace TracExplorer.CommonTest
                         password.Text = "password";
                         Assert.IsTrue(wizard.NextEnabled);
                         cert.Checked = true;
-                        Assert.IsTrue(wizard.NextEnabled);
+                        Assert.IsFalse(wizard.NextEnabled, "A certificate must be selected.");
+                        Assert.IsFalse(password.Visible, "The password field is hidden for certificate authentication.");
                         user.Text = "";
                         Assert.IsFalse(wizard.NextEnabled);
                         none.Checked = true;

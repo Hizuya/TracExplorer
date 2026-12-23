@@ -1,0 +1,259 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Security.Cryptography.X509Certificates;
+using System.Windows.Forms;
+
+namespace TracExplorer.Common
+{
+    // One tentative set of authentication details for one or more requests.
+    internal sealed class AuthenticationAttempt
+    {
+        private static readonly HashSet<string> activePrompts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        internal readonly ServerDetails Original;
+        internal readonly ServerDetails Server;
+        internal string OriginalPassword;
+        internal bool HadPassword;
+        internal bool Changed;
+        private Mutex promptMutex;
+
+        internal AuthenticationAttempt(ServerDetails source)
+        {
+            Original = Copy(source);
+            Server = Copy(source);
+            if (source.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
+            {
+                string password = null;
+                try { password = source.Password; HadPassword = true; }
+                catch (InvalidOperationException) { HadPassword = false; }
+                catch (CryptographicException) { HadPassword = false; }
+                OriginalPassword = password;
+                if (HadPassword) Server.Password = password;
+            }
+        }
+
+        internal static ServerDetails Copy(ServerDetails value)
+        {
+            return new ServerDetails(value.Server)
+            {
+                RequiredAuthentication = value.RequiredAuthentication,
+                Username = value.Username,
+                CertificateThumbprint = value.CertificateThumbprint,
+                ClientCertificate = value.ClientCertificate,
+                EncryptPassword = value.EncryptPassword == null ? null : (byte[])value.EncryptPassword.Clone()
+            };
+        }
+
+        internal static X509Certificate2Collection UsableCertificates(X509Certificate2Collection certificates, DateTime now)
+        {
+            var usable = new X509Certificate2Collection();
+            foreach (X509Certificate2 certificate in certificates.Find(X509FindType.FindByTimeValid, now, false))
+                if (certificate.HasPrivateKey) usable.Add(certificate);
+            return usable;
+        }
+
+        internal static X509Certificate2 FindUsableCertificate(X509Certificate2Collection certificates, ServerDetails server, DateTime now)
+        {
+            X509Certificate2Collection usable = UsableCertificates(certificates, now);
+            X509Certificate2Collection matches;
+            if (!String.IsNullOrEmpty(server.CertificateThumbprint))
+                matches = usable.Find(X509FindType.FindByThumbprint, server.CertificateThumbprint, false);
+            else if (!String.IsNullOrWhiteSpace(server.Username))
+                matches = usable.Find(X509FindType.FindBySubjectName, server.Username, false);
+            else return null;
+            return matches.Count == 1 ? matches[0] : null;
+        }
+
+        internal static X509Certificate2 FindCertificate(ServerDetails server)
+        {
+            using (var store = new X509Store(StoreName.My, StoreLocation.CurrentUser))
+            {
+                store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
+                return FindUsableCertificate(store.Certificates, server, DateTime.Now);
+            }
+        }
+
+        internal static X509Certificate2 SelectCertificate(IWin32Window owner)
+        {
+            using (var store = new X509Store(StoreName.My, StoreLocation.CurrentUser))
+            {
+                store.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly);
+                var candidates = UsableCertificates(store.Certificates, DateTime.Now);
+                if (candidates.Count == 0)
+                {
+                    MessageBox.Show(owner, "No currently valid certificate with a private key was found in your personal certificate store.",
+                        "Select certificate", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return null;
+                }
+                IntPtr handle = owner == null ? IntPtr.Zero : owner.Handle;
+                var selected = X509Certificate2UI.SelectFromCollection(candidates, "Select client certificate",
+                    "Select the certificate for this Trac server.", X509SelectionFlag.SingleSelection, handle);
+                return selected.Count == 1 ? selected[0] : null;
+            }
+        }
+
+        internal bool Prepare(IWin32Window owner)
+        {
+            if (Server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
+                return HadPassword || Prompt(owner);
+            if (Server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
+            {
+                var cert = FindCertificate(Server);
+                if (cert == null) return Prompt(owner, "The configured client certificate is missing, invalid, or has no private key. Select a certificate to continue.");
+                Server.ClientCertificate = cert;
+                if (String.IsNullOrEmpty(Server.CertificateThumbprint))
+                {
+                    Server.CertificateThumbprint = cert.Thumbprint;
+                    Changed = true;
+                }
+            }
+            return true;
+        }
+
+        private bool EnterPrompt()
+        {
+            string key = Server.Server ?? "";
+            lock (activePrompts) if (!activePrompts.Add(key)) return false;
+            try
+            {
+                byte[] digest;
+                using (var hash = SHA256.Create()) digest = hash.ComputeHash(Encoding.UTF8.GetBytes(key.ToUpperInvariant()));
+                string name = @"Local\TracExplorer.Authentication." + BitConverter.ToString(digest).Replace("-", "");
+                promptMutex = new Mutex(false, name);
+                bool acquired;
+                try { acquired = promptMutex.WaitOne(0); }
+                catch (AbandonedMutexException) { acquired = true; }
+                if (acquired) return true;
+                promptMutex.Dispose();
+                promptMutex = null;
+                lock (activePrompts) activePrompts.Remove(key);
+                return false;
+            }
+            catch
+            {
+                if (promptMutex != null) { promptMutex.Dispose(); promptMutex = null; }
+                lock (activePrompts) activePrompts.Remove(key);
+                throw;
+            }
+        }
+
+        private void LeavePrompt()
+        {
+            try { promptMutex.ReleaseMutex(); }
+            finally
+            {
+                promptMutex.Dispose();
+                promptMutex = null;
+                lock (activePrompts) activePrompts.Remove(Server.Server ?? "");
+            }
+        }
+
+        internal bool Prompt(IWin32Window owner)
+        {
+            return Prompt(owner, null);
+        }
+
+        private bool Prompt(IWin32Window owner, string reason)
+        {
+            if (!EnterPrompt()) return false;
+            try
+            {
+                if (!String.IsNullOrEmpty(reason))
+                    MessageBox.Show(owner, reason, "Client certificate", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return PromptCore(owner);
+            }
+            finally { LeavePrompt(); }
+        }
+
+        private bool PromptCore(IWin32Window owner)
+        {
+            if (Server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
+            {
+                var cert = SelectCertificate(owner);
+                if (cert == null) return false;
+                Server.ClientCertificate = cert;
+                Server.CertificateThumbprint = cert.Thumbprint;
+                Changed = true;
+                return true;
+            }
+            if (Server.RequiredAuthentication != AuthenticationTypes.BasicAuthentication) return false;
+            using (var dialog = new Form())
+            using (var user = new TextBox())
+            using (var password = new TextBox())
+            using (var ok = new Button())
+            using (var cancel = new Button())
+            {
+                dialog.Text = "Trac authentication";
+                dialog.Font = SystemFonts.MessageBoxFont;
+                user.Font = password.Font = ok.Font = cancel.Font = dialog.Font;
+                dialog.StartPosition = FormStartPosition.CenterParent;
+                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialog.MaximizeBox = dialog.MinimizeBox = false;
+                int gap = Math.Max(8, dialog.Font.Height / 2);
+                int width = Math.Max(420, dialog.Font.Height * 25);
+                var caption = new Label { Font = dialog.Font, Text = Server.Server, AutoEllipsis = true, Left = gap, Top = gap, Width = width - gap * 2, Height = dialog.Font.Height * 2 };
+                var userLabel = new Label { Font = dialog.Font, Text = "Username:", AutoSize = true, Left = gap, Top = caption.Bottom + gap };
+                user.SetBounds(gap, userLabel.Bottom + gap, width - gap * 2, user.PreferredHeight);
+                user.Text = Server.Username ?? "";
+                var passwordLabel = new Label { Font = dialog.Font, Text = "Password:", AutoSize = true, Left = gap, Top = user.Bottom + gap };
+                password.SetBounds(gap, passwordLabel.Bottom + gap, width - gap * 2, password.PreferredHeight);
+                password.UseSystemPasswordChar = true;
+                int buttonWidth = Math.Max(80, dialog.Font.Height * 5);
+                int buttonHeight = Math.Max(ok.PreferredSize.Height, dialog.Font.Height + 8);
+                int buttonTop = password.Bottom + gap * 2;
+                cancel.Text = "Cancel"; cancel.DialogResult = DialogResult.Cancel;
+                cancel.SetBounds(width - gap - buttonWidth, buttonTop, buttonWidth, buttonHeight);
+                ok.Text = "OK"; ok.DialogResult = DialogResult.OK;
+                ok.SetBounds(cancel.Left - gap - buttonWidth, buttonTop, buttonWidth, buttonHeight);
+                dialog.ClientSize = new Size(width, cancel.Bottom + gap);
+                dialog.Controls.AddRange(new Control[] { caption, userLabel, user, passwordLabel, password, ok, cancel });
+                dialog.AcceptButton = ok; dialog.CancelButton = cancel;
+                EventHandler validate = delegate { ok.Enabled = !String.IsNullOrWhiteSpace(user.Text) && password.Text.Length > 0; };
+                user.TextChanged += validate; password.TextChanged += validate; validate(null, EventArgs.Empty);
+                if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
+                Server.Username = user.Text;
+                Server.Password = password.Text;
+                Changed = true;
+                return true;
+            }
+        }
+
+        internal bool OfferRetry(IWin32Window owner, Exception error)
+        {
+            if (Server.RequiredAuthentication != AuthenticationTypes.BasicAuthentication &&
+                Server.RequiredAuthentication != AuthenticationTypes.ClientCertAuthentication) return false;
+            if (!EnterPrompt()) return false;
+            try
+            {
+                string message = "The request failed: " + error.Message +
+                    "\n\nWould you like to change the authentication information and retry?";
+                return MessageBox.Show(owner, message, "Trac connection", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes
+                    && PromptCore(owner);
+            }
+            finally { LeavePrompt(); }
+        }
+
+        internal bool SaveAfterSuccess()
+        {
+            if (!Changed) return true;
+            bool saved = CommonRoot.SaveAuthenticated(this);
+            if (saved)
+            {
+                Original.Username = Server.Username;
+                Original.CertificateThumbprint = Server.CertificateThumbprint;
+                Original.EncryptPassword = null;
+                if (Server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
+                {
+                    OriginalPassword = Server.Password;
+                    HadPassword = true;
+                }
+                Changed = false;
+            }
+            return saved;
+        }
+    }
+}

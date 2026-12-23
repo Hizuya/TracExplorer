@@ -41,6 +41,7 @@ namespace TracExplorer.Common
         private readonly Dictionary<int, string> selectionsByTicketId = new Dictionary<int, string>();
         private ITracConnect _tracConnect;
         private ServerDetails serverDetails;
+        private AuthenticationAttempt ticketAttempt;
         private TicketQueryDefinition ticketDefinition;
         private SortableBindingList<string> selectionItems;
         private object parentWindow;
@@ -98,7 +99,7 @@ namespace TracExplorer.Common
             {
                 if (value == null) { serverDetails = null; return; }
                 var copy = new ServerDetails(value.Server) { RequiredAuthentication = value.RequiredAuthentication,
-                    Username = value.Username, EncryptPassword = value.EncryptPassword == null ? null : (byte[])value.EncryptPassword.Clone() };
+                    Username = value.Username, CertificateThumbprint = value.CertificateThumbprint, EncryptPassword = value.EncryptPassword == null ? null : (byte[])value.EncryptPassword.Clone() };
                 foreach (TicketQueryDefinition query in value.TicketQueries)
                     copy.TicketQueries.Add(new TicketQueryDefinition(query.Name, query.Filter));
                 serverDetails = copy;
@@ -236,6 +237,18 @@ namespace TracExplorer.Common
 
         public void RunQuery()
         {
+            if (bgwTickets.IsBusy) return;
+            try
+            {
+                var latest = CommonRoot.ReadLatest().Servers.Find(x => x.Server == serverDetails.Server) ?? serverDetails;
+                ticketAttempt = new AuthenticationAttempt(latest);
+                if (!ticketAttempt.Prepare(this)) return;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "Unable to prepare authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             dataGridView1.EndEdit();
             InitTicketQueries();
             InitSelection();
@@ -315,7 +328,7 @@ namespace TracExplorer.Common
         private void bgwTickets_DoWork(object sender, DoWorkEventArgs e)
         {
 
-            ITrac trac = TracCommon.GetTrac(ServerDetails);
+            ITrac trac = TracCommon.GetTrac(ticketAttempt.Server);
 
             // Trac's max=0 disables pagination. Some versions return the same
             // first page for every page number when the result fits on one page.
@@ -394,10 +407,45 @@ namespace TracExplorer.Common
             if (e.Error != null)
             {
                 lblResults.Text = "Error refreshing. Please check server connection and try again.";
-                MessageBox.Show(this, e.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                try
+                {
+                    if (ticketAttempt != null &&
+                        (ticketAttempt.Server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication ||
+                         ticketAttempt.Server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication))
+                    {
+                        if (ticketAttempt.OfferRetry(this, e.Error))
+                        {
+                            bgwTickets.RunWorkerAsync();
+                            return;
+                        }
+                    }
+                    else MessageBox.Show(this, e.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, ex.Message, "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
             else if (e.Result != null)
             {
+                try
+                {
+                    if (ticketAttempt != null && ticketAttempt.Changed)
+                    {
+                        if (ticketAttempt.SaveAfterSuccess())
+                        {
+                            serverDetails.Username = ticketAttempt.Server.Username;
+                            serverDetails.CertificateThumbprint = ticketAttempt.Server.CertificateThumbprint;
+                            serverDetails.EncryptPassword = null;
+                        }
+                        else MessageBox.Show(this, "The server settings changed while the request was running. The new authentication information was not saved.",
+                            "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, ex.Message, "Unable to save authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
                 dataGridView1.EndEdit();
                 ReplaceTickets(e.Result as SortableBindingList<Ticket>);
                 dataGridView1.AutoGenerateColumns = false;

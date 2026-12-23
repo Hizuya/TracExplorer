@@ -104,35 +104,10 @@ namespace TracExplorer.Common
                     trac.Credentials = CredentialCache.DefaultNetworkCredentials;
                     break;
                 case AuthenticationTypes.ClientCertAuthentication:
-                    try
-                    {
-                        X509Store s = new X509Store(StoreName.My, StoreLocation.CurrentUser);
-                        X509Certificate2Collection col;
-
-                        s.Open(OpenFlags.ReadOnly);
-                        col = s.Certificates.Find(X509FindType.FindBySubjectName, serverDetails.Username, true);
-                        if (col.Count == 1)
-                        {
-                            trac.ClientCertificates.Add(col[0]);
-                        }
-                        else
-                        {
-                            System.Windows.Forms.MessageBox.Show("No or multiple (" + col.Count + ") certificate with name [" + serverDetails.Username + "] found.");
-                        }
-                        s.Close();
-                    }
-                    catch (System.Security.Cryptography.CryptographicException s)
-                    {
-                        System.Windows.Forms.MessageBox.Show("CryptographicException: " + s.ToString());
-                    }
-                    catch (System.Security.SecurityException s)
-                    {
-                        System.Windows.Forms.MessageBox.Show("SecurityException: " + s.ToString());
-                    }
-                    catch (System.ArgumentException s)
-                    {
-                        System.Windows.Forms.MessageBox.Show("ArgumentException: " + s.ToString());
-                    }
+                    X509Certificate2 certificate = serverDetails.ClientCertificate ?? AuthenticationAttempt.FindCertificate(serverDetails);
+                    if (certificate == null)
+                        throw new InvalidOperationException("A valid client certificate was not found. Select a certificate and retry.");
+                    trac.ClientCertificates.Add(certificate);
                     break;
                 case AuthenticationTypes.None:
                     trac.Credentials = null;
