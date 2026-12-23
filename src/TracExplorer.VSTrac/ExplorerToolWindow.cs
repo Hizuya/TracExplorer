@@ -16,10 +16,11 @@ namespace TracExplorer.VSTrac
         {
             BitmapImageMoniker = new Microsoft.VisualStudio.Imaging.Interop.ImageMoniker { Guid = new Guid("46B4F9BC-5C3C-4897-985A-EE6D04BB4C40"), Id = 1 };
             Caption = "Trac Explorer";
-            host = new WindowsFormsHost
-            {
-                Child = new TracExplorerControl { TracConnect = this }
-            };
+            var control = new TracExplorerControl { TracConnect = this };
+            control.ResetFont();
+            host = new WindowsFormsHost { Child = control };
+            host.SetResourceReference(WindowsFormsHost.FontFamilyProperty, "VsFont.EnvironmentFontFamily");
+            host.SetResourceReference(WindowsFormsHost.FontSizeProperty, "VsFont.EnvironmentFontSize");
             Content = host;
         }
 

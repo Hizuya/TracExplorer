@@ -39,9 +39,7 @@ namespace TracExplorer.TSVNTrac
             InitializeComponent();
             DoubleBuffered = true;
         
-            ticketView.ConfigureColumnSettings(System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "TracExplorer", "TracExplorer.TSVNTrac.columns.config"));
+            ticketView.ConfigureColumnSettings(UiSettingsPaths.TicketListColumnsPath);
             ticketView.ServerDetails = serverDetails;
             ticketView.TicketDefinition = ticketDefinition;
             ticketView.TracConnect = new BrowserConnect();

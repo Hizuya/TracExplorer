@@ -159,7 +159,7 @@
             this.tracExplorerControl.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
                         | System.Windows.Forms.AnchorStyles.Left)
                         | System.Windows.Forms.AnchorStyles.Right)));
-            this.tracExplorerControl.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.tracExplorerControl.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.tracExplorerControl.Location = new System.Drawing.Point(3, 24);
             this.tracExplorerControl.Name = "tracExplorerControl";
             this.tracExplorerControl.Size = new System.Drawing.Size(405, 253);

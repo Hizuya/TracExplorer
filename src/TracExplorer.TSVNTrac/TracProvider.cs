@@ -83,19 +83,7 @@ namespace TracExplorer.TSVNTrac
             if (form.ShowDialog() != DialogResult.OK)
                 return originalMessage;
 
-            StringBuilder result = new StringBuilder(originalMessage);
-            if (originalMessage.Length != 0 && !originalMessage.EndsWith("\n"))
-                result.AppendLine();
-
-            // Correct wrong format in new line
-            selection.Format = selection.Format.Replace("\\n", "\n");
-
-            foreach (Ticket ticket in form.TicketsFixed)
-            {
-                result.AppendFormat(selection.Format, ticket.Selection, ticket.Id, ticket.Summary);
-            }
-
-            return result.ToString();
+            return TicketMessageFormatter.Format(originalMessage, selection.Format, form.TicketsFixed);
         }
 
         public string GetLinkText(IntPtr hParentWnd, string parameters)

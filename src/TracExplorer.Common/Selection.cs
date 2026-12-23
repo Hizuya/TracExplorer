@@ -31,4 +31,16 @@ namespace TracExplorer.Common
         }
 
     }
+    public static class TicketMessageFormatter
+    {
+        public static string Format(string originalMessage, string format, IEnumerable<Ticket> tickets)
+        {
+            var result = new StringBuilder(originalMessage ?? "");
+            if (result.Length != 0 && !result.ToString().EndsWith("\n")) result.AppendLine();
+            string normalized = (format ?? "").Replace("\\n", "\n");
+            foreach (Ticket ticket in tickets)
+                result.AppendFormat(normalized, ticket.Selection, ticket.Id, ticket.Summary);
+            return result.ToString();
+        }
+    }
 }

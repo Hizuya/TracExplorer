@@ -71,6 +71,14 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\TracExplorer.TSVNTrac\TracExplorer.TSVNTrac.csproj">
+      <Project>{7BE482D5-18F8-4234-85C8-A65298B21A64}</Project>
+      <Name>TracExplorer.TSVNTrac</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TracExplorer.Desktop\TracExplorer.Desktop.csproj">
+      <Project>{4E7DFF83-F170-4640-B76D-A6A3637D53B6}</Project>
+      <Name>TracExplorer.Desktop</Name>
+    </ProjectReference>
     <ProjectReference Include="..\TracExplorer.Common\TracExplorer.Common.csproj">
       <Project>{A2C1F604-DF0D-4514-A2B0-8E2C30907F05}</Project>
       <Name>TracExplorer.Common</Name>

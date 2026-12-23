@@ -60,8 +60,11 @@ namespace TracExplorer.Common
         public TicketView()
         {
             InitializeComponent();
+            UpdateToolbarFont();
+            FontChanged += delegate { UpdateToolbarFont(); };
             DoubleBuffered = true;
             InitializeColumnCustomization();
+            toolStrip1.DpiChangedAfterParent += delegate { UpdateServerWidth(); };
             InitializeSearchControls();
             InitializeQueryManagement();
             dataGridView1.CellValueChanged += dataGridView1_CellValueChanged;
@@ -72,6 +75,14 @@ namespace TracExplorer.Common
             bgwTickets.ProgressChanged += bgwTickets_ProgressChanged;
         } 
         #endregion
+
+        private void UpdateToolbarFont()
+        {
+            toolStrip1.Font = Font;
+            cmbServer.Font = Font;
+            cmbTicketQuery.Font = Font;
+            searchTextBox.Font = Font;
+        }
 
         #region Public Properties
         public ITracConnect TracConnect
@@ -183,9 +194,10 @@ namespace TracExplorer.Common
                     MessageBox.Show(this, "The server settings no longer exist; queries cannot be managed.", "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                using (var dialog = new Form { Text = "Manage queries", StartPosition = FormStartPosition.CenterParent,
+                using (var dialog = new Form { Text = "Manage queries", Font = Font, StartPosition = FormStartPosition.CenterParent,
+                    AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F),
                     Width = 420, Height = 400, MinimizeBox = false, MaximizeBox = false })
-                using (var control = new TracExplorerControl { Dock = DockStyle.Fill, TracConnect = TracConnect })
+                using (var control = new TracExplorerControl { Dock = DockStyle.Fill, Font = Font, TracConnect = TracConnect })
                 {
                     TicketQueryDefinition opened = null;
                     control.ShowTicketsRoot(server);
@@ -261,12 +273,17 @@ namespace TracExplorer.Common
                 int maximumServerWidth = TextRenderer.MeasureText("MMMMMMMMMMMMMMMMMMMM", cmbServer.Font).Width;
                 int minimumSearchWidth = (int)Math.Round(100.0 * toolStrip1.DeviceDpi / 96.0);
                 int availableWidth = toolStrip1.ClientSize.Width - btnRefresh.Width - toolStripSeparator1.Width
-                    - cmbTicketQuery.Width - (manageQueriesButton == null ? 0 : manageQueriesButton.Width) - searchLabel.Width - (clearSearchButton == null ? 0 : clearSearchButton.Width) - 35;
+                    - cmbTicketQuery.Width - (manageQueriesButton == null ? 0 : manageQueriesButton.Width) - searchLabel.Width - (clearSearchButton == null ? 0 : clearSearchButton.Width) - (int)Math.Ceiling(35.0 * toolStrip1.DeviceDpi / 96.0);
                 int serverWidth = Math.Max(minimumServerWidth, Math.Min(Math.Min(desiredServerWidth, maximumServerWidth),
                     availableWidth - minimumSearchWidth));
                 int searchWidth = Math.Max(minimumSearchWidth, availableWidth - serverWidth);
-                if (cmbServer.Width != serverWidth) cmbServer.Width = serverWidth;
-                if (searchTextBox.Width != searchWidth) searchTextBox.Width = searchWidth;
+                toolStrip1.SuspendLayout();
+                try
+                {
+                    if (cmbServer.Width != serverWidth) cmbServer.Width = serverWidth;
+                    if (searchTextBox.Width != searchWidth) searchTextBox.Width = searchWidth;
+                }
+                finally { toolStrip1.ResumeLayout(true); }
             }
             finally { updatingToolbarWidths = false; }
         }

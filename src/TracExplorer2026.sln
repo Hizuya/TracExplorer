@@ -9,7 +9,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TracExplorer.TSVNTrac", "Tr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TracExplorer.CommonTest", "TracExplorer.CommonTest\TracExplorer.CommonTest.csproj", "{CE9E3A81-FBBE-4DDC-A954-19AEEF0F3152}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TracExplorer.Desktop", "TracExplorer.Desktop\TracExplorer.Desktop.csproj", "{4E7DFF83-F170-4640-B76D-A6A3637D53B6}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TracExplorer.VSTrac", "TracExplorer.VSTrac\TracExplorer.VSTrac.csproj", "{982475DE-0783-43B8-BF89-324366449D50}"
+	ProjectSection(ProjectDependencies) = postProject
+		{4E7DFF83-F170-4640-B76D-A6A3637D53B6} = {4E7DFF83-F170-4640-B76D-A6A3637D53B6}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,6 +22,10 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4E7DFF83-F170-4640-B76D-A6A3637D53B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E7DFF83-F170-4640-B76D-A6A3637D53B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E7DFF83-F170-4640-B76D-A6A3637D53B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E7DFF83-F170-4640-B76D-A6A3637D53B6}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A2C1F604-DF0D-4514-A2B0-8E2C30907F05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A2C1F604-DF0D-4514-A2B0-8E2C30907F05}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A2C1F604-DF0D-4514-A2B0-8E2C30907F05}.Release|Any CPU.ActiveCfg = Release|Any CPU

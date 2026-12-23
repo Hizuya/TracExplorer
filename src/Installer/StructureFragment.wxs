@@ -13,12 +13,17 @@
           </Directory>
         </Directory>
       </Directory>
-      <Directory Id="ProgramMenuFolder">
-        <Directory Id="ApplicationProgramsFolder" Name="TracExplorer" />
-      </Directory>
+      <Directory Id="ProgramMenuFolder" />
     </Directory>
 
     <DirectoryRef Id="INSTALL_BIN">
+      <Component Id="TracExplorerDesktop" Guid="35501532-2589-4c18-8b1c-9867772cef58" Win64="yes">
+        <File Id="TracExplorerDesktopExe" Source="$(var.TracExplorer.Desktop.TargetPath)">
+          <Shortcut Id="TracExplorerDesktopShortcut" Name="Trac Explorer" Directory="ProgramMenuFolder" WorkingDirectory="INSTALL_BIN" Advertise="no" />
+        </File>
+        <File Id="TracExplorerDesktopConfig" Source="$(var.TracExplorer.Desktop.TargetPath).config" />
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Desktop" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
       <Component Id="TracExplorer.Common.dll64" Guid="fa4ddab1-fcd6-4333-a23e-b574e2a13598" Win64="yes">
         <File Id="TracExplorer.Common.dll64" Source="$(var.TracExplorer.Common.TargetPath)" Checksum="yes"/>
         <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Common" Value="1" Type="integer" KeyPath="yes" />
@@ -31,7 +36,6 @@
         <RegistryValue Root="HKCU" Key="Software\Classes\CLSID\$(var.TsvnTracClsid)" Value="TracExplorer.TSVNTrac.TracProvider" Type="string" Action="write" />
         <?include TsvnTracComRegistration.wxi ?>
         <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Provider" Value="1" Type="integer" KeyPath="yes" />
-        <RemoveFolder Id="RemoveInstallerBin" Directory="INSTALL_BIN" On="uninstall" />
       </Component>
       <Component Id="Interop.BugTraqProvider.dll64" Guid="52d9cb94-499e-4864-bd72-9d9504cc040f" Win64="yes">
         <File Id="Interop.BugTraqProvider.dll64" Source="..\..\ext\tortoisesvn.net\Interop.BugTraqProvider.dll" Checksum="yes"/>
@@ -68,15 +72,12 @@
       </Component>
     </DirectoryRef>
 
-    <DirectoryRef Id="ApplicationProgramsFolder">
+    <DirectoryRef Id="INSTALLLOCATION">
       <Component Id="ApplicationShortcut" Guid="75B142AF-2BE2-4dce-B147-F8631E41B01B" Win64="no">
-        <util:InternetShortcut Id="OnlineDocumentationShortcut"
-                   Name="TracExplorer Online Documentation"
-                   Target="http://sourceforge.net/apps/trac/vstrac/wiki/"/>
-        <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall"/>
         <RegistryValue Root="HKCU" Key="Software\TracExplorer" Name="installed" Type="integer" Value="1" KeyPath="yes"/>
         <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="InstallLocation" Value="[INSTALLLOCATION]" Type="string" />
         <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Version" Value="[ProductVersion]" Type="string" />
+        <RemoveFolder Id="RemoveInstallerBin" Directory="INSTALL_BIN" On="uninstall" />
         <RemoveFolder Id="RemoveInstallerLocation" Directory="INSTALLLOCATION" On="uninstall" />
         <RemoveFolder Id="RemoveUserProgramsIfEmpty" Directory="UserProgramsFolder" On="uninstall" />
       </Component>

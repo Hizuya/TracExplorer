@@ -33,6 +33,18 @@ namespace TracExplorer.TSVNTrac
             tracExplorerControl.TracConnect = tracConnect;
         }
 
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            WindowPlacement.Restore(this, UiSettingsPaths.ServerListWindowPath);
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (!e.Cancel) WindowPlacement.Save(this, UiSettingsPaths.ServerListWindowPath);
+        }
+
         private void chkSelectAll_CheckedChanged(object sender, EventArgs e)
         {
             if (chkSelectAll.CheckState == CheckState.Checked)

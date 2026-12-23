@@ -12,8 +12,8 @@
   <Import Project="..\..\Directory.Build.props" />
   <PropertyGroup>
     <InstallerPlatform>x64</InstallerPlatform>
-    <!-- ICE91 warns about per-machine installs, which this package explicitly disallows. -->
-    <SuppressIces>$(SuppressIces);ICE91</SuppressIces>
+    <!-- ICE91 assumes per-machine installs; ICE61 flags the intentional same-version development upgrades. -->
+    <SuppressIces>$(SuppressIces);ICE91;ICE61</SuppressIces>
     <PdbOutputPath>$(IntermediateOutputPath)</PdbOutputPath>
     <OutputName>TracExplorer-$(TracExplorerVersion)</OutputName>
     <OutputPath Condition="'$(Configuration)' == 'Release'">$(TracExplorerRoot)dist\</OutputPath>
@@ -41,6 +41,13 @@
     </WixExtension>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\TracExplorer.Desktop\TracExplorer.Desktop.csproj">
+      <Name>TracExplorer.Desktop</Name>
+      <Project>{4E7DFF83-F170-4640-B76D-A6A3637D53B6}</Project>
+      <Private>True</Private>
+      <SetConfiguration>Configuration=$(Configuration)</SetConfiguration>
+      <SetPlatform>Platform=AnyCPU</SetPlatform>
+    </ProjectReference>
     <ProjectReference Include="..\TracExplorer.Common\TracExplorer.Common.csproj">
       <Name>TracExplorer.Common</Name>
       <Project>{a2c1f604-df0d-4514-a2b0-8e2c30907f05}</Project>

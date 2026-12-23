@@ -7,6 +7,7 @@ Trac Explorer connects to Trac (https://trac.edgewall.org/) through the
 XML-RPC plugin (https://trac-hacks.org/wiki/XmlRpcPlugin). It supports
 configuring multiple Trac servers, working with tickets, and editing wiki pages.
 
+ * Trac Explorer desktop configures servers and browses tickets independently.
  * VSTrac adds the Trac Explorer tool window to Visual Studio.
  * TSVNTrac adds a Trac issue tracker provider to TortoiseSVN
    (https://tortoisesvn.net/).
@@ -15,13 +16,15 @@ Installation
 ============
 
 Install TracExplorer-<version>.msi. In Custom setup, choose the
-TortoiseSVN integration, the Visual Studio integration, or both.
+desktop application, the TortoiseSVN integration, the Visual Studio integration, or a combination.
 The common libraries are installed with the selected integrations.
 
 Setup runs for the current Windows user and installs under
-%LOCALAPPDATA%\Programs\TracExplorer. Uninstall any TracExplorer version earlier than 0.3.0 or any different build
-of the same version before running setup. Close Visual Studio before
-installing or removing VSTrac.
+%LOCALAPPDATA%\Programs\TracExplorer. Uninstall the original TracExplorer
+before running setup. Per-user fork installations can be upgraded, including
+another build of the same version. An older machine-wide fork installation
+must be removed first because Windows Installer cannot change installation
+context during an upgrade. Close Visual Studio before installing or removing VSTrac.
 
  * VSTrac supports Visual Studio 2022 (17.14) and Visual Studio 2026 on x64.
    The standalone TracExplorer.VSTrac.vsix is also available.
@@ -30,6 +33,10 @@ installing or removing VSTrac.
 
 Usage
 =====
+
+ * Desktop: Start Trac Explorer, configure a server and open a query.
+   Selection options and the copy format are available in the Selection settings toolbar button.
+   They apply to newly opened lists. Select tickets and use Copy to copy the result.
 
  * VSTrac: Open View > Other Windows > Trac Explorer and configure your
    Trac server in the tool window.
@@ -46,7 +53,7 @@ BUILDING PROCEDURE (REQUIREMENTS)
    (https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) to obj/ when needed.
 
 The solution builds the VSTrac VSIX. A Release build also writes the
-versioned MSI to dist/ with both integrations.
+versioned MSI to dist/ with the desktop application and both integrations.
 
 Release procedure
 =================

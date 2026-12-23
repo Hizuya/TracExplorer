@@ -243,7 +243,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.toolStripContainer1);
-            this.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.Name = "TracExplorerControl";
             this.Size = new System.Drawing.Size(263, 327);
             this.ctmServers.ResumeLayout(false);

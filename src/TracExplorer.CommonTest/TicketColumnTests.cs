@@ -272,6 +272,447 @@ namespace TracExplorer.CommonTest
         }
 
         [TestMethod]
+        public void TicketMessageFormatterMatchesProviderFormat()
+        {
+            var tickets = new System.Collections.Generic.List<Ticket>
+            {
+                new Ticket { Id = 123, Selection = "fixes", Summary = "Example" },
+                new Ticket { Id = 456, Selection = "refs", Summary = "Another" }
+            };
+            Assert.AreEqual("fixes #123: Example\nrefs #456: Another\n",
+                TicketMessageFormatter.Format("", "{0} #{1}: {2}\\n", tickets));
+            Assert.AreEqual("Existing" + Environment.NewLine + "fixes #123: Example\nrefs #456: Another\n",
+                TicketMessageFormatter.Format("Existing", "{0} #{1}: {2}\\n", tickets));
+            Assert.AreEqual("Existing\nfixes #123: Example\nrefs #456: Another\n",
+                TicketMessageFormatter.Format("Existing\n", "{0} #{1}: {2}\\n", tickets));
+        }
+
+        [TestMethod]
+        public void DesktopSelectionSettingsRoundTripWithoutDefaultDuplicates()
+        {
+            var original = TracExplorer.Desktop.DesktopSettings.CreateDefault();
+            original.Items.RemoveAt(0);
+            original.Format = "{1}: {0}\\n";
+            var serializer = new System.Xml.Serialization.XmlSerializer(typeof(TracExplorer.Desktop.DesktopSettings));
+            using (var stream = new MemoryStream())
+            {
+                serializer.Serialize(stream, original);
+                stream.Position = 0;
+                var restored = (TracExplorer.Desktop.DesktopSettings)serializer.Deserialize(stream);
+                Assert.AreEqual(original.Format, restored.Format);
+                CollectionAssert.AreEqual(original.Items, restored.Items);
+            }
+        }
+
+        [TestMethod]
+        public void DesktopSelectionSettingsDialogSavesOptions()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    var type = typeof(TracExplorer.Desktop.DesktopSettings).Assembly.GetType("TracExplorer.Desktop.SelectionSettingsForm", true);
+                    using (var dialog = (Form)Activator.CreateInstance(type, new object[] { TracExplorer.Desktop.DesktopSettings.CreateDefault() }))
+                    {
+                        var items = (TextBox)type.GetField("items", PrivateInstance).GetValue(dialog);
+                        var format = (TextBox)type.GetField("format", PrivateInstance).GetValue(dialog);
+                        items.Text = "fixes\r\nrefs";
+                        format.Text = "{0} #{1}\\n";
+                        type.GetMethod("SaveSettings", PrivateInstance).Invoke(dialog, new object[] { dialog, EventArgs.Empty });
+                        var saved = (TracExplorer.Desktop.DesktopSettings)type.GetProperty("Settings").GetValue(dialog, null);
+                        Assert.AreEqual(DialogResult.OK, dialog.DialogResult);
+                        CollectionAssert.AreEqual(new[] { "fixes", "refs" }, saved.Items);
+                        Assert.AreEqual("{0} #{1}\\n", saved.Format);
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void DesktopExplorerOpensSelectionSettingsFromToolbar()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var pathField = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            pathField.SetValue(null, Path.Combine(directory, "servers.xml"));
+            Exception failure = null;
+            try
+            {
+                CommonRoot.SaveServer(null, new ServerDetails("https://example.invalid/"));
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        var type = typeof(TracExplorer.Desktop.DesktopSettings).Assembly.GetType("TracExplorer.Desktop.ExplorerForm", true);
+                        using (var form = (Form)Activator.CreateInstance(type, PrivateInstance, null,
+                            new object[] { Path.Combine(directory, "desktop.xml") }, null))
+                        {
+                            form.Opacity = 0;
+                            form.ShowInTaskbar = false;
+                            form.Show();
+                            Application.DoEvents();
+                            Assert.AreEqual("Trac Explorer", form.Text);
+                            Assert.IsNull(form.MainMenuStrip);
+                            TracExplorerControl explorer = null;
+                            foreach (Control control in form.Controls)
+                                if (control is TracExplorerControl) explorer = (TracExplorerControl)control;
+                            Assert.IsNotNull(explorer);
+                            var toolbar = Field<ToolStrip>(explorer, "toolStrip1");
+                            Assert.AreEqual(4, toolbar.Items.Count);
+                            Assert.IsInstanceOfType(toolbar.Items[2], typeof(ToolStripSeparator));
+                            var button = (ToolStripButton)toolbar.Items[3];
+                            Assert.AreEqual("Selection settings", button.ToolTipText);
+                            Assert.IsNotNull(button.Image);
+                            bool opened = false;
+                            using (var timer = new System.Windows.Forms.Timer { Interval = 50 })
+                            {
+                                timer.Tick += delegate
+                                {
+                                    foreach (Form dialog in Application.OpenForms)
+                                        if (dialog.GetType().Name == "SelectionSettingsForm")
+                                        {
+                                            opened = true;
+                                            timer.Stop();
+                                            dialog.DialogResult = DialogResult.Cancel;
+                                            break;
+                                        }
+                                };
+                                timer.Start();
+                                button.PerformClick();
+                                timer.Stop();
+                            }
+                            Assert.IsTrue(opened, "The settings button should open the selection settings dialog.");
+                            form.Close();
+                        }
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally
+            {
+                pathField.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestMethod]
+        public void DesktopCopyIncludesSearchHiddenTicketsFromCurrentResult()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var settingsPath = typeof(UiSettingsPaths).GetField("settingsDirectoryOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            settingsPath.SetValue(null, directory);
+            try
+            {
+                Exception failure = null;
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        var type = typeof(TracExplorer.Desktop.DesktopSettings).Assembly.GetType("TracExplorer.Desktop.TicketForm", true);
+                        var server = new ServerDetails("https://example.invalid/");
+                        var query = new TicketQueryDefinition("query", "status=new");
+                        server.TicketQueries.Add(query);
+                        using (var form = (Form)Activator.CreateInstance(type, new object[] { null, server, query, TracExplorer.Desktop.DesktopSettings.CreateDefault() }))
+                        {
+                            var view = (TicketView)type.GetField("view", PrivateInstance).GetValue(form);
+                            var result = new SortableBindingList<Ticket>();
+                            result.Add(new Ticket { Id = 1, Summary = "visible", Selection = "fixes" });
+                            result.Add(new Ticket { Id = 2, Summary = "hidden", Selection = "refs" });
+                            view.GetType().GetField("allTickets", PrivateInstance).SetValue(view, result);
+                            Field<ToolStripTextBox>(view, "searchTextBox").Text = "visible";
+                            var args = new object[] { 0 };
+                            string text = (string)type.GetMethod("BuildCopyText", PrivateInstance).Invoke(form, args);
+                            Assert.AreEqual(2, (int)args[0]);
+                            Assert.AreEqual("fixes #1: visible\nrefs #2: hidden\n", text);
+                        }
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally
+            {
+                settingsPath.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestMethod]
+        public void ToolbarFitsWithoutOverflowAtNormalWidths()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false, Width = 1000 })
+                    using (var view = new TicketView { Dock = DockStyle.Fill })
+                    {
+                        form.Controls.Add(view);
+                        form.Show();
+                        var server = Field<ToolStripTextBox>(view, "cmbServer");
+                        server.Text = "http://system.fclabs.net/test/trac/";
+                        var strip = Field<ToolStrip>(view, "toolStrip1");
+                        foreach (int width in new[] { 1000, 700, 1400, 800, 1000 })
+                        {
+                            form.Width = width;
+                            view.GetType().GetMethod("UpdateServerWidth", PrivateInstance).Invoke(view, null);
+                            Application.DoEvents();
+                            string details = "";
+                            foreach (ToolStripItem item in strip.Items)
+                                details += string.Format(" [{0} {1} width={2} margin={3} bounds={4}]", item.Name, item.Placement, item.Width, item.Margin, item.Bounds);
+                            Assert.IsFalse(strip.OverflowButton.Visible, "Overflow at width " + width + ", strip " + strip.ClientSize.Width + details);
+                            foreach (ToolStripItem item in strip.Items)
+                                Assert.AreEqual(ToolStripItemPlacement.Main, item.Placement, item.Name + " at width " + width);
+                        }
+                        using (var largerFont = new System.Drawing.Font(strip.Font.FontFamily, strip.Font.Size * 1.5f))
+                        {
+                            strip.Font = largerFont;
+                            form.Width = 1200;
+                            view.GetType().GetMethod("UpdateServerWidth", PrivateInstance).Invoke(view, null);
+                            Application.DoEvents();
+                            Assert.IsFalse(strip.OverflowButton.Visible, "Larger text must fit when the window has enough room.");
+                            foreach (ToolStripItem item in strip.Items)
+                                Assert.AreEqual(ToolStripItemPlacement.Main, item.Placement, item.Name + " with larger text");
+                        }
+                        form.Close();
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void DesktopMainWindowRestoresPlacementAndHandlesMissingMonitor()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var pathField = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            pathField.SetValue(null, Path.Combine(directory, "servers.xml"));
+            Exception failure = null;
+            try
+            {
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        var type = typeof(TracExplorer.Desktop.DesktopSettings).Assembly.GetType("TracExplorer.Desktop.ExplorerForm", true);
+                        string settings = Path.Combine(directory, "desktop.xml");
+                        string placement = Path.Combine(directory, "TracExplorer.ServerList.window.config");
+                        var area = Screen.PrimaryScreen.WorkingArea;
+                        var expected = new System.Drawing.Rectangle(area.Left + 30, area.Top + 30, 500, 500);
+                        using (var form = (Form)Activator.CreateInstance(type, PrivateInstance, null, new object[] { settings }, null))
+                        {
+                            form.Opacity = 0;
+                            form.ShowInTaskbar = false;
+                            form.Show();
+                            form.Bounds = expected;
+                            Application.DoEvents();
+                            form.Close();
+                        }
+                        Assert.IsTrue(File.Exists(placement));
+                        using (var form = (Form)Activator.CreateInstance(type, PrivateInstance, null, new object[] { settings }, null))
+                        {
+                            form.Opacity = 0;
+                            form.ShowInTaskbar = false;
+                            form.Show();
+                            Application.DoEvents();
+                            Assert.AreEqual(expected, form.Bounds);
+                            form.WindowState = FormWindowState.Maximized;
+                            Application.DoEvents();
+                            form.Close();
+                        }
+                        var serializer = new System.Xml.Serialization.XmlSerializer(typeof(TracExplorer.Common.WindowPlacementData));
+                        TracExplorer.Common.WindowPlacementData saved;
+                        using (var stream = File.OpenRead(placement))
+                            saved = (TracExplorer.Common.WindowPlacementData)serializer.Deserialize(stream);
+                        Assert.IsTrue(saved.Maximized);
+                        using (var form = (Form)Activator.CreateInstance(type, PrivateInstance, null, new object[] { settings }, null))
+                        {
+                            form.Opacity = 0;
+                            form.ShowInTaskbar = false;
+                            form.Show();
+                            Application.DoEvents();
+                            Assert.AreEqual(FormWindowState.Maximized, form.WindowState);
+                            form.Close();
+                        }
+                        saved = new TracExplorer.Common.WindowPlacementData { X = 100000, Y = 100000, Width = 500, Height = 500 };
+                        using (var stream = File.Create(placement)) serializer.Serialize(stream, saved);
+                        using (var form = (Form)Activator.CreateInstance(type, PrivateInstance, null, new object[] { settings }, null))
+                        {
+                            form.Opacity = 0;
+                            form.ShowInTaskbar = false;
+                            form.Show();
+                            Application.DoEvents();
+                            Assert.IsTrue(area.IntersectsWith(form.Bounds), "An off-screen window must be returned to a visible screen.");
+                            form.Close();
+                        }
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally
+            {
+                pathField.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestMethod]
+        public void TicketListPlacementIsSharedWithTortoise()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, "ticket-window.xml");
+            var legacyType = typeof(TracExplorer.TSVNTrac.TracProvider).Assembly.GetType("TracExplorer.TSVNTrac.TicketSelectorPlacement", true);
+            var pathField = legacyType.GetField("SettingsPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            pathField.SetValue(null, path);
+            Exception failure = null;
+            try
+            {
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        var area = Screen.PrimaryScreen.WorkingArea;
+                        var first = new System.Drawing.Rectangle(area.Left + 40, area.Top + 40, 650, 500);
+                        using (var form = new Form { Opacity = 0, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Bounds = first })
+                        {
+                            form.Show();
+                            Application.DoEvents();
+                            legacyType.GetMethod("Save", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { form });
+                            form.Close();
+                        }
+                        using (var form = new Form { Opacity = 0, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterScreen })
+                        {
+                            form.Show();
+                            TicketListPlacement.Restore(form, path);
+                            Application.DoEvents();
+                            Assert.AreEqual(first, form.Bounds, "Desktop should read the TortoiseSVN placement.");
+                            form.Bounds = new System.Drawing.Rectangle(area.Left + 60, area.Top + 60, 700, 550);
+                            TicketListPlacement.Save(form, path);
+                            form.Close();
+                        }
+                        using (var form = new Form { Opacity = 0, ShowInTaskbar = false, StartPosition = FormStartPosition.CenterScreen })
+                        {
+                            form.Show();
+                            legacyType.GetMethod("Restore", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { form });
+                            Application.DoEvents();
+                            Assert.AreEqual(new System.Drawing.Rectangle(area.Left + 60, area.Top + 60, 700, 550), form.Bounds,
+                                "TortoiseSVN should read the desktop placement.");
+                            form.Close();
+                        }
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally
+            {
+                pathField.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestMethod]
+        public void SharedUiSettingsUseCommonFileNames()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var field = typeof(UiSettingsPaths).GetField("settingsDirectoryOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            field.SetValue(null, directory);
+            try
+            {
+                Assert.AreEqual(Path.Combine(directory, "TracExplorer.ServerList.window.config"), UiSettingsPaths.ServerListWindowPath);
+                Assert.AreEqual(Path.Combine(directory, "TracExplorer.TicketList.window.config"), UiSettingsPaths.TicketListWindowPath);
+                Assert.AreEqual(Path.Combine(directory, "TracExplorer.TicketList.columns.config"), UiSettingsPaths.TicketListColumnsPath);
+                Assert.AreEqual(0, Directory.GetFiles(directory).Length);
+            }
+            finally { field.SetValue(null, null); Directory.Delete(directory, true); }
+        }
+
+        [TestMethod]
+        public void ServerListPlacementIsSharedBetweenDesktopAndTortoise()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var paths = typeof(UiSettingsPaths).GetField("settingsDirectoryOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            var servers = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            paths.SetValue(null, directory);
+            servers.SetValue(null, Path.Combine(directory, "servers.xml"));
+            Exception failure = null;
+            try
+            {
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        var type = typeof(TracExplorer.Desktop.DesktopSettings).Assembly.GetType("TracExplorer.Desktop.ExplorerForm", true);
+                        string selectionFile = Path.Combine(directory, "selection.xml");
+                        string placementFile = UiSettingsPaths.ServerListWindowPath;
+                        var area = Screen.PrimaryScreen.WorkingArea;
+                        var expected = new System.Drawing.Rectangle(area.Left + 50, area.Top + 50, 650, 500);
+                        using (var form = (Form)Activator.CreateInstance(type, PrivateInstance, null,
+                            new object[] { selectionFile, placementFile }, null))
+                        {
+                            form.Opacity = 0; form.ShowInTaskbar = false; form.Show();
+                            form.Bounds = expected; Application.DoEvents(); form.Close();
+                        }
+                        var next = new System.Drawing.Rectangle(area.Left + 75, area.Top + 75, 700, 520);
+                        using (var form = new TracExplorer.TSVNTrac.AddNewProviderForm(null))
+                        {
+                            form.Opacity = 0; form.ShowInTaskbar = false; form.Show(); Application.DoEvents();
+                            Assert.AreEqual(expected, form.Bounds);
+                            form.Bounds = next; Application.DoEvents(); form.Close();
+                        }
+                        using (var form = (Form)Activator.CreateInstance(type, PrivateInstance, null,
+                            new object[] { selectionFile, placementFile }, null))
+                        {
+                            form.Opacity = 0; form.ShowInTaskbar = false; form.Show(); Application.DoEvents();
+                            Assert.AreEqual(next, form.Bounds);
+                            form.Close();
+                        }
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start(); thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally
+            {
+                paths.SetValue(null, null);
+                servers.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
+        }
+
+        [TestMethod]
         public void SearchBoxGrowsAndShrinksWithWindow()
         {
             Exception failure = null;

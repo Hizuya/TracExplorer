@@ -417,6 +417,8 @@ namespace TracExplorer.Common
         public TracExplorerControl()
         {
             InitializeComponent();
+            toolStrip1.Font = Font;
+            FontChanged += delegate { toolStrip1.Font = Font; };
 
             // Set handlers
             doubleClickHandlers.Add(typeof(WikiPageNode), WikiPageDoubleClick);
@@ -444,6 +446,11 @@ namespace TracExplorer.Common
         #endregion
 
         #region Public Properties
+        public void AddToolbarItems(params ToolStripItem[] items)
+        {
+            toolStrip1.Items.AddRange(items);
+        }
+
         public ITracConnect TracConnect 
         {
             get { return _tracConnect; }

@@ -9,11 +9,11 @@ namespace TracExplorer.Installer
         public static ActionResult FindLegacyInstallation(Session session)
         {
             var minimumVersion = new Version(session["TracExplorerFirstUserProfileVersion"]);
-            var currentVersion = new Version(session["ProductVersion"]);
+            string legacyUpgradeCode = new Guid(session["TracExplorerLegacyUpgradeCode"]).ToString("B").ToUpperInvariant();
             session["TracExplorerLegacyInstallation"] = string.Empty;
-            session["DifferentTracExplorerBuildInstalled"] = string.Empty;
+            session["TracExplorerMachineForkInstalled"] = string.Empty;
 
-            foreach (ProductInstallation related in ProductInstallation.GetRelatedProducts(session["UpgradeCode"]))
+            foreach (ProductInstallation related in ProductInstallation.GetRelatedProducts(legacyUpgradeCode))
             {
                 foreach (ProductInstallation installation in ProductInstallation.GetProducts(
                     related.ProductCode, null, UserContexts.All))
@@ -34,11 +34,11 @@ namespace TracExplorer.Installer
                         return ActionResult.Success;
                     }
 
-                    if (productVersion == currentVersion)
+                    if (installation.Context == UserContexts.Machine)
                     {
-                        session["DifferentTracExplorerBuildInstalled"] = "1";
-                        session.Log("Detected a different build of TracExplorer {0} in installation context {1}.",
-                            productVersion, installation.Context);
+                        // Windows Installer cannot perform a major upgrade across installation contexts.
+                        session["TracExplorerMachineForkInstalled"] = "1";
+                        session.Log("Detected machine-wide TracExplorer fork {0}; per-user setup cannot upgrade it.", productVersion);
                     }
                 }
             }

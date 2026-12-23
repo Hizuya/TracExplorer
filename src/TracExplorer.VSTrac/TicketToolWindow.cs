@@ -24,11 +24,14 @@ namespace TracExplorer.VSTrac
             BitmapImageMoniker = new Microsoft.VisualStudio.Imaging.Interop.ImageMoniker { Guid = new Guid("46B4F9BC-5C3C-4897-985A-EE6D04BB4C40"), Id = 1 };
             Caption = "Tickets";
             ticketView = new TicketView();
+            ticketView.ResetFont();
             ticketView.ConfigureColumnSettings(System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "TracExplorer", "TracExplorer.VSTrac.columns.config"));
             ticketView.TicketQueryUpdate += OnTicketQueryUpdate;
             host = new WindowsFormsHost { Child = ticketView };
+            host.SetResourceReference(WindowsFormsHost.FontFamilyProperty, "VsFont.EnvironmentFontFamily");
+            host.SetResourceReference(WindowsFormsHost.FontSizeProperty, "VsFont.EnvironmentFontSize");
             Content = host;
             var server = CommonRoot.Instance.Servers.Find(x => x.Server == state.Server);
             var query = server?.TicketQueries.Find(x => x.Name == state.Query);
