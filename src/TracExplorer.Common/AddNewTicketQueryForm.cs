@@ -80,12 +80,50 @@ namespace TracExplorer.Common
             
         }
 
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            LayoutForSystemFont();
+        }
+
+        private void LayoutForSystemFont()
+        {
+            int gap = Math.Max(6, Font.Height / 2);
+            int edge = Math.Max(errorProvider1.Icon.Width + gap, Math.Max(12, Font.Height));
+            int buttonGap = Math.Max(8, Font.Height / 2);
+            // GDI+ label text starts slightly inside the label's bounds.
+            int inputLeft = edge + Math.Max(1, Font.Height / 6);
+            Size buttonSize = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
+
+            SuspendLayout();
+            label1.Location = new Point(edge, edge);
+            txtName.Location = new Point(inputLeft, label1.Bottom + gap);
+            txtName.Width = ClientSize.Width - edge - inputLeft;
+            label2.Location = new Point(edge, txtName.Bottom + gap * 2);
+            lnkFilterHelp.Location = new Point(txtName.Right - lnkFilterHelp.PreferredWidth, label2.Top);
+            txtFilter.Location = new Point(inputLeft, Math.Max(label2.Bottom, lnkFilterHelp.Bottom) + gap);
+            txtFilter.Width = txtName.Width;
+            errorProvider1.SetIconAlignment(txtName, ErrorIconAlignment.MiddleLeft);
+            errorProvider1.SetIconAlignment(txtFilter, ErrorIconAlignment.MiddleLeft);
+
+            btnOk.FlatStyle = btnCancel.FlatStyle = FlatStyle.System;
+            btnOk.Size = btnCancel.Size = buttonSize;
+            btnCancel.Location = new Point(ClientSize.Width - edge - buttonSize.Width, txtFilter.Bottom + gap * 2);
+            btnOk.Location = new Point(btnCancel.Left - buttonGap - buttonSize.Width, btnCancel.Top);
+            ClientSize = new Size(ClientSize.Width, btnCancel.Bottom + edge);
+            ResumeLayout(false);
+
+            int minimumClientWidth = Math.Max(320, edge * 2 + buttonSize.Width * 2 + buttonGap);
+            Size frameSize = new Size(Width - ClientSize.Width, Height - ClientSize.Height);
+            MaximumSize = new Size(SystemInformation.MaxWindowTrackSize.Width, Height);
+            MinimumSize = new Size(minimumClientWidth + frameSize.Width, Height);
+        }
         private void lnkFilterHelp_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             try
             {
                 if (TracConnect != null)
-                    TracConnect.OpenBrowser("http://trac.edgewall.org/wiki/TracQuery#QueryLanguage");
+                    TracConnect.OpenBrowser("https://trac.edgewall.org/wiki/TracQuery#QueryLanguage");
             }
             catch (Exception ex)
             {

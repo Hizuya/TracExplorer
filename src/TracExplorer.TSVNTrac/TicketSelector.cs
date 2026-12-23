@@ -68,12 +68,20 @@ namespace TracExplorer.TSVNTrac
 
         private void UpdateButtonWidths()
         {
-            if (okButton == null || cancelButton == null)
+            if (okButton == null || cancelButton == null || buttonPanel == null)
                 return;
 
-            int width = Math.Max(75, TextRenderer.MeasureText("MMMMMMMM", Font).Width + Font.Height);
-            okButton.MinimumSize = new Size(width, okButton.MinimumSize.Height);
-            cancelButton.MinimumSize = new Size(width, cancelButton.MinimumSize.Height);
+            int gap = Math.Max(8, Font.Height / 2);
+            Size size = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
+            buttonPanel.Padding = new Padding(0, gap + 2, gap, gap);
+            foreach (Button button in new[] { cancelButton, okButton })
+            {
+                button.AutoSize = false;
+                button.FlatStyle = FlatStyle.System;
+                button.Margin = new Padding(gap, 0, 0, 0);
+                button.MinimumSize = Size.Empty;
+                button.Size = size;
+            }
         }
 
         private void okButton_Click(object sender, EventArgs e)

@@ -47,9 +47,9 @@ namespace Gui.Wizard
         internal void SizeNavigationButtons()
         {
             int gap = Math.Max(8, Font.Height / 2);
-            int height = Math.Max(Font.Height + 8, btnNext.PreferredSize.Height);
-            int width = Math.Max(Math.Max(btnBack.PreferredSize.Width, btnNext.PreferredSize.Width),
-                btnCancel.PreferredSize.Width) + gap * 2;
+            Size size = GetNavigationButtonSize(Font, btnBack, btnNext, btnCancel);
+            int height = size.Height;
+            int width = size.Width;
             pnlButtons.Height = height + gap * 2 + 2;
             int right = pnlButtons.ClientSize.Width - gap;
             foreach (Button button in new[] { btnCancel, btnNext, btnBack })
@@ -60,6 +60,22 @@ namespace Gui.Wizard
             }
         }
 
+        public static Size GetNavigationButtonSize(Font font)
+        {
+            using (var back = new Button { Font = font, Text = "< &Back", FlatStyle = FlatStyle.System })
+            using (var next = new Button { Font = font, Text = "&Next >", FlatStyle = FlatStyle.System })
+            using (var cancel = new Button { Font = font, Text = "Cancel", FlatStyle = FlatStyle.System })
+                return GetNavigationButtonSize(font, back, next, cancel);
+        }
+
+        private static Size GetNavigationButtonSize(Font font, Button back, Button next, Button cancel)
+        {
+            int gap = Math.Max(8, font.Height / 2);
+            int height = Math.Max(font.Height + 8, next.PreferredSize.Height);
+            int width = Math.Max(Math.Max(back.PreferredSize.Width, next.PreferredSize.Width),
+                cancel.PreferredSize.Width) + gap * 2;
+            return new Size(width, height);
+        }
 		private void Wizard_Load(object sender, System.EventArgs e)
 		{
 			//Attempt to activate a page

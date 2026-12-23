@@ -126,13 +126,15 @@ namespace TracExplorer.Desktop
         private readonly TicketView view;
         private readonly DesktopSettings settings;
         private readonly Label copyStatus;
+        private readonly Button copy;
+        private readonly FlowLayoutPanel buttonPanel;
         public TicketForm(ITracConnect connection, ServerDetails server, TicketQueryDefinition query, DesktopSettings settings)
         {
             this.settings = settings;
             Font = SystemFonts.MessageBoxFont;
             Icon = TracExplorerIcon.Value;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(6F, 13F);
             Text = query.Name;
             Width = 1000;
             Height = 650;
@@ -144,16 +146,39 @@ namespace TracExplorer.Desktop
                 TicketDefinition = query, SelectionItems = choices };
             view.ConfigureColumnSettings(UiSettingsPaths.TicketListColumnsPath);
             view.TicketQueryUpdate += delegate(object sender, TicketQueryArgs args) { Text = args.TicketQuery.Name; };
-            var copy = new Button { Text = "Copy", AutoSize = true, MinimumSize = new Size(75, 23) };
+            copy = new Button { Text = "Copy", AutoSize = true, MinimumSize = new Size(75, 23), Size = new Size(75, 23) };
             copy.Click += CopySelected;
-            var panel = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(5),
+            buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = false,
                 FlowDirection = FlowDirection.RightToLeft };
-            panel.Controls.Add(copy);
-            copyStatus = new Label { AutoSize = true, Padding = new Padding(5, 7, 5, 0) };
-            panel.Controls.Add(copyStatus);
+            buttonPanel.Controls.Add(copy);
+            copyStatus = new Label { AutoSize = true, Anchor = AnchorStyles.None };
+            buttonPanel.Controls.Add(copyStatus);
             Controls.Add(view);
-            Controls.Add(panel);
+            Controls.Add(buttonPanel);
             Shown += delegate { view.RunQuery(); };
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            UpdateCopyButtonWidth();
+        }
+
+        private void UpdateCopyButtonWidth()
+        {
+            if (copy == null)
+                return;
+
+            if (buttonPanel == null)
+                return;
+
+            int gap = Math.Max(8, Font.Height / 2);
+            buttonPanel.Padding = new Padding(0, gap + 2, gap, gap);
+            copy.AutoSize = false;
+            copy.FlatStyle = FlatStyle.System;
+            copy.Margin = new Padding(gap, 0, 0, 0);
+            copy.MinimumSize = Size.Empty;
+            copy.Size = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
         }
 
         private void CopySelected(object sender, EventArgs e)
@@ -191,6 +216,7 @@ namespace TracExplorer.Desktop
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+            UpdateCopyButtonWidth();
             TicketListPlacement.Restore(this);
         }
 
