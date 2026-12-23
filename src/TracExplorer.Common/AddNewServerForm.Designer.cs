@@ -65,14 +65,14 @@
             this.wizard1.Controls.Add(this.wizardPage3);
             this.wizard1.Controls.Add(this.wizardPage2);
             this.wizard1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.wizard1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.wizard1.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.wizard1.Location = new System.Drawing.Point(0, 0);
             this.wizard1.Name = "wizard1";
             this.wizard1.Pages.AddRange(new Gui.Wizard.WizardPage[] {
             this.wizardPage1,
             this.wizardPage2,
             this.wizardPage3});
-            this.wizard1.Size = new System.Drawing.Size(411, 312);
+            this.wizard1.Size = new System.Drawing.Size(540, 400);
             this.wizard1.TabIndex = 0;
             this.wizard1.CloseFromCancel += new System.ComponentModel.CancelEventHandler(this.wizard1_CloseFromCancel);
             // 
@@ -89,24 +89,26 @@
             this.wizardPage1.IsFinishPage = false;
             this.wizardPage1.Location = new System.Drawing.Point(0, 0);
             this.wizardPage1.Name = "wizardPage1";
-            this.wizardPage1.Size = new System.Drawing.Size(411, 264);
+            this.wizardPage1.Size = new System.Drawing.Size(540, 352);
             this.wizardPage1.TabIndex = 1;
+            this.wizardPage1.ShowFromBack += new System.EventHandler(this.wizardPage1_ShowFromBack);
+            this.wizardPage1.CloseFromNext += new Gui.Wizard.PageEventHandler(this.wizardPage1_CloseFromNext);
             // 
             // rdoAuth_ClientCert
             // 
             this.rdoAuth_ClientCert.AutoSize = true;
-            this.rdoAuth_ClientCert.Location = new System.Drawing.Point(12, 128);
+            this.rdoAuth_ClientCert.Location = new System.Drawing.Point(16, 150);
             this.rdoAuth_ClientCert.Name = "rdoAuth_ClientCert";
             this.rdoAuth_ClientCert.Size = new System.Drawing.Size(286, 17);
             this.rdoAuth_ClientCert.TabIndex = 7;
-            this.rdoAuth_ClientCert.Text = "SSL Client Cert Authentication (user name=cert name)";
+            this.rdoAuth_ClientCert.Text = "SSL Client Certificate Authentication";
             this.rdoAuth_ClientCert.UseVisualStyleBackColor = true;
             this.rdoAuth_ClientCert.CheckedChanged += new System.EventHandler(this.rdoAuth_ClientCert_CheckedChanged);
             // 
             // rdoAuth_Basic
             // 
             this.rdoAuth_Basic.AutoSize = true;
-            this.rdoAuth_Basic.Location = new System.Drawing.Point(12, 104);
+            this.rdoAuth_Basic.Location = new System.Drawing.Point(16, 122);
             this.rdoAuth_Basic.Name = "rdoAuth_Basic";
             this.rdoAuth_Basic.Size = new System.Drawing.Size(122, 17);
             this.rdoAuth_Basic.TabIndex = 6;
@@ -117,7 +119,7 @@
             // rdoAuth_Integrated
             // 
             this.rdoAuth_Integrated.AutoSize = true;
-            this.rdoAuth_Integrated.Location = new System.Drawing.Point(12, 80);
+            this.rdoAuth_Integrated.Location = new System.Drawing.Point(16, 94);
             this.rdoAuth_Integrated.Name = "rdoAuth_Integrated";
             this.rdoAuth_Integrated.Size = new System.Drawing.Size(150, 17);
             this.rdoAuth_Integrated.TabIndex = 5;
@@ -129,7 +131,7 @@
             // 
             this.rdoAuth_None.AutoSize = true;
             this.rdoAuth_None.Checked = true;
-            this.rdoAuth_None.Location = new System.Drawing.Point(12, 55);
+            this.rdoAuth_None.Location = new System.Drawing.Point(16, 66);
             this.rdoAuth_None.Name = "rdoAuth_None";
             this.rdoAuth_None.Size = new System.Drawing.Size(128, 17);
             this.rdoAuth_None.TabIndex = 4;
@@ -147,9 +149,9 @@
             this.grpBoxAuth.Controls.Add(this.txtUsername);
             this.grpBoxAuth.Controls.Add(this.label2);
             this.grpBoxAuth.Enabled = false;
-            this.grpBoxAuth.Location = new System.Drawing.Point(15, 153);
+            this.grpBoxAuth.Location = new System.Drawing.Point(16, 184);
             this.grpBoxAuth.Name = "grpBoxAuth";
-            this.grpBoxAuth.Size = new System.Drawing.Size(384, 103);
+            this.grpBoxAuth.Size = new System.Drawing.Size(508, 140);
             this.grpBoxAuth.TabIndex = 3;
             this.grpBoxAuth.TabStop = false;
             this.grpBoxAuth.Text = "Authentication";
@@ -158,9 +160,9 @@
             // 
             this.txtPassword.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
                         | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtPassword.Location = new System.Drawing.Point(6, 71);
+            this.txtPassword.Location = new System.Drawing.Point(12, 98);
             this.txtPassword.Name = "txtPassword";
-            this.txtPassword.Size = new System.Drawing.Size(372, 21);
+            this.txtPassword.Size = new System.Drawing.Size(484, 21);
             this.txtPassword.TabIndex = 3;
             this.txtPassword.UseSystemPasswordChar = true;
             this.txtPassword.TextChanged += new System.EventHandler(this.ControlChangedEvent);
@@ -168,7 +170,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(6, 55);
+            this.label3.Location = new System.Drawing.Point(12, 79);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(53, 13);
             this.label3.TabIndex = 2;
@@ -178,16 +180,16 @@
             // 
             this.txtUsername.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
                         | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtUsername.Location = new System.Drawing.Point(6, 32);
+            this.txtUsername.Location = new System.Drawing.Point(12, 42);
             this.txtUsername.Name = "txtUsername";
-            this.txtUsername.Size = new System.Drawing.Size(372, 21);
+            this.txtUsername.Size = new System.Drawing.Size(484, 21);
             this.txtUsername.TabIndex = 1;
             this.txtUsername.TextChanged += new System.EventHandler(this.ControlChangedEvent);
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(6, 16);
+            this.label2.Location = new System.Drawing.Point(12, 23);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(59, 13);
             this.label2.TabIndex = 0;
@@ -199,7 +201,7 @@
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.txtServer.Location = new System.Drawing.Point(12, 25);
             this.txtServer.Name = "txtServer";
-            this.txtServer.Size = new System.Drawing.Size(387, 21);
+            this.txtServer.Size = new System.Drawing.Size(512, 21);
             this.txtServer.TabIndex = 1;
             this.txtServer.TextChanged += new System.EventHandler(this.ControlChangedEvent);
             // 
@@ -221,7 +223,7 @@
             this.wizardPage3.IsFinishPage = true;
             this.wizardPage3.Location = new System.Drawing.Point(0, 0);
             this.wizardPage3.Name = "wizardPage3";
-            this.wizardPage3.Size = new System.Drawing.Size(411, 264);
+            this.wizardPage3.Size = new System.Drawing.Size(540, 352);
             this.wizardPage3.TabIndex = 3;
             this.wizardPage3.CloseFromNext += new Gui.Wizard.PageEventHandler(this.wizardPage3_CloseFromNext);
             this.wizardPage3.ShowFromNext += new System.EventHandler(this.wizardPage3_ShowFromNext);
@@ -229,7 +231,7 @@
             // chkSelectAll
             // 
             this.chkSelectAll.AutoSize = true;
-            this.chkSelectAll.Location = new System.Drawing.Point(16, 239);
+            this.chkSelectAll.Location = new System.Drawing.Point(16, 320);
             this.chkSelectAll.Name = "chkSelectAll";
             this.chkSelectAll.Size = new System.Drawing.Size(118, 17);
             this.chkSelectAll.TabIndex = 2;
@@ -243,7 +245,7 @@
             this.lstTicketQueries.FormattingEnabled = true;
             this.lstTicketQueries.Location = new System.Drawing.Point(12, 69);
             this.lstTicketQueries.Name = "lstTicketQueries";
-            this.lstTicketQueries.Size = new System.Drawing.Size(387, 148);
+            this.lstTicketQueries.Size = new System.Drawing.Size(512, 228);
             this.lstTicketQueries.TabIndex = 0;
             this.lstTicketQueries.SelectedValueChanged += new System.EventHandler(this.lstTicketQueries_SelectedValueChanged);
             // 
@@ -251,7 +253,7 @@
             // 
             this.label4.Location = new System.Drawing.Point(13, 13);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(386, 62);
+            this.label4.Size = new System.Drawing.Size(512, 48);
             this.label4.TabIndex = 1;
             this.label4.Text = "Please select which ticket queries you would like automatically added for this se" +
                 "rver. You can add more yourself once the server has been added the the Trac Expl" +
@@ -266,7 +268,7 @@
             this.wizardPage2.IsFinishPage = false;
             this.wizardPage2.Location = new System.Drawing.Point(0, 0);
             this.wizardPage2.Name = "wizardPage2";
-            this.wizardPage2.Size = new System.Drawing.Size(411, 264);
+            this.wizardPage2.Size = new System.Drawing.Size(540, 352);
             this.wizardPage2.TabIndex = 2;
             this.wizardPage2.ShowFromNext += new System.EventHandler(this.wizardPage2_ShowFromNext);
             // 
@@ -284,7 +286,7 @@
             // 
             this.lblError.Location = new System.Drawing.Point(12, 34);
             this.lblError.Name = "lblError";
-            this.lblError.Size = new System.Drawing.Size(387, 217);
+            this.lblError.Size = new System.Drawing.Size(512, 300);
             this.lblError.TabIndex = 1;
             this.lblError.Text = "ErrorText if any...";
             // 
@@ -301,10 +303,10 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(411, 312);
+            this.ClientSize = new System.Drawing.Size(540, 400);
             this.ControlBox = false;
             this.Controls.Add(this.wizard1);
-            this.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "AddNewServerForm";

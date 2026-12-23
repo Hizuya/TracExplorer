@@ -75,7 +75,37 @@ namespace TracExplorer.Common
 
         public static CommonRoot ReadLatest()
         {
-            using (FileStream stream = OpenExclusive()) return ReadLocked(stream);
+            using (FileStream stream = OpenExclusive())
+            {
+                CommonRoot root = ReadLocked(stream);
+                bool changed = false;
+                foreach (ServerDetails server in root.Servers)
+                {
+                    if (server.RequiredAuthentication != AuthenticationTypes.BasicAuthentication || server.EncryptPassword == null)
+                        continue;
+                    try
+                    {
+                        Uri uri;
+                        if (!Uri.TryCreate(server.Server, UriKind.Absolute, out uri) ||
+                            !String.IsNullOrEmpty(uri.UserInfo) || !String.IsNullOrEmpty(uri.Query) ||
+                            !String.IsNullOrEmpty(uri.Fragment))
+                            throw new InvalidOperationException("The server URL must not contain user information, a query, or a fragment.");
+                        if (root.Servers.Exists(x => !Object.ReferenceEquals(x, server) &&
+                            String.Equals(x.Server, server.Server, StringComparison.OrdinalIgnoreCase)))
+                            throw new InvalidOperationException("Server URLs conflict in Credential Manager.");
+                        CredentialStore.Write(server.Server, server.Username, server.Password);
+                        server.EncryptPassword = null;
+                        changed = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        // Keep the legacy value for a later retry and for existing connections.
+                        System.Diagnostics.Trace.TraceWarning("Credential migration failed: " + ex.Message);
+                    }
+                }
+                if (changed) WriteLocked(stream, root);
+                return root;
+            }
         }
 
         private static void WriteLocked(FileStream stream, CommonRoot root)
@@ -83,11 +113,32 @@ namespace TracExplorer.Common
             using (var buffer = new MemoryStream())
             {
                 new XmlSerializer(typeof(CommonRoot)).Serialize(buffer, root);
+                // Keep an in-memory copy so a failed write can be rolled back.
+                byte[] original = new byte[checked((int)stream.Length)];
                 stream.Position = 0;
-                buffer.Position = 0;
-                buffer.CopyTo(stream);
-                stream.SetLength(stream.Position);
-                stream.Flush(true);
+                int read = 0;
+                while (read < original.Length)
+                {
+                    int count = stream.Read(original, read, original.Length - read);
+                    if (count == 0) throw new EndOfStreamException();
+                    read += count;
+                }
+                try
+                {
+                    stream.Position = 0;
+                    buffer.Position = 0;
+                    buffer.CopyTo(stream);
+                    stream.SetLength(stream.Position);
+                    stream.Flush(true);
+                }
+                catch
+                {
+                    stream.Position = 0;
+                    stream.Write(original, 0, original.Length);
+                    stream.SetLength(original.Length);
+                    stream.Flush(true);
+                    throw;
+                }
             }
         }
 
@@ -96,12 +147,54 @@ namespace TracExplorer.Common
             using (FileStream stream = OpenExclusive())
             {
                 CommonRoot root = ReadLocked(stream);
-                ServerDetails existing = root.Servers.Find(x => x.Server == oldName);
-                if (existing == null) existing = root.Servers.Find(x => x.Server == server.Server);
+                ServerDetails previous = root.Servers.Find(x => x.Server == oldName);
+                ServerDetails destination = root.Servers.Find(x => x.Server == server.Server);
+                ServerDetails existing = previous ?? destination;
+                if (root.Servers.Exists(x => x.Server != oldName && x.Server != server.Server &&
+                    String.Equals(x.Server, server.Server, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException("Another server URL differs only by letter case and would use the same Credential Manager entry.");
                 if (existing != null) server.TicketQueries = existing.TicketQueries;
-                root.Servers.RemoveAll(x => x.Server == oldName || x.Server == server.Server);
-                root.Servers.Add(server);
-                WriteLocked(stream, root);
+
+                bool basic = server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication;
+                string priorUser = null, priorPassword = null;
+                bool hadCredential = false;
+                byte[] legacy = server.EncryptPassword;
+                if (basic)
+                {
+                    string password = server.Password;
+                    hadCredential = CredentialStore.TryRead(server.Server, out priorUser, out priorPassword);
+                    CredentialStore.Write(server.Server, server.Username, password);
+                }
+                try
+                {
+                    server.EncryptPassword = null;
+                    root.Servers.RemoveAll(x => x.Server == oldName || x.Server == server.Server);
+                    root.Servers.Add(server);
+                    WriteLocked(stream, root);
+                }
+                catch
+                {
+                    server.EncryptPassword = legacy;
+                    if (basic)
+                    {
+                        if (hadCredential) CredentialStore.Write(server.Server, priorUser, priorPassword);
+                        else CredentialStore.Delete(server.Server);
+                    }
+                    throw;
+                }
+
+                try
+                {
+                    if (!String.IsNullOrEmpty(oldName) &&
+                        !String.Equals(oldName, server.Server, StringComparison.OrdinalIgnoreCase) &&
+                        !root.Servers.Exists(x => String.Equals(x.Server, oldName, StringComparison.OrdinalIgnoreCase)))
+                        CredentialStore.Delete(oldName);
+                    if (!basic) CredentialStore.Delete(server.Server);
+                }
+                catch (Exception ex)
+                {
+                    throw new IOException("The server was saved, but an old credential could not be removed. Retry saving, or remove it from Credential Manager. " + ex.Message, ex);
+                }
                 return root;
             }
         }
@@ -113,6 +206,15 @@ namespace TracExplorer.Common
                 CommonRoot root = ReadLocked(stream);
                 root.Servers.RemoveAll(x => x.Server == serverName);
                 WriteLocked(stream, root);
+                try
+                {
+                    if (!root.Servers.Exists(x => String.Equals(x.Server, serverName, StringComparison.OrdinalIgnoreCase)))
+                        CredentialStore.Delete(serverName);
+                }
+                catch (Exception ex)
+                {
+                    throw new IOException("The server was removed, but its credential could not be deleted from Credential Manager. " + ex.Message, ex);
+                }
                 return root;
             }
         }

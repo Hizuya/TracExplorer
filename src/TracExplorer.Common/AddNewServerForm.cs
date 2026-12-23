@@ -73,7 +73,7 @@ namespace TracExplorer.Common
         {
             string tempServer = txtServer.Text.Trim();
 
-            if (!tempServer.Contains(":"))
+            if (!tempServer.Contains("://"))
                 tempServer = "http://" + tempServer;
 
             if (!tempServer.EndsWith("/"))
@@ -88,7 +88,10 @@ namespace TracExplorer.Common
             _server.Server = uriServer.ToString();
             _server.RequiredAuthentication = SelectedAuthType();
             _server.Username = txtUsername.Text;
-            _server.Password = txtPassword.Text;
+            if (_server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
+                _server.Password = txtPassword.Text;
+            else
+                _server.EncryptPassword = null;
         }
 
         public AuthenticationTypes SelectedAuthType()
@@ -109,7 +112,7 @@ namespace TracExplorer.Common
             }
             else if (rdoAuth_None.Checked)
             {
-                output = AuthenticationTypes.IntegratedAuthentication;
+                output = AuthenticationTypes.None;
             }
             else
             {
@@ -131,19 +134,38 @@ namespace TracExplorer.Common
             grpBoxAuth.Enabled = rdoAuth_Basic.Checked || rdoAuth_ClientCert.Checked;
             txtPassword.Enabled = rdoAuth_Basic.Checked;
 
-            if (txtServer.Text.Trim().Length == 0)
+            Uri uri;
+            string serverText = txtServer.Text.Trim();
+            if (!serverText.Contains("://")) serverText = "http://" + serverText;
+            if (!Uri.TryCreate(serverText, UriKind.Absolute, out uri) ||
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+                !String.IsNullOrEmpty(uri.UserInfo) || !String.IsNullOrEmpty(uri.Query) ||
+                !String.IsNullOrEmpty(uri.Fragment))
                 canMoveNext = false;
+
+            label2.Text = rdoAuth_ClientCert.Checked ? "Certificate subject name:" : "Username:";
 
             if (rdoAuth_Basic.Checked && txtUsername.Text.Trim().Length == 0)
                 canMoveNext = false;
 
-            if (rdoAuth_Basic.Checked && txtPassword.Text.Trim().Length == 0)
+            if (rdoAuth_Basic.Checked && txtPassword.Text.Length == 0)
                 canMoveNext = false;
 
             if (rdoAuth_ClientCert.Checked && txtUsername.Text.Trim().Length == 0)
                 canMoveNext = false;
 
             wizard1.NextEnabled = canMoveNext;
+        }
+
+        private void wizardPage1_ShowFromBack(object sender, EventArgs e)
+        {
+            ControlChangedEvent(sender, e);
+        }
+
+        private void wizardPage1_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
+        {
+            ControlChangedEvent(sender, EventArgs.Empty);
+            if (!wizard1.NextEnabled) e.Page = wizardPage1;
         }
 
         private void wizard1_CloseFromCancel(object sender, CancelEventArgs e)
@@ -172,19 +194,12 @@ namespace TracExplorer.Common
             lblStatus.Text = Properties.Resources.LabelChecking;
             lblError.Text = string.Empty;
 
-            UpdateServerDetails();
-
-            ITrac trac = TracCommon.GetTrac(_server);
-
-            IAsyncResult asr = trac.BeginGetAPIVersion();
-
-            while (asr.IsCompleted == false)
-            {
-                Application.DoEvents();
-            }
-
             try
             {
+                UpdateServerDetails();
+                ITrac trac = TracCommon.GetTrac(_server);
+                IAsyncResult asr = trac.BeginGetAPIVersion();
+                while (!asr.IsCompleted) Application.DoEvents();
                 object[] ret = trac.EndGetAPIVersion(asr);
                 lblStatus.Text = Properties.Resources.LabelCheckingSuccess;
             }
@@ -202,14 +217,51 @@ namespace TracExplorer.Common
 
         }
 
+        private void LayoutForSystemFont()
+        {
+            int gap = Math.Max(6, Font.Height / 2);
+            wizard1.SizeNavigationButtons();
+
+            txtServer.Top = label1.Bottom + gap;
+            rdoAuth_None.Top = txtServer.Bottom + gap * 2;
+            rdoAuth_Integrated.Top = rdoAuth_None.Bottom + gap;
+            rdoAuth_Basic.Top = rdoAuth_Integrated.Bottom + gap;
+            rdoAuth_ClientCert.Top = rdoAuth_Basic.Bottom + gap;
+            grpBoxAuth.Top = rdoAuth_ClientCert.Bottom + gap * 2;
+
+            label2.Top = Font.Height + gap;
+            txtUsername.Top = label2.Bottom + gap;
+            label3.Top = txtUsername.Bottom + gap * 2;
+            txtPassword.Top = label3.Bottom + gap;
+            grpBoxAuth.Height = txtPassword.Bottom + gap * 2;
+
+            int requiredHeight = grpBoxAuth.Bottom + gap * 2 + wizard1.pnlButtons.Height;
+            if (ClientSize.Height < requiredHeight)
+                ClientSize = new Size(ClientSize.Width, requiredHeight);
+
+            label4.Height = label4.GetPreferredSize(new Size(label4.Width, 0)).Height;
+            lstTicketQueries.Top = label4.Bottom + gap;
+            chkSelectAll.Top = wizardPage3.ClientSize.Height - chkSelectAll.Height - gap;
+            lstTicketQueries.Height = Math.Max(Font.Height * 4, chkSelectAll.Top - gap - lstTicketQueries.Top);
+        }
+
         private void AddNewServerForm_Load(object sender, EventArgs e)
         {
+            LayoutForSystemFont();
             if (_server != null) 
             {
-                this.Text = Properties.Resources.CaptionEditServer; 
+                if (_editMode) this.Text = Properties.Resources.CaptionEditServer;
                 txtServer.Text = _server.Server; 
                 txtUsername.Text = _server.Username; 
-                txtPassword.Text = _server.Password; 
+                if (_server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
+                {
+                    try { txtPassword.Text = _server.Password; }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(this, "Unable to read the saved password. Please enter it again.\n\n" + ex.Message,
+                            "Credential Manager", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                }
                 switch (_server.RequiredAuthentication)
                 {
                     case AuthenticationTypes.BasicAuthentication:
@@ -226,7 +278,7 @@ namespace TracExplorer.Common
                         break;
                 }
  
-                wizard1.NextEnabled = true; 
+                ControlChangedEvent(this, EventArgs.Empty);
             } 
             else 
             { 

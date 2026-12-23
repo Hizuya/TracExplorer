@@ -68,10 +68,13 @@ namespace TracExplorer.Common
                     byte[] cipherBytes = ProtectedData.Unprotect(this.encryptPassword, entropy, DataProtectionScope.CurrentUser);
                     return Encoding.Unicode.GetString(cipherBytes);
                 }
-                else
+                else if (this.requiredAuthentication == AuthenticationTypes.BasicAuthentication && !String.IsNullOrEmpty(this.server))
                 {
-                    return "";
+                    string savedUser, savedPassword;
+                    if (CredentialStore.TryRead(this.server, out savedUser, out savedPassword)) return savedPassword;
+                    throw new InvalidOperationException("The saved password was not found. Edit the server to enter it again.");
                 }
+                return "";
             }
             set
             {

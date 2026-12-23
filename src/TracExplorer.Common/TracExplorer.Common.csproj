@@ -81,6 +81,7 @@
     <Compile Include="Selection.cs" />
     <Compile Include="ServerDetails.cs" />
     <Compile Include="CommonRoot.cs" />
+    <Compile Include="CredentialStore.cs" />
     <Compile Include="SortableBindingList.cs" />
     <Compile Include="Ticket.cs" />
     <Compile Include="TicketQueryArgs.cs" />

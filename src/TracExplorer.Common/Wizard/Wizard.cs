@@ -43,6 +43,23 @@ namespace Gui.Wizard
 			InitializeComponent();
 		}
 
+        // Used by the server dialog after its system font and DPI scaling are applied.
+        internal void SizeNavigationButtons()
+        {
+            int gap = Math.Max(8, Font.Height / 2);
+            int height = Math.Max(Font.Height + 8, btnNext.PreferredSize.Height);
+            int width = Math.Max(Math.Max(btnBack.PreferredSize.Width, btnNext.PreferredSize.Width),
+                btnCancel.PreferredSize.Width) + gap * 2;
+            pnlButtons.Height = height + gap * 2 + 2;
+            int right = pnlButtons.ClientSize.Width - gap;
+            foreach (Button button in new[] { btnCancel, btnNext, btnBack })
+            {
+                button.Size = new Size(width, height);
+                button.Location = new Point(right - width, gap + 2);
+                right = button.Left - gap;
+            }
+        }
+
 		private void Wizard_Load(object sender, System.EventArgs e)
 		{
 			//Attempt to activate a page

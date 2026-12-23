@@ -59,6 +59,7 @@
     </Compile>
     <Compile Include="XmlRpcTests.cs" />
     <Compile Include="TicketColumnTests.cs" />
+    <Compile Include="ServerCredentialTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\avatar.gif" />
