@@ -521,6 +521,7 @@ namespace TracExplorer.Common
             btnServerRefresh.Image = LucideIcons.Get("refresh-cw", dpi);
             editToolStripMenuItem.Image = editToolStripMenuItem1.Image = LucideIcons.Get("pencil", dpi);
             btnQueryOpen.Image = LucideIcons.Get("list", dpi);
+            btnNewTicketQuery.Image = LucideIcons.Get("list-plus", dpi);
         }
 
         #region Public Properties
