@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TicketSelector));
+
             this.cancelButton = new System.Windows.Forms.Button();
             this.okButton = new System.Windows.Forms.Button();
             this.ticketView = new TracExplorer.Common.TicketView();
@@ -96,7 +96,7 @@
             this.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.Controls.Add(this.ticketView);
             this.Controls.Add(this.buttonPanel);
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(459, 218);

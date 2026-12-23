@@ -31,7 +31,6 @@ namespace TracExplorer.Desktop
         private readonly string settingsPath;
         private readonly string placementPath;
         private DesktopSettings settings;
-        private Bitmap settingsIcon;
 
         public ExplorerForm() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "TracExplorer", "TracExplorer.Desktop.selection.config"), UiSettingsPaths.ServerListWindowPath) { }
@@ -43,6 +42,7 @@ namespace TracExplorer.Desktop
         {
             settingsPath = settingsFile;
             placementPath = windowFile;
+            Icon = TracExplorerIcon.Value;
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
             Font = SystemFonts.MessageBoxFont;
@@ -63,7 +63,6 @@ namespace TracExplorer.Desktop
                 MessageBox.Show(this, ex.Message, "Unable to load selection settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             var explorer = new TracExplorerControl { Dock = DockStyle.Fill, TracConnect = this };
-            settingsIcon = CreateSettingsIcon();
             var settingsButton = new ToolStripButton
             {
                 Name = "selectionSettingsButton",
@@ -71,38 +70,15 @@ namespace TracExplorer.Desktop
                 ToolTipText = "Selection settings",
                 AccessibleName = "Selection settings",
                 DisplayStyle = ToolStripItemDisplayStyle.Image,
-                Image = settingsIcon
+                Image = LucideIcons.Get("settings-2", explorer.DeviceDpi)
             };
             settingsButton.Click += EditSelectionSettings;
             explorer.AddToolbarItems(new ToolStripSeparator(), settingsButton);
+            EventHandler updateSettingsIcon = delegate { settingsButton.Image = LucideIcons.Get("settings-2", explorer.DeviceDpi); };
+            explorer.HandleCreated += updateSettingsIcon;
+            explorer.DpiChangedAfterParent += updateSettingsIcon;
+            explorer.SystemColorsChanged += updateSettingsIcon;
             Controls.Add(explorer);
-        }
-
-        private static Bitmap CreateSettingsIcon()
-        {
-            // Lucide settings-2; see ext/lucide/Lucide-LICENSE.txt.
-            var image = new Bitmap(24, 24);
-            using (var graphics = Graphics.FromImage(image))
-            using (var pen = new Pen(SystemColors.ControlText, 2))
-            {
-                graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                pen.StartCap = pen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
-                graphics.DrawLine(pen, 14, 17, 5, 17);
-                graphics.DrawLine(pen, 19, 7, 10, 7);
-                graphics.DrawEllipse(pen, 14, 14, 6, 6);
-                graphics.DrawEllipse(pen, 4, 4, 6, 6);
-            }
-            return image;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            base.Dispose(disposing);
-            if (disposing && settingsIcon != null)
-            {
-                settingsIcon.Dispose();
-                settingsIcon = null;
-            }
         }
 
         protected override void OnLoad(EventArgs e)
@@ -154,6 +130,7 @@ namespace TracExplorer.Desktop
         {
             this.settings = settings;
             Font = SystemFonts.MessageBoxFont;
+            Icon = TracExplorerIcon.Value;
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
             Text = query.Name;
@@ -236,6 +213,7 @@ namespace TracExplorer.Desktop
 
         public SelectionSettingsForm(DesktopSettings current)
         {
+            Icon = TracExplorerIcon.Value;
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
             Text = "Selection settings";

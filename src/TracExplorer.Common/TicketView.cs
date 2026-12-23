@@ -68,6 +68,10 @@ namespace TracExplorer.Common
             toolStrip1.DpiChangedAfterParent += delegate { UpdateServerWidth(); };
             InitializeSearchControls();
             InitializeQueryManagement();
+            UpdateActionIcons();
+            HandleCreated += delegate { UpdateActionIcons(); };
+            DpiChangedAfterParent += delegate { UpdateActionIcons(); };
+            SystemColorsChanged += delegate { UpdateActionIcons(); };
             dataGridView1.CellValueChanged += dataGridView1_CellValueChanged;
             dataGridView1.CurrentCellDirtyStateChanged += dataGridView1_CurrentCellDirtyStateChanged;
             dataGridView1.CellFormatting += dataGridView1_CellFormatting;
@@ -155,32 +159,23 @@ namespace TracExplorer.Common
             finally { updatingQueries = false; }
         }
 
-        // Lucide list-filter, ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
-        // Permission to use, copy, modify, and/or distribute this software for any purpose
-        // with or without fee is hereby granted, provided that the above copyright notice and
-        // this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND
-        // THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL
-        // IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR
-        // BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
-        // DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
-        // ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
-        // CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         private void InitializeQueryManagement()
         {
-            var image = new System.Drawing.Bitmap(24, 24);
-            using (var graphics = System.Drawing.Graphics.FromImage(image))
-            using (var pen = new System.Drawing.Pen(System.Drawing.SystemColors.ControlText, 2))
-            {
-                graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                pen.StartCap = pen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
-                graphics.DrawLine(pen, 2, 5, 22, 5);
-                graphics.DrawLine(pen, 6, 12, 18, 12);
-                graphics.DrawLine(pen, 9, 19, 15, 19);
-            }
             manageQueriesButton = new ToolStripButton { DisplayStyle = ToolStripItemDisplayStyle.Image,
-                Image = image, Text = "Manage queries", ToolTipText = "Manage queries" };
+                Image = LucideIcons.Get("list-filter", DeviceDpi), Text = "Manage queries", ToolTipText = "Manage queries" };
             manageQueriesButton.Click += ManageQueries_Click;
             toolStrip1.Items.Insert(toolStrip1.Items.IndexOf(cmbTicketQuery) + 1, manageQueriesButton);
+            UpdateServerWidth();
+        }
+
+        private void UpdateActionIcons()
+        {
+            int dpi = DeviceDpi;
+            int size = LucideIcons.DisplaySize(dpi);
+            toolStrip1.ImageScalingSize = new System.Drawing.Size(size, size);
+            btnRefresh.Image = LucideIcons.Get("refresh-cw", dpi);
+            manageQueriesButton.Image = LucideIcons.Get("list-filter", dpi);
+            clearSearchButton.Image = LucideIcons.Get("x", dpi);
             UpdateServerWidth();
         }
 
@@ -195,7 +190,7 @@ namespace TracExplorer.Common
                     MessageBox.Show(this, "The server settings no longer exist; queries cannot be managed.", "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                using (var dialog = new Form { Text = "Manage queries", Font = Font, StartPosition = FormStartPosition.CenterParent,
+                using (var dialog = new Form { Text = "Manage queries", Icon = TracExplorerIcon.Value, Font = Font, StartPosition = FormStartPosition.CenterParent,
                     AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F),
                     Width = 420, Height = 400, MinimizeBox = false, MaximizeBox = false })
                 using (var control = new TracExplorerControl { Dock = DockStyle.Fill, Font = Font, TracConnect = TracConnect })
@@ -534,7 +529,7 @@ namespace TracExplorer.Common
             searchTextBox.AutoSize = false;
             searchTextBox.ToolTipText = searchHint;
             searchLabel.ToolTipText = searchHint;
-            clearSearchButton = new ToolStripButton("×");
+            clearSearchButton = new ToolStripButton { DisplayStyle = ToolStripItemDisplayStyle.Image, AccessibleName = "Clear search" };
             clearSearchButton.Alignment = ToolStripItemAlignment.Right;
             clearSearchButton.ToolTipText = "Clear search";
             clearSearchButton.Click += delegate { searchTextBox.Clear(); searchTextBox.Focus(); };

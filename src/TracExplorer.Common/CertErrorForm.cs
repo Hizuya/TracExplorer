@@ -30,6 +30,7 @@ namespace TracExplorer.VSTrac
         public CertErrorForm()
         {
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
         }
 
         private void btnAccPerm_Click(object sender, EventArgs e)

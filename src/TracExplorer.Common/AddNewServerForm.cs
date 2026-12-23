@@ -75,6 +75,7 @@ namespace TracExplorer.Common
         {
             _server = new ServerDetails();
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
             InitializeCertificateControls();
         }
 
@@ -87,6 +88,7 @@ namespace TracExplorer.Common
             _memoryStream.Position = 0;
             _server = (ServerDetails)s.Deserialize(_memoryStream);
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
             InitializeCertificateControls();
         }
 

@@ -59,6 +59,7 @@
     </Compile>
     <Compile Include="XmlRpcTests.cs" />
     <Compile Include="TicketColumnTests.cs" />
+    <Compile Include="LucideIconTests.cs" />
     <Compile Include="ServerCredentialTests.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AddNewProviderForm));
+
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.textFormat = new System.Windows.Forms.TextBox();
             this.wizard1 = new Gui.Wizard.Wizard();
@@ -173,7 +173,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(411, 327);
             this.Controls.Add(this.wizard1);
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+
             this.MinimumSize = new System.Drawing.Size(419, 358);
             this.Name = "AddNewProviderForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;

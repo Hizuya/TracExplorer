@@ -63,6 +63,8 @@
     <Compile Include="AddNewTicketQueryForm.Designer.cs">
       <DependentUpon>AddNewTicketQueryForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="TracExplorerIcon.cs" />
+    <Compile Include="LucideIcons.cs" />
     <Compile Include="AuthenticationTypes.cs" />
     <Compile Include="AuthenticationAttempt.cs" />
     <Compile Include="CertErrorForm.cs">
@@ -130,6 +132,31 @@
     <Compile Include="Wizard\WizardPageDesigner.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Resources\Lucide\16\*.png">
+      <LogicalName>TracExplorer.Common.Lucide.16.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lucide\20\*.png">
+      <LogicalName>TracExplorer.Common.Lucide.20.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lucide\24\*.png">
+      <LogicalName>TracExplorer.Common.Lucide.24.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lucide\32\*.png">
+      <LogicalName>TracExplorer.Common.Lucide.32.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lucide\40\*.png">
+      <LogicalName>TracExplorer.Common.Lucide.40.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lucide\48\*.png">
+      <LogicalName>TracExplorer.Common.Lucide.48.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lucide\64\*.png">
+      <LogicalName>TracExplorer.Common.Lucide.64.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\Installer\trac.ico">
+      <Link>Resources\trac.ico</Link>
+      <LogicalName>TracExplorer.Common.trac.ico</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="AddNewServerForm.resx">
       <DependentUpon>AddNewServerForm.cs</DependentUpon>
       <SubType>Designer</SubType>
@@ -184,15 +211,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\error.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Refresh.bmp" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\server_new.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\delete.bmp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\GlobalAssemblyInfo.cs.in">

@@ -26,7 +26,7 @@
       </Button>
     </Buttons>
     <Bitmaps>
-      <Bitmap guid="guidTracImages" href="Resources\trac_VS2008.bmp" usedList="TracIcon" />
+      <Bitmap guid="guidTracImages" href="Resources\trac-menu.png" usedList="TracIcon" />
     </Bitmaps>
   </Commands>
   <CommandPlacements>

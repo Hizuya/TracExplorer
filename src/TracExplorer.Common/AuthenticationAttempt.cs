@@ -187,6 +187,7 @@ namespace TracExplorer.Common
             using (var ok = new Button())
             using (var cancel = new Button())
             {
+                dialog.Icon = TracExplorerIcon.Value;
                 dialog.Text = "Trac authentication";
                 dialog.Font = SystemFonts.MessageBoxFont;
                 user.Font = password.Font = ok.Font = cancel.Font = dialog.Font;

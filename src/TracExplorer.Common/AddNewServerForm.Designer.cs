@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(AddNewServerForm));
+
             this.wizard1 = new Gui.Wizard.Wizard();
             this.wizardPage1 = new Gui.Wizard.WizardPage();
             this.rdoAuth_ClientCert = new System.Windows.Forms.RadioButton();
@@ -308,7 +308,7 @@
             this.Controls.Add(this.wizard1);
             this.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+
             this.Name = "AddNewServerForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Add New Trac Server";

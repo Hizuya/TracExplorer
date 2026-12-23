@@ -29,6 +29,7 @@ namespace TracExplorer.TSVNTrac
         public AddNewProviderForm(ITracConnect tracConnect)
         {
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
 
             tracExplorerControl.TracConnect = tracConnect;
         }

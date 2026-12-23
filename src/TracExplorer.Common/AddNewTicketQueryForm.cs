@@ -65,6 +65,7 @@ namespace TracExplorer.Common
         {
             this.TracConnect = tracConnect;
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
         }
 
         public AddNewTicketQueryForm(ITracConnect tracConnect, TicketQueryDefinition ticketDefinition)
@@ -72,6 +73,7 @@ namespace TracExplorer.Common
             this.TicketDefinition = ticketDefinition;
             this.TracConnect = tracConnect;
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
 
             this.TicketQueryFilter = this.TicketDefinition.Filter;
             this.TicketQueryName = this.TicketDefinition.Name;

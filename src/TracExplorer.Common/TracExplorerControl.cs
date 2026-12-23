@@ -474,6 +474,10 @@ namespace TracExplorer.Common
         public TracExplorerControl()
         {
             InitializeComponent();
+            UpdateActionIcons();
+            HandleCreated += delegate { UpdateActionIcons(); };
+            DpiChangedAfterParent += delegate { UpdateActionIcons(); };
+            SystemColorsChanged += delegate { UpdateActionIcons(); };
             toolStrip1.Font = Font;
             FontChanged += delegate { toolStrip1.Font = Font; };
 
@@ -501,6 +505,23 @@ namespace TracExplorer.Common
             btnServerRefresh.Text = btnServerRefresh.ToolTipText = Properties.Resources.MenuRefresh;
         }
         #endregion
+
+        private void UpdateActionIcons()
+        {
+            int dpi = DeviceDpi;
+            int size = LucideIcons.DisplaySize(dpi);
+            var imageSize = new System.Drawing.Size(size, size);
+            toolStrip1.ImageScalingSize = imageSize;
+            ctmServers.ImageScalingSize = imageSize;
+            ctmServer.ImageScalingSize = imageSize;
+            ctmTickets.ImageScalingSize = imageSize;
+            ctmTicket.ImageScalingSize = imageSize;
+            btnNewServer.Image = btnNewTracServer.Image = LucideIcons.Get("server-plus", dpi);
+            btnServerDelete.Image = btnDelTracServer.Image = btnDelQuery.Image = LucideIcons.Get("trash-2", dpi);
+            btnServerRefresh.Image = LucideIcons.Get("refresh-cw", dpi);
+            editToolStripMenuItem.Image = editToolStripMenuItem1.Image = LucideIcons.Get("pencil", dpi);
+            btnQueryOpen.Image = LucideIcons.Get("list", dpi);
+        }
 
         #region Public Properties
         public void AddToolbarItems(params ToolStripItem[] items)

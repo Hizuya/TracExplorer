@@ -69,7 +69,7 @@
             // 
             // btnNewServer
             // 
-            this.btnNewServer.Image = global::TracExplorer.Common.Properties.Resources.server_new;
+
             this.btnNewServer.Name = "btnNewServer";
             this.btnNewServer.Size = new System.Drawing.Size(201, 22);
             this.btnNewServer.Text = "New Trac Server";
@@ -117,7 +117,7 @@
             // 
             // btnServerRefresh
             // 
-            this.btnServerRefresh.Image = global::TracExplorer.Common.Properties.Resources.refresh;
+
             this.btnServerRefresh.ImageTransparentColor = System.Drawing.Color.Fuchsia;
             this.btnServerRefresh.Name = "btnServerRefresh";
             this.btnServerRefresh.Size = new System.Drawing.Size(145, 22);
@@ -133,7 +133,7 @@
             // 
             // btnServerDelete
             // 
-            this.btnServerDelete.Image = global::TracExplorer.Common.Properties.Resources.delete;
+
             this.btnServerDelete.ImageTransparentColor = System.Drawing.Color.Fuchsia;
             this.btnServerDelete.Name = "btnServerDelete";
             this.btnServerDelete.Size = new System.Drawing.Size(145, 22);
@@ -174,7 +174,7 @@
             // btnNewTracServer
             // 
             this.btnNewTracServer.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.btnNewTracServer.Image = global::TracExplorer.Common.Properties.Resources.server_new;
+
             this.btnNewTracServer.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.btnNewTracServer.Name = "btnNewTracServer";
             this.btnNewTracServer.Size = new System.Drawing.Size(23, 22);
@@ -185,7 +185,7 @@
             // 
             this.btnDelTracServer.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             this.btnDelTracServer.Enabled = false;
-            this.btnDelTracServer.Image = global::TracExplorer.Common.Properties.Resources.delete;
+
             this.btnDelTracServer.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.btnDelTracServer.Name = "btnDelTracServer";
             this.btnDelTracServer.Size = new System.Drawing.Size(23, 22);
@@ -224,7 +224,7 @@
             // 
             // btnDelQuery
             // 
-            this.btnDelQuery.Image = global::TracExplorer.Common.Properties.Resources.delete;
+
             this.btnDelQuery.ImageTransparentColor = System.Drawing.Color.Fuchsia;
             this.btnDelQuery.Name = "btnDelQuery";
             this.btnDelQuery.Size = new System.Drawing.Size(152, 22);

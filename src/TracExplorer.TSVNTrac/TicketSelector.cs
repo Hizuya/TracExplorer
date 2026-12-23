@@ -37,6 +37,7 @@ namespace TracExplorer.TSVNTrac
         public TicketSelector(ServerDetails serverDetails, TicketQueryDefinition ticketDefinition, Selection selection)
         {
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
             DoubleBuffered = true;
         
             ticketView.ConfigureColumnSettings(UiSettingsPaths.TicketListColumnsPath);
@@ -55,6 +56,7 @@ namespace TracExplorer.TSVNTrac
         public TicketSelector()
         {
             InitializeComponent();
+            Icon = TracExplorer.Common.TracExplorerIcon.Value;
             DoubleBuffered = true;
         }
 
