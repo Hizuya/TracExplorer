@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="InvalidOperationException_VisualStudioSettingsUnavailable" xml:space="preserve">
+    <value>The Visual Studio settings service is unavailable.</value>
+  </data>
+  <data name="InvalidOperationException_BrowserSettingReadFailed" xml:space="preserve">
+    <value>Unable to read the browser setting.</value>
+  </data>
+  <data name="InvalidOperationException_LegacyWindowRestoreFailed" xml:space="preserve">
+    <value>A saved legacy ticket window could not be restored.</value>
+  </data>
+  <data name="InvalidOperationException_WindowFrameNotificationsUnavailable" xml:space="preserve">
+    <value>Window frame notifications are unavailable.</value>
+  </data>
+  <data name="InvalidOperationException_VisualStudioCommandUnavailable" xml:space="preserve">
+    <value>The Visual Studio menu command service is unavailable.</value>
+  </data>
+  <data name="InvalidOperationException_SavedWindowRestoreFailed" xml:space="preserve">
+    <value>The saved Trac Explorer window could not be restored.</value>
+  </data>
+  <data name="InvalidOperationException_VisualStudioBrowserUnavailable" xml:space="preserve">
+    <value>The Visual Studio web browsing service is unavailable.</value>
+  </data>
+  <data name="Message_QueryUnavailable" xml:space="preserve">
+    <value>This saved ticket query is no longer available. Open a query from Trac Explorer.</value>
+  </data>
+  <data name="InvalidOperationException_ExplorerWindowShowFailed" xml:space="preserve">
+    <value>The Trac Explorer tool window could not be shown.</value>
+  </data>
+  <data name="InvalidOperationException_TicketWindowShowFailed" xml:space="preserve">
+    <value>The ticket query window could not be shown.</value>
+  </data>
+  <data name="Title_TicketQueryUnavailable" xml:space="preserve">
+    <value>Ticket query unavailable</value>
+  </data>
+  <data name="Title_Tickets" xml:space="preserve">
+    <value>Tickets</value>
+  </data>
+</root>

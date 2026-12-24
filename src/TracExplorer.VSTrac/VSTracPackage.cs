@@ -34,7 +34,7 @@ namespace TracExplorer.VSTrac
             var commandService = await GetServiceAsync(typeof(IMenuCommandService)) as OleMenuCommandService;
             if (commandService == null)
             {
-                throw new InvalidOperationException("The Visual Studio menu command service is unavailable.");
+                throw new InvalidOperationException(Resources.InvalidOperationException_VisualStudioCommandUnavailable);
             }
 
             await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
@@ -56,7 +56,7 @@ namespace TracExplorer.VSTrac
                 {
                     var explorer = await ShowToolWindowAsync(typeof(ExplorerToolWindow), 0, true, cancellationToken);
                     if (explorer == null)
-                        throw new InvalidOperationException("The saved Trac Explorer window could not be restored.");
+                        throw new InvalidOperationException(Resources.InvalidOperationException_SavedWindowRestoreFailed);
                 }
 
                 int index = 0;
@@ -78,7 +78,7 @@ namespace TracExplorer.VSTrac
                         int id = TicketWindowState.GetOrCreateLegacy(key, server.Server, query.Name);
                         var window = await ShowToolWindowAsync(typeof(TicketToolWindow), id, true, cancellationToken);
                         if (window == null)
-                            throw new InvalidOperationException("A saved legacy ticket window could not be restored.");
+                            throw new InvalidOperationException(Resources.InvalidOperationException_LegacyWindowRestoreFailed);
                     }
                 }
                 LegacyWindowSettings.MarkMigrated(UserDataPath);
@@ -104,10 +104,10 @@ namespace TracExplorer.VSTrac
                     return settings.GetReader().GetValueOrThrow<string>("tracExplorer.browser");
                 var extensibility = await GetServiceAsync<VisualStudioExtensibility, VisualStudioExtensibility>(false, DisposalToken);
                 if (extensibility == null)
-                    throw new InvalidOperationException("The Visual Studio settings service is unavailable.");
+                    throw new InvalidOperationException(Resources.InvalidOperationException_VisualStudioSettingsUnavailable);
                 var result = await extensibility.Settings().ReadEffectiveValueAsync(BrowserSettings.Browser, DisposalToken);
                 if (!result.Succeeded)
-                    throw new InvalidOperationException("Unable to read the browser setting.", result.Error);
+                    throw new InvalidOperationException(Resources.InvalidOperationException_BrowserSettingReadFailed, result.Error);
                 return result.Value;
             });
             ThreadHelper.ThrowIfNotOnUIThread();
@@ -118,7 +118,7 @@ namespace TracExplorer.VSTrac
             }
             var browser = GetService(typeof(SVsWebBrowsingService)) as IVsWebBrowsingService;
             if (browser == null)
-                throw new InvalidOperationException("The Visual Studio web browsing service is unavailable.");
+                throw new InvalidOperationException(Resources.InvalidOperationException_VisualStudioBrowserUnavailable);
             IVsWindowFrame frame;
             ErrorHandler.ThrowOnFailure(browser.Navigate(url, 0, out frame));
             if (frame != null)
@@ -135,7 +135,7 @@ namespace TracExplorer.VSTrac
                     var window = await ShowToolWindowAsync(typeof(TicketToolWindow), id, true, DisposalToken) as TicketToolWindow;
                     await JoinableTaskFactory.SwitchToMainThreadAsync(DisposalToken);
                     if (window == null)
-                        throw new InvalidOperationException("The ticket query window could not be shown.");
+                        throw new InvalidOperationException(Resources.InvalidOperationException_TicketWindowShowFailed);
                 }
                 catch
                 {
@@ -167,7 +167,7 @@ namespace TracExplorer.VSTrac
         protected override string GetToolWindowTitle(Type toolWindowType, int id)
         {
             return toolWindowType == typeof(TicketToolWindow)
-                ? "Tickets" : base.GetToolWindowTitle(toolWindowType, id);
+                ? Resources.Title_Tickets : base.GetToolWindowTitle(toolWindowType, id);
         }
         private void ShowExplorer(object sender, EventArgs e)
         {
@@ -177,7 +177,7 @@ namespace TracExplorer.VSTrac
                 await JoinableTaskFactory.SwitchToMainThreadAsync(DisposalToken);
                 if (!(window?.Frame is IVsWindowFrame frame) || frame.IsVisible() != VSConstants.S_OK)
                 {
-                    throw new InvalidOperationException("The Trac Explorer tool window could not be shown.");
+                    throw new InvalidOperationException(Resources.InvalidOperationException_ExplorerWindowShowFailed);
                 }
 
                 ActivityLog.LogInformation(nameof(VSTracPackage), "Trac Explorer tool window is visible.");

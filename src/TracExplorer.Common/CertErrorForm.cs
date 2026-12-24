@@ -60,13 +60,13 @@ namespace TracExplorer.VSTrac
             switch (error)
             {
                 case SslPolicyErrors.RemoteCertificateChainErrors:
-                    lblMessage1.Text = "Chain error";
+                    lblMessage1.Text = TracExplorer.Common.CommonResources.GetString("Label_ChainError");
                     break;
                 case SslPolicyErrors.RemoteCertificateNameMismatch:
-                    lblMessage1.Text = "Name mismatch";
+                    lblMessage1.Text = TracExplorer.Common.CommonResources.GetString("Label_NameMismatch");
                     break;
                 case SslPolicyErrors.RemoteCertificateNotAvailable:
-                    lblMessage1.Text = "Certificate not available";
+                    lblMessage1.Text = TracExplorer.Common.CommonResources.GetString("Label_CertificateNotAvailable");
                     break;
             }
 

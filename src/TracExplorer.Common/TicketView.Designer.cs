@@ -1,4 +1,4 @@
-﻿namespace TracExplorer.Common
+namespace TracExplorer.Common
 {
     partial class TicketView
     {
@@ -103,7 +103,7 @@
             this.btnRefresh.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(23, 23);
-            this.btnRefresh.Text = "Refresh";
+            this.btnRefresh.Text = TracExplorer.Common.CommonResources.GetString("Button_Refresh");
             this.btnRefresh.Click += new System.EventHandler(this.btnRefresh_Click);
             // 
             // toolStripSeparator1
@@ -193,7 +193,7 @@
             // 
             this.colSelection.DataPropertyName = "Selection";
             this.colSelection.DataSource = this.selectionBindingSource;
-            this.colSelection.HeaderText = "Selection";
+            this.colSelection.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Selection");
             this.colSelection.Name = "colSelection";
             this.colSelection.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
             this.colSelection.Visible = false;
@@ -217,7 +217,7 @@
             // 
             this.colId.DataPropertyName = "Id";
             this.colId.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleRight;
-            this.colId.HeaderText = "Id";
+            this.colId.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Id");
             this.colId.Name = "colId";
             this.colId.ReadOnly = true;
             this.colId.Resizable = System.Windows.Forms.DataGridViewTriState.True;
@@ -226,14 +226,14 @@
             // colTicketType
             // 
             this.colTicketType.DataPropertyName = "TicketType";
-            this.colTicketType.HeaderText = "Type";
+            this.colTicketType.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Type");
             this.colTicketType.Name = "colTicketType";
             this.colTicketType.ReadOnly = true;
             // 
             // colSummary
             // 
             this.colSummary.DataPropertyName = "Summary";
-            this.colSummary.HeaderText = "Summary";
+            this.colSummary.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Summary");
             this.colSummary.Name = "colSummary";
             this.colSummary.ReadOnly = true;
             this.colSummary.Resizable = System.Windows.Forms.DataGridViewTriState.True;
@@ -242,42 +242,42 @@
             // colStatus
             // 
             this.colStatus.DataPropertyName = "Status";
-            this.colStatus.HeaderText = "Status";
+            this.colStatus.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Status");
             this.colStatus.Name = "colStatus";
             this.colStatus.ReadOnly = true;
             // 
             // colReporter
             // 
             this.colReporter.DataPropertyName = "Reporter";
-            this.colReporter.HeaderText = "Reporter";
+            this.colReporter.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Reporter");
             this.colReporter.Name = "colReporter";
             this.colReporter.ReadOnly = true;
             // 
             // colResolution
             // 
             this.colResolution.DataPropertyName = "Resolution";
-            this.colResolution.HeaderText = "Resolution";
+            this.colResolution.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Resolution");
             this.colResolution.Name = "colResolution";
             this.colResolution.ReadOnly = true;
             // 
             // colComponent
             // 
             this.colComponent.DataPropertyName = "Component";
-            this.colComponent.HeaderText = "Component";
+            this.colComponent.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Component");
             this.colComponent.Name = "colComponent";
             this.colComponent.ReadOnly = true;
             // 
             // colPriority
             // 
             this.colPriority.DataPropertyName = "Priority";
-            this.colPriority.HeaderText = "Priority";
+            this.colPriority.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Priority");
             this.colPriority.Name = "colPriority";
             this.colPriority.ReadOnly = true;
             // 
             // colKeywords
             // 
             this.colKeywords.DataPropertyName = "Keywords";
-            this.colKeywords.HeaderText = "Keywords";
+            this.colKeywords.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Keywords");
             this.colKeywords.Name = "colKeywords";
             this.colKeywords.ReadOnly = true;
             this.colKeywords.Visible = false;
@@ -285,35 +285,35 @@
             // colVersion
             // 
             this.colVersion.DataPropertyName = "Version";
-            this.colVersion.HeaderText = "Version";
+            this.colVersion.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Version");
             this.colVersion.Name = "colVersion";
             this.colVersion.ReadOnly = true;
             // 
             // colMilestone
             // 
             this.colMilestone.DataPropertyName = "Milestone";
-            this.colMilestone.HeaderText = "Milestone";
+            this.colMilestone.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Milestone");
             this.colMilestone.Name = "colMilestone";
             this.colMilestone.ReadOnly = true;
             // 
             // colOwner
             // 
             this.colOwner.DataPropertyName = "Owner";
-            this.colOwner.HeaderText = "Owner";
+            this.colOwner.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Owner");
             this.colOwner.Name = "colOwner";
             this.colOwner.ReadOnly = true;
             // 
             // colSeverity
             // 
             this.colSeverity.DataPropertyName = "Severity";
-            this.colSeverity.HeaderText = "Severity";
+            this.colSeverity.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Severity");
             this.colSeverity.Name = "colSeverity";
             this.colSeverity.ReadOnly = true;
             // 
             // colDescription
             // 
             this.colDescription.DataPropertyName = "Description";
-            this.colDescription.HeaderText = "Description";
+            this.colDescription.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Description");
             this.colDescription.Name = "colDescription";
             this.colDescription.ReadOnly = true;
             this.colDescription.Visible = false;
@@ -321,7 +321,7 @@
             // colCC
             // 
             this.colCC.DataPropertyName = "CC";
-            this.colCC.HeaderText = "CC";
+            this.colCC.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_CC");
             this.colCC.Name = "colCC";
             this.colCC.ReadOnly = true;
             this.colCC.Visible = false;
@@ -329,7 +329,7 @@
             // colCreated
             // 
             this.colCreated.DataPropertyName = "Created";
-            this.colCreated.HeaderText = "Created";
+            this.colCreated.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_Created");
             this.colCreated.Name = "colCreated";
             this.colCreated.ReadOnly = true;
             this.colCreated.Width = 150;
@@ -337,7 +337,7 @@
             // colLastModified
             // 
             this.colLastModified.DataPropertyName = "LastModified";
-            this.colLastModified.HeaderText = "Last Modified";
+            this.colLastModified.HeaderText = TracExplorer.Common.CommonResources.GetString("TicketField_LastModified");
             this.colLastModified.Name = "colLastModified";
             this.colLastModified.ReadOnly = true;
             this.colLastModified.Width = 150;
@@ -385,7 +385,7 @@
             this.lblResults.Padding = new System.Windows.Forms.Padding(0, 0, 0, 3);
             this.lblResults.Size = new System.Drawing.Size(94, 13);
             this.lblResults.TabIndex = 0;
-            this.lblResults.Text = "0 Tickets returned";
+            this.lblResults.Text = TracExplorer.Common.CommonResources.GetString("Status_InitialCount");
             // 
             // imgTickets
             // 
@@ -412,7 +412,7 @@
             this.searchLabel.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
             this.searchLabel.Name = "searchLabel";
             this.searchLabel.Size = new System.Drawing.Size(52, 23);
-            this.searchLabel.Text = "Search";
+            this.searchLabel.Text = TracExplorer.Common.CommonResources.GetString("Label_Search");
             // 
             // TicketView
             // 

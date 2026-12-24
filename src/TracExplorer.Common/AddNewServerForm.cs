@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Mladen Mihajlovic
@@ -49,7 +49,7 @@ namespace TracExplorer.Common
         private void InitializeCertificateControls()
         {
             certificateName = new TextBox { ReadOnly = true, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
-            selectCertificate = new Button { Text = "Select...", AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            selectCertificate = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Select"), AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right };
             certificateExpiry = new Label { AutoSize = true };
             selectCertificate.Click += delegate
             {
@@ -58,7 +58,7 @@ namespace TracExplorer.Common
                     var cert = AuthenticationAttempt.SelectCertificate(this);
                     if (cert != null) { selectedCertificate = cert; UpdateCertificateDisplay(); ControlChangedEvent(this, EventArgs.Empty); }
                 }
-                catch (Exception ex) { MessageBox.Show(this, ex.Message, "Select certificate", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_SelectCertificate"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
             };
             grpBoxAuth.Controls.AddRange(new Control[] { certificateName, selectCertificate, certificateExpiry });
         }
@@ -66,8 +66,8 @@ namespace TracExplorer.Common
         private void UpdateCertificateDisplay()
         {
             certificateName.Text = selectedCertificate == null ? "" : selectedCertificate.GetNameInfo(X509NameType.SimpleName, false);
-            certificateExpiry.Text = selectedCertificate == null ? "No certificate selected" :
-                "Valid until: " + selectedCertificate.NotAfter.ToString("d");
+            certificateExpiry.Text = selectedCertificate == null ? TracExplorer.Common.CommonResources.GetString("Status_NoCertificateSelected") :
+                TracExplorer.Common.CommonResources.GetString("Label_ValidUntil") + selectedCertificate.NotAfter.ToString("d");
         }
 
 
@@ -116,7 +116,7 @@ namespace TracExplorer.Common
 
             if (uriServer.LocalPath.Contains("login/xmlrpc")) //TODO: Put in resource file...
             {
-                MessageBox.Show("Please do not include the login/xmlrpc path. The basic trac path is sufficient.");
+                MessageBox.Show(TracExplorer.Common.CommonResources.GetString("Message_ServerUrlPath"));
             }
             _server.Server = uriServer.ToString();
             _server.RequiredAuthentication = SelectedAuthType();
@@ -160,7 +160,7 @@ namespace TracExplorer.Common
             }
             else
             {
-                throw new ApplicationException("Unknown authentication type selected, which should be impossible!");
+                throw new ApplicationException(TracExplorer.Common.CommonResources.GetString("ApplicationException_UnknownAuthenticationType"));
             }
 
             return output;
@@ -191,7 +191,7 @@ namespace TracExplorer.Common
                 !String.IsNullOrEmpty(uri.Fragment))
                 canMoveNext = false;
 
-            label2.Text = rdoAuth_ClientCert.Checked ? "Certificate:" : "Username:";
+            label2.Text = rdoAuth_ClientCert.Checked ? TracExplorer.Common.CommonResources.GetString("Label_Certificate") : TracExplorer.Common.CommonResources.GetString("Label_Username");
 
             if (rdoAuth_Basic.Checked && txtUsername.Text.Trim().Length == 0)
                 canMoveNext = false;
@@ -239,7 +239,7 @@ namespace TracExplorer.Common
             wizard1.NextEnabled = wizard1.BackEnabled = wizard1.CancelEnabled = false;
             pictureBox1.Visible = true;
 
-            lblStatus.Text = Properties.Resources.LabelChecking;
+            lblStatus.Text = Properties.Resources.Status_ServerChecking;
             lblError.Text = string.Empty;
 
             try
@@ -249,11 +249,11 @@ namespace TracExplorer.Common
                 IAsyncResult asr = trac.BeginGetAPIVersion();
                 while (!asr.IsCompleted) Application.DoEvents();
                 object[] ret = trac.EndGetAPIVersion(asr);
-                lblStatus.Text = Properties.Resources.LabelCheckingSuccess;
+                lblStatus.Text = Properties.Resources.Status_ServerCheckSuccess;
             }
             catch (Exception ex)
             {
-                lblStatus.Text = Properties.Resources.LabelCheckingFailure;
+                lblStatus.Text = Properties.Resources.Status_ServerCheckFailure;
                 lblError.Text = ex.Message;
             }
 
@@ -303,13 +303,13 @@ namespace TracExplorer.Common
             LayoutForSystemFont();
             if (_server != null) 
             {
-                if (_editMode) this.Text = Properties.Resources.CaptionEditServer;
+                if (_editMode) this.Text = Properties.Resources.Title_EditServer;
                 txtServer.Text = _server.Server; 
                 txtUsername.Text = _server.Username;
                 if (_server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
                 {
                     try { selectedCertificate = AuthenticationAttempt.FindCertificate(_server); }
-                    catch (Exception ex) { MessageBox.Show(this, ex.Message, "Certificate", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                    catch (Exception ex) { MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_Certificate"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
                     UpdateCertificateDisplay();
                 }
                 if (_server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
@@ -317,8 +317,8 @@ namespace TracExplorer.Common
                     try { txtPassword.Text = _server.Password; }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(this, "Unable to read the saved password. Please enter it again.\n\n" + ex.Message,
-                            "Credential Manager", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, TracExplorer.Common.CommonResources.GetString("Message_PasswordReadFailed") + ex.Message,
+                            TracExplorer.Common.CommonResources.GetString("Title_CredentialManager"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 switch (_server.RequiredAuthentication)
@@ -355,21 +355,20 @@ namespace TracExplorer.Common
         {
             List<TicketQueryDefinition> queries = new List<TicketQueryDefinition> ();
             
-            //TODO: Put these labels in resource file...
-            AddOnlyNewQuery(queries, new TicketQueryDefinition("Active Tickets", "status!=closed"));
-            AddOnlyNewQuery(queries, new TicketQueryDefinition("Active Tasks", "type=task&status!=closed"));
-            AddOnlyNewQuery(queries, new TicketQueryDefinition("All Tickets", "status!=non_existant_status"));
-            AddOnlyNewQuery(queries,new TicketQueryDefinition("New Tickets", "status=new"));
+            AddOnlyNewQuery(queries, new TicketQueryDefinition(TracExplorer.Common.CommonResources.GetString("QueryName_ActiveTickets"), "status!=closed"));
+            AddOnlyNewQuery(queries, new TicketQueryDefinition(TracExplorer.Common.CommonResources.GetString("QueryName_ActiveTasks"), "type=task&status!=closed"));
+            AddOnlyNewQuery(queries, new TicketQueryDefinition(TracExplorer.Common.CommonResources.GetString("QueryName_AllTickets"), "status!=non_existant_status"));
+            AddOnlyNewQuery(queries,new TicketQueryDefinition(TracExplorer.Common.CommonResources.GetString("QueryName_NewTickets"), "status=new"));
             
             if ( _server.RequiredAuthentication != AuthenticationTypes.None )
             {
-                AddOnlyNewQuery(queries, new TicketQueryDefinition("My Active Tickets", "status!=closed&owner=" + _server.Username));
-                AddOnlyNewQuery(queries, new TicketQueryDefinition("My Active Tasks", "type=task&status!=closed&owner=" + _server.Username));
-                AddOnlyNewQuery(queries, new TicketQueryDefinition("Tickets Reported By Me", "reporter=" + _server.Username));
+                AddOnlyNewQuery(queries, new TicketQueryDefinition(TracExplorer.Common.CommonResources.GetString("QueryName_MyActiveTickets"), "status!=closed&owner=" + _server.Username));
+                AddOnlyNewQuery(queries, new TicketQueryDefinition(TracExplorer.Common.CommonResources.GetString("QueryName_MyActiveTasks"), "type=task&status!=closed&owner=" + _server.Username));
+                AddOnlyNewQuery(queries, new TicketQueryDefinition(TracExplorer.Common.CommonResources.GetString("QueryName_TicketsReportedByMe"), "reporter=" + _server.Username));
             }
 
             // Existing query definitions are managed separately and are preserved on save.
-            if (_editMode) label4.Text = "Existing queries are preserved when server settings are saved. Manage queries from the Tickets tree.";
+            if (_editMode) label4.Text = TracExplorer.Common.CommonResources.GetString("Label_ExistingQueriesHelp");
             lstTicketQueries.Enabled = !_editMode;
             chkSelectAll.Enabled = !_editMode;
             lstTicketQueries.BeginUpdate();
@@ -409,7 +408,7 @@ namespace TracExplorer.Common
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Unable to save server", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToSaveServer"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 e.Page = wizardPage3;
             }
         }

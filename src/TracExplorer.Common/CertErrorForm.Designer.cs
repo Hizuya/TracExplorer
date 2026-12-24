@@ -1,4 +1,4 @@
-﻿namespace TracExplorer.VSTrac
+namespace TracExplorer.VSTrac
 {
     partial class CertErrorForm
     {
@@ -47,7 +47,7 @@
             this.lblUrlName.Name = "lblUrlName";
             this.lblUrlName.Size = new System.Drawing.Size(190, 13);
             this.lblUrlName.TabIndex = 0;
-            this.lblUrlName.Text = "Error validating server certificate for {0}";
+            this.lblUrlName.Text = TracExplorer.Common.CommonResources.GetString("Label_CertificateValidationError");
             // 
             // pictureBox1
             // 
@@ -66,7 +66,7 @@
             this.btnReject.Name = "btnReject";
             this.btnReject.Size = new System.Drawing.Size(75, 23);
             this.btnReject.TabIndex = 2;
-            this.btnReject.Text = "Reject";
+            this.btnReject.Text = TracExplorer.Common.CommonResources.GetString("Button_Reject");
             this.btnReject.UseVisualStyleBackColor = true;
             this.btnReject.Click += new System.EventHandler(this.btnReject_Click);
             // 
@@ -77,7 +77,7 @@
             this.btnAccTemp.Name = "btnAccTemp";
             this.btnAccTemp.Size = new System.Drawing.Size(103, 23);
             this.btnAccTemp.TabIndex = 3;
-            this.btnAccTemp.Text = "Accept Once";
+            this.btnAccTemp.Text = TracExplorer.Common.CommonResources.GetString("Button_AcceptOnce");
             this.btnAccTemp.UseVisualStyleBackColor = true;
             this.btnAccTemp.Click += new System.EventHandler(this.btnAccTemp_Click);
             // 
@@ -88,7 +88,7 @@
             this.btnAccPerm.Name = "btnAccPerm";
             this.btnAccPerm.Size = new System.Drawing.Size(136, 23);
             this.btnAccPerm.TabIndex = 4;
-            this.btnAccPerm.Text = "Accept Permanently";
+            this.btnAccPerm.Text = TracExplorer.Common.CommonResources.GetString("Button_AcceptPermanently");
             this.btnAccPerm.UseVisualStyleBackColor = true;
             this.btnAccPerm.Click += new System.EventHandler(this.btnAccPerm_Click);
             // 
@@ -99,7 +99,7 @@
             this.lblMessage1.Name = "lblMessage1";
             this.lblMessage1.Size = new System.Drawing.Size(83, 13);
             this.lblMessage1.TabIndex = 5;
-            this.lblMessage1.Text = "Error message 1";
+            this.lblMessage1.Text = TracExplorer.Common.CommonResources.GetString("Label_CertificateValidationFailed");
             // 
             // lblFingerprint
             // 
@@ -108,7 +108,7 @@
             this.lblFingerprint.Name = "lblFingerprint";
             this.lblFingerprint.Size = new System.Drawing.Size(56, 13);
             this.lblFingerprint.TabIndex = 6;
-            this.lblFingerprint.Text = "Fingerprint";
+            this.lblFingerprint.Text = TracExplorer.Common.CommonResources.GetString("Label_Fingerprint");
             // 
             // lblDistName
             // 
@@ -117,7 +117,7 @@
             this.lblDistName.Name = "lblDistName";
             this.lblDistName.Size = new System.Drawing.Size(118, 13);
             this.lblDistName.TabIndex = 7;
-            this.lblDistName.Text = "Distinguished Name {0}";
+            this.lblDistName.Text = TracExplorer.Common.CommonResources.GetString("Label_DistinguishedName");
             // 
             // label6
             // 
@@ -126,7 +126,7 @@
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(127, 13);
             this.label6.TabIndex = 9;
-            this.label6.Text = "Do you want to proceed?";
+            this.label6.Text = TracExplorer.Common.CommonResources.GetString("Confirm_ProceedWithCertificate");
             // 
             // CertErrorForm
             // 
@@ -147,7 +147,7 @@
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "CertErrorForm";
-            this.Text = "Certification Error";
+            this.Text = TracExplorer.Common.CommonResources.GetString("Title_CertificationError");
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

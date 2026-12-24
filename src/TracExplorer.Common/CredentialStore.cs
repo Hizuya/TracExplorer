@@ -37,9 +37,9 @@ namespace TracExplorer.Common
 
         private static string Target(string server)
         {
-            if (String.IsNullOrEmpty(server)) throw new ArgumentException("A server URL is required.");
+            if (String.IsNullOrEmpty(server)) throw new ArgumentException(TracExplorer.Common.CommonResources.GetString("ArgumentException_ServerUrlRequired"));
             string target = Prefix + server;
-            if (target.Length > 32767) throw new ArgumentException("The server URL is too long for Credential Manager.");
+            if (target.Length > 32767) throw new ArgumentException(TracExplorer.Common.CommonResources.GetString("ArgumentException_CredentialServerUrlTooLong"));
             return target;
         }
 
@@ -52,7 +52,7 @@ namespace TracExplorer.Common
             {
                 int error = Marshal.GetLastWin32Error();
                 if (error == NotFound) return false;
-                throw new Win32Exception(error, "Unable to read the saved credential.");
+                throw new Win32Exception(error, TracExplorer.Common.CommonResources.GetString("Win32Exception_CredentialReadFailed"));
             }
             try
             {
@@ -73,7 +73,7 @@ namespace TracExplorer.Common
         internal static void Write(string server, string username, string password)
         {
             byte[] bytes = Encoding.Unicode.GetBytes(password ?? "");
-            if (bytes.Length > 2560) throw new ArgumentException("The password is too long for Credential Manager.");
+            if (bytes.Length > 2560) throw new ArgumentException(TracExplorer.Common.CommonResources.GetString("ArgumentException_CredentialPasswordTooLong"));
             IntPtr blob = IntPtr.Zero;
             try
             {
@@ -88,7 +88,7 @@ namespace TracExplorer.Common
                     CredentialBlob = blob, CredentialBlobSize = bytes.Length, Persist = LocalMachine
                 };
                 if (!CredWrite(ref value, 0))
-                    throw new Win32Exception(Marshal.GetLastWin32Error(), "Unable to save the credential.");
+                    throw new Win32Exception(Marshal.GetLastWin32Error(), TracExplorer.Common.CommonResources.GetString("Win32Exception_CredentialSaveFailed"));
             }
             finally
             {
@@ -107,7 +107,7 @@ namespace TracExplorer.Common
             if (!CredDelete(Target(server), Generic, 0))
             {
                 int error = Marshal.GetLastWin32Error();
-                if (error != NotFound) throw new Win32Exception(error, "Unable to delete the saved credential.");
+                if (error != NotFound) throw new Win32Exception(error, TracExplorer.Common.CommonResources.GetString("Win32Exception_CredentialDeleteFailed"));
             }
         }
     }

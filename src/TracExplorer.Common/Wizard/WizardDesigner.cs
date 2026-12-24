@@ -113,7 +113,7 @@ namespace Gui.Wizard
 			get
 			{
 				DesignerVerbCollection verbs = new DesignerVerbCollection();
-				verbs.Add(new DesignerVerb("Add Page", new EventHandler(handleAddPage)));
+				verbs.Add(new DesignerVerb(TracExplorer.Common.CommonResources.GetString("DesignerVerb_AddPage"), new EventHandler(handleAddPage)));
 
 				return verbs;
 			}
@@ -126,7 +126,7 @@ namespace Gui.Wizard
 			IDesignerHost h  = (IDesignerHost) GetService(typeof(IDesignerHost));
 			IComponentChangeService c = (IComponentChangeService) GetService(typeof (IComponentChangeService));
 
-			DesignerTransaction dt = h.CreateTransaction("Add Page");
+			DesignerTransaction dt = h.CreateTransaction(TracExplorer.Common.CommonResources.GetString("DesignerVerb_AddPage"));
 			WizardPage page = (WizardPage) h.CreateComponent(typeof(WizardPage));
 			c.OnComponentChanging(wiz, null);
     

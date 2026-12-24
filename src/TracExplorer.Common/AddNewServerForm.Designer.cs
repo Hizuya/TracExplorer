@@ -1,4 +1,4 @@
-﻿namespace TracExplorer.Common
+namespace TracExplorer.Common
 {
     partial class AddNewServerForm
     {
@@ -101,7 +101,7 @@
             this.rdoAuth_ClientCert.Name = "rdoAuth_ClientCert";
             this.rdoAuth_ClientCert.Size = new System.Drawing.Size(286, 17);
             this.rdoAuth_ClientCert.TabIndex = 7;
-            this.rdoAuth_ClientCert.Text = "SSL Client Certificate Authentication";
+            this.rdoAuth_ClientCert.Text = TracExplorer.Common.CommonResources.GetString("Label_ClientCertificateAuthentication");
             this.rdoAuth_ClientCert.UseVisualStyleBackColor = true;
             this.rdoAuth_ClientCert.CheckedChanged += new System.EventHandler(this.rdoAuth_ClientCert_CheckedChanged);
             // 
@@ -112,7 +112,7 @@
             this.rdoAuth_Basic.Name = "rdoAuth_Basic";
             this.rdoAuth_Basic.Size = new System.Drawing.Size(122, 17);
             this.rdoAuth_Basic.TabIndex = 6;
-            this.rdoAuth_Basic.Text = "Basic Authentication";
+            this.rdoAuth_Basic.Text = TracExplorer.Common.CommonResources.GetString("Label_BasicAuthentication");
             this.rdoAuth_Basic.UseVisualStyleBackColor = true;
             this.rdoAuth_Basic.CheckedChanged += new System.EventHandler(this.rdoAuth_Basic_CheckedChanged);
             // 
@@ -123,7 +123,7 @@
             this.rdoAuth_Integrated.Name = "rdoAuth_Integrated";
             this.rdoAuth_Integrated.Size = new System.Drawing.Size(150, 17);
             this.rdoAuth_Integrated.TabIndex = 5;
-            this.rdoAuth_Integrated.Text = "Integrated Authentication";
+            this.rdoAuth_Integrated.Text = TracExplorer.Common.CommonResources.GetString("Label_IntegratedAuthentication");
             this.rdoAuth_Integrated.UseVisualStyleBackColor = true;
             this.rdoAuth_Integrated.CheckedChanged += new System.EventHandler(this.rdoAuth_Integrated_CheckedChanged);
             // 
@@ -136,7 +136,7 @@
             this.rdoAuth_None.Size = new System.Drawing.Size(128, 17);
             this.rdoAuth_None.TabIndex = 4;
             this.rdoAuth_None.TabStop = true;
-            this.rdoAuth_None.Text = "No Authentication";
+            this.rdoAuth_None.Text = TracExplorer.Common.CommonResources.GetString("Label_NoAuthentication");
             this.rdoAuth_None.UseVisualStyleBackColor = true;
             this.rdoAuth_None.CheckedChanged += new System.EventHandler(this.rdoAuth_None_CheckedChanged);
             // 
@@ -154,7 +154,7 @@
             this.grpBoxAuth.Size = new System.Drawing.Size(508, 140);
             this.grpBoxAuth.TabIndex = 3;
             this.grpBoxAuth.TabStop = false;
-            this.grpBoxAuth.Text = "Authentication";
+            this.grpBoxAuth.Text = TracExplorer.Common.CommonResources.GetString("Label_Authentication");
             // 
             // txtPassword
             // 
@@ -174,7 +174,7 @@
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(53, 13);
             this.label3.TabIndex = 2;
-            this.label3.Text = "Password";
+            this.label3.Text = TracExplorer.Common.CommonResources.GetString("Label_Password");
             // 
             // txtUsername
             // 
@@ -193,7 +193,7 @@
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(59, 13);
             this.label2.TabIndex = 0;
-            this.label2.Text = "Username:";
+            this.label2.Text = TracExplorer.Common.CommonResources.GetString("Label_Username");
             // 
             // txtServer
             // 
@@ -212,7 +212,7 @@
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(50, 13);
             this.label1.TabIndex = 0;
-            this.label1.Text = "Trac URL";
+            this.label1.Text = TracExplorer.Common.CommonResources.GetString("Label_TracURL");
             // 
             // wizardPage3
             // 
@@ -235,7 +235,7 @@
             this.chkSelectAll.Name = "chkSelectAll";
             this.chkSelectAll.Size = new System.Drawing.Size(118, 17);
             this.chkSelectAll.TabIndex = 2;
-            this.chkSelectAll.Text = "Select / deselect all";
+            this.chkSelectAll.Text = TracExplorer.Common.CommonResources.GetString("Label_SelectAll");
             this.chkSelectAll.UseVisualStyleBackColor = true;
             this.chkSelectAll.CheckedChanged += new System.EventHandler(this.chkSelectAll_CheckedChanged);
             // 
@@ -255,9 +255,7 @@
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(512, 48);
             this.label4.TabIndex = 1;
-            this.label4.Text = "Please select which ticket queries you would like automatically added for this se" +
-                "rver. You can add more yourself once the server has been added the the Trac Expl" +
-                "orer.";
+            this.label4.Text = TracExplorer.Common.CommonResources.GetString("Label_InitialQueriesHelp");
             // 
             // wizardPage2
             // 
@@ -288,7 +286,7 @@
             this.lblError.Name = "lblError";
             this.lblError.Size = new System.Drawing.Size(512, 300);
             this.lblError.TabIndex = 1;
-            this.lblError.Text = "ErrorText if any...";
+            this.lblError.Text = "";
             // 
             // lblStatus
             // 
@@ -297,7 +295,7 @@
             this.lblStatus.Name = "lblStatus";
             this.lblStatus.Size = new System.Drawing.Size(62, 13);
             this.lblStatus.TabIndex = 0;
-            this.lblStatus.Text = "Checking...";
+            this.lblStatus.Text = TracExplorer.Common.CommonResources.GetString("Status_Checking");
             // 
             // AddNewServerForm
             // 
@@ -311,7 +309,7 @@
 
             this.Name = "AddNewServerForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Add New Trac Server";
+            this.Text = TracExplorer.Common.CommonResources.GetString("Title_AddNewTracServer");
             this.Load += new System.EventHandler(this.AddNewServerForm_Load);
             this.wizard1.ResumeLayout(false);
             this.wizardPage1.ResumeLayout(false);

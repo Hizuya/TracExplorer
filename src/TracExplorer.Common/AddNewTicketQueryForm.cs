@@ -152,7 +152,7 @@ namespace TracExplorer.Common
 
             if (txtName.Text.Trim().Length == 0)
             {
-                errorProvider1.SetError(txtName, "Please enter a valid name.");
+                errorProvider1.SetError(txtName, TracExplorer.Common.CommonResources.GetString("Validation_InvalidQueryName"));
                 valid = false;
             }
             else
@@ -160,7 +160,7 @@ namespace TracExplorer.Common
 
             if (txtFilter.Text.Trim().Length == 0)
             {
-                errorProvider1.SetError(txtFilter, "Please enter a valid filter query.");
+                errorProvider1.SetError(txtFilter, TracExplorer.Common.CommonResources.GetString("Validation_InvalidQueryFilter"));
                 valid = false;
             }
             else

@@ -17,7 +17,7 @@ namespace Gui.Wizard
 			get
 			{
 				DesignerVerbCollection verbs = new DesignerVerbCollection();
-				verbs.Add(new DesignerVerb("Remove Page", new EventHandler(handleRemovePage)));
+				verbs.Add(new DesignerVerb(TracExplorer.Common.CommonResources.GetString("DesignerVerb_RemovePage"), new EventHandler(handleRemovePage)));
 
 				return verbs;
 			}
@@ -30,7 +30,7 @@ namespace Gui.Wizard
 			IDesignerHost h  = (IDesignerHost) GetService(typeof(IDesignerHost));
 			IComponentChangeService c = (IComponentChangeService) GetService(typeof (IComponentChangeService));
 
-			DesignerTransaction dt = h.CreateTransaction("Remove Page");
+			DesignerTransaction dt = h.CreateTransaction(TracExplorer.Common.CommonResources.GetString("DesignerVerb_RemovePage"));
 			
 			if (page.Parent is Wizard)
 			{

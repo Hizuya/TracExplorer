@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -62,7 +62,7 @@ namespace TracExplorer.Common
         public void ConfigureColumnSettings(string path)
         {
             if (columnSettingsPath != null)
-                throw new InvalidOperationException("Column settings have already been configured.");
+                throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_ColumnSettingsAlreadyConfigured"));
             columnSettingsPath = path;
             defaultColumns = CaptureColumns();
             TicketColumnSettings settings = ReadColumnSettings(path);
@@ -158,14 +158,14 @@ namespace TracExplorer.Common
             foreach (DataGridViewColumn column in ordered)
             {
                 DataGridViewColumn selected = column;
-                var item = new ToolStripMenuItem(column == colIcon ? "Icon" : column.HeaderText);
+                var item = new ToolStripMenuItem(column == colIcon ? TracExplorer.Common.CommonResources.GetString("Menu_Icon") : column.HeaderText);
                 item.Checked = column.Visible;
                 item.Enabled = column == colIcon || !column.Visible || VisibleDataColumnCount() > 1;
                 item.Click += delegate { selected.Visible = !selected.Visible; };
                 columnMenu.Items.Add(item);
             }
             columnMenu.Items.Add(new ToolStripSeparator());
-            var reset = new ToolStripMenuItem("Reset columns");
+            var reset = new ToolStripMenuItem(TracExplorer.Common.CommonResources.GetString("Menu_ResetColumns"));
             reset.Click += delegate {
                 finalizedColumnWidths.Clear();
                 defaultColumns.SortColumn = sortColumnName;

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="InvalidOperationException_VisualStudioSettingsUnavailable" xml:space="preserve">
+    <value>Visual Studio の設定サービスを利用できません。</value>
+  </data>
+  <data name="InvalidOperationException_BrowserSettingReadFailed" xml:space="preserve">
+    <value>ブラウザーの設定を読み取れません。</value>
+  </data>
+  <data name="InvalidOperationException_LegacyWindowRestoreFailed" xml:space="preserve">
+    <value>旧版のチケットウィンドウを復元できませんでした。</value>
+  </data>
+  <data name="InvalidOperationException_WindowFrameNotificationsUnavailable" xml:space="preserve">
+    <value>ウィンドウフレームの通知を利用できません。</value>
+  </data>
+  <data name="InvalidOperationException_VisualStudioCommandUnavailable" xml:space="preserve">
+    <value>Visual Studio のメニューコマンドサービスを利用できません。</value>
+  </data>
+  <data name="InvalidOperationException_SavedWindowRestoreFailed" xml:space="preserve">
+    <value>保存された Trac Explorer ウィンドウを復元できませんでした。</value>
+  </data>
+  <data name="InvalidOperationException_VisualStudioBrowserUnavailable" xml:space="preserve">
+    <value>Visual Studio の Web ブラウザーサービスを利用できません。</value>
+  </data>
+  <data name="Message_QueryUnavailable" xml:space="preserve">
+    <value>保存されたチケットクエリを利用できません。Trac Explorer からクエリを開いてください。</value>
+  </data>
+  <data name="InvalidOperationException_ExplorerWindowShowFailed" xml:space="preserve">
+    <value>Trac Explorer ツールウィンドウを表示できませんでした。</value>
+  </data>
+  <data name="InvalidOperationException_TicketWindowShowFailed" xml:space="preserve">
+    <value>チケットクエリウィンドウを表示できませんでした。</value>
+  </data>
+  <data name="Title_TicketQueryUnavailable" xml:space="preserve">
+    <value>チケットクエリを利用できません</value>
+  </data>
+  <data name="Title_Tickets" xml:space="preserve">
+    <value>チケット</value>
+  </data>
+</root>

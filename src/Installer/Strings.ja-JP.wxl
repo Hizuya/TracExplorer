@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<WixLocalization xmlns="http://schemas.microsoft.com/wix/2006/localization" Culture="ja-JP" Codepage="932">
+  <String Id="ProductLanguage">1041</String>
+  <String Id="OnlyCurrentUser">TracExplorer は現在のユーザーにのみインストールできます。</String>
+  <String Id="RequiresNet48">このアプリケーションには .NET Framework 4.8 以降が必要です。インストールしてから、再度セットアップを実行してください。</String>
+  <String Id="LegacyInstalled">旧版の TracExplorer がインストールされています。設定の「アプリ」からアンインストールして、再度セットアップを実行してください。</String>
+  <String Id="MachineForkInstalled">コンピューター全体にインストールされた TracExplorer は、このユーザー単位のインストーラーでは更新できません。設定の「アプリ」からアンインストールして、再度セットアップを実行してください。</String>
+  <String Id="RequireFeature">インストールする TracExplorer の機能を１つ以上選択してください。</String>
+  <String Id="RequireVisualStudio">VSTrac には Visual Studio 2022 17.14 または Visual Studio 2026 が必要です。</String>
+  <String Id="NewerInstalled">新しいバージョンが既にインストールされています。</String>
+  <String Id="DesktopTitle">Trac Explorer デスクトップ</String>
+  <String Id="DesktopDescription">ホストアプリケーションを使わずにサーバーを設定し、チケットを参照します。</String>
+  <String Id="TsvnTitle">TortoiseSVN 連携</String>
+  <String Id="TsvnDescription">TortoiseSVN のコミット画面から Trac チケットを選択します。</String>
+  <String Id="VsTitle">Visual Studio 連携</String>
+  <String Id="VsDescription">Visual Studio 2022 または Visual Studio 2026 に Trac Explorer を追加します。</String>
+  <String Id="CloseVisualStudio">Visual Studio が実行中です。VSTrac をインストールまたは削除する前に、作業を保存してすべての Visual Studio ウィンドウを閉じてください。</String>
+  <String Id="CloseVisualStudioRetry">Visual Studio が実行中です。作業を保存してすべての Visual Studio ウィンドウを閉じ、「再試行」を選択してください。</String>
+  <String Id="PackageDescription">デスクトップ、TortoiseSVN、Visual Studio 向け Trac 連携</String>
+  <String Id="SummaryCodepage">932</String>
+</WixLocalization>

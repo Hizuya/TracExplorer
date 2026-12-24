@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel;
 using System.IO;
 using System.Reflection;
@@ -377,7 +377,7 @@ namespace TracExplorer.CommonTest
                             Assert.AreEqual(4, toolbar.Items.Count);
                             Assert.IsInstanceOfType(toolbar.Items[2], typeof(ToolStripSeparator));
                             var button = (ToolStripButton)toolbar.Items[3];
-                            Assert.AreEqual("Selection settings", button.ToolTipText);
+                            Assert.AreEqual(new System.Resources.ResourceManager("TracExplorer.Desktop.Resources", type.Assembly).GetString("ToolTip_SelectionSettings"), button.ToolTipText);
                             Assert.IsNotNull(button.Image);
                             bool opened = false;
                             using (var timer = new System.Windows.Forms.Timer { Interval = 50 })
@@ -787,10 +787,10 @@ namespace TracExplorer.CommonTest
                         var count = Field<Label>(view, "countLabel");
                         Assert.IsTrue(count.Parent.Controls.GetChildIndex(count) < count.Parent.Controls.GetChildIndex(message));
                         int ticketRight = count.PointToScreen(System.Drawing.Point.Empty).X + count.Width;
-                        Assert.AreEqual("Selected: 1   Tickets: 1/15", count.Text);
+                        Assert.AreEqual(string.Format(CommonResources.GetString("Status_SelectedCount"), 1, string.Format(CommonResources.GetString("Status_TicketCount"), 1, 15)), count.Text);
                         Field<ToolStripButton>(view, "clearSearchButton").PerformClick();
                         Application.DoEvents();
-                        Assert.AreEqual("Selected: 1   Tickets: 15/15", count.Text);
+                        Assert.AreEqual(string.Format(CommonResources.GetString("Status_SelectedCount"), 1, string.Format(CommonResources.GetString("Status_TicketCount"), 15, 15)), count.Text);
                         Assert.AreEqual(ticketRight, count.PointToScreen(System.Drawing.Point.Empty).X + count.Width);
                         Assert.IsTrue(count.Parent.Controls.GetChildIndex(count) < count.Parent.Controls.GetChildIndex(message));
                         form.Close();
@@ -835,7 +835,7 @@ namespace TracExplorer.CommonTest
                         search.Text = "needle";
                         Assert.AreEqual(2, grid.Rows.Count);
                         Assert.AreEqual(20, ((Ticket)grid.Rows[0].DataBoundItem).Id);
-                        Assert.AreEqual("Selected: 1   Tickets: 2/2", Field<Label>(view, "countLabel").Text);
+                        Assert.AreEqual(string.Format(CommonResources.GetString("Status_SelectedCount"), 1, string.Format(CommonResources.GetString("Status_TicketCount"), 2, 2)), Field<Label>(view, "countLabel").Text);
                         var countLabel = Field<Label>(view, "countLabel");
                         Application.DoEvents();
                         var messagePanel = Field<Panel>(view, "panel3");
@@ -851,18 +851,18 @@ namespace TracExplorer.CommonTest
                         int right = countLabel.PointToScreen(System.Drawing.Point.Empty).X + countLabel.Width;
                         grid.Rows[1].Cells["colSelection"].Value = null;
                         Application.DoEvents();
-                        Assert.AreEqual("Tickets: 2/2", countLabel.Text);
+                        Assert.AreEqual(string.Format(CommonResources.GetString("Status_TicketCount"), 2, 2), countLabel.Text);
                         Assert.AreEqual(right, countLabel.PointToScreen(System.Drawing.Point.Empty).X + countLabel.Width);
                         grid.Rows[1].Cells["colSelection"].Value = "fixes";
                         Application.DoEvents();
-                        Assert.AreEqual("Selected: 1   Tickets: 2/2", countLabel.Text);
+                        Assert.AreEqual(string.Format(CommonResources.GetString("Status_SelectedCount"), 1, string.Format(CommonResources.GetString("Status_TicketCount"), 2, 2)), countLabel.Text);
                         Assert.AreEqual(right, countLabel.PointToScreen(System.Drawing.Point.Empty).X + countLabel.Width);
                         search.Text = "#20";
                         Assert.AreEqual(1, grid.Rows.Count);
                         Assert.AreEqual(20, ((Ticket)grid.Rows[0].DataBoundItem).Id);
                         Assert.AreEqual(1, view.SelectedTickets().Count);
                         Assert.AreSame(first, view.SelectedTickets()[0]);
-                        Assert.AreEqual("Selected: 1   Tickets: 1/2", countLabel.Text);
+                        Assert.AreEqual(string.Format(CommonResources.GetString("Status_SelectedCount"), 1, string.Format(CommonResources.GetString("Status_TicketCount"), 1, 2)), countLabel.Text);
                         search.Text = "#999999999999999999999";
                         Assert.AreEqual(0, grid.Rows.Count);
                         search.Text = "#2x";
@@ -882,7 +882,7 @@ namespace TracExplorer.CommonTest
                         Assert.AreEqual("needle", search.Text);
                         Assert.AreEqual(2, grid.Rows.Count);
                         Assert.AreEqual(40, ((Ticket)grid.Rows[0].DataBoundItem).Id);
-                        Assert.AreEqual("Tickets: 2/2", countLabel.Text);
+                        Assert.AreEqual(string.Format(CommonResources.GetString("Status_TicketCount"), 2, 2), countLabel.Text);
                         Field<ToolStripButton>(view, "clearSearchButton").PerformClick();
                         Assert.AreEqual("", search.Text);
                         form.Close();
@@ -1050,12 +1050,12 @@ namespace TracExplorer.CommonTest
                         Assert.AreEqual(maxWidth, grid.Columns["colSummary"].Width);
                         Assert.IsTrue(grid.Columns["colStatus"].Width < maxWidth);
                         Assert.AreEqual(DataGridViewTriState.True, grid.Columns["colIcon"].Resizable);
-                        MenuItem(view, "Keywords").PerformClick();
+                        MenuItem(view, CommonResources.GetString("TicketField_Keywords")).PerformClick();
                         Application.DoEvents();
                         var finalized = Field<System.Collections.Generic.HashSet<string>>(view, "finalizedColumnWidths");
                         Assert.IsTrue(finalized.Contains("colKeywords"));
                         grid.Columns["colIcon"].Width = 42;
-                        MenuItem(view, "Status").PerformClick();
+                        MenuItem(view, CommonResources.GetString("TicketField_Status")).PerformClick();
                         Assert.IsFalse(grid.Columns["colStatus"].Visible);
                         grid.Columns["colSummary"].Width = 240;
                         grid.Columns["colSummary"].DisplayIndex = 3;
@@ -1123,7 +1123,7 @@ namespace TracExplorer.CommonTest
                         grid.Columns["colCreated"].Visible = false;
                         Bind(view, reloaded);
                         Assert.AreEqual(6, ((Ticket)grid.Rows[0].DataBoundItem).Id);
-                        MenuItem(view, "Reset columns").PerformClick();
+                        MenuItem(view, CommonResources.GetString("Menu_ResetColumns")).PerformClick();
                         Application.DoEvents();
                         Assert.IsTrue(grid.Columns["colStatus"].Visible);
                         Assert.IsFalse(grid.Columns["colKeywords"].Visible);

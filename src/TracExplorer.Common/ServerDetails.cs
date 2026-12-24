@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Mladen Mihajlovic
@@ -82,7 +82,7 @@ namespace TracExplorer.Common
                 {
                     string savedUser, savedPassword;
                     if (CredentialStore.TryRead(this.server, out savedUser, out savedPassword)) return savedPassword;
-                    throw new InvalidOperationException("The saved password was not found. Edit the server to enter it again.");
+                    throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_MissingSavedPassword"));
                 }
                 return "";
             }

@@ -85,13 +85,13 @@ namespace TracExplorer.Common
                 var candidates = UsableCertificates(store.Certificates, DateTime.Now);
                 if (candidates.Count == 0)
                 {
-                    MessageBox.Show(owner, "No currently valid certificate with a private key was found in your personal certificate store.",
-                        "Select certificate", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(owner, TracExplorer.Common.CommonResources.GetString("Message_NoValidCertificate"),
+                        TracExplorer.Common.CommonResources.GetString("Title_SelectCertificate"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return null;
                 }
                 IntPtr handle = owner == null ? IntPtr.Zero : owner.Handle;
-                var selected = X509Certificate2UI.SelectFromCollection(candidates, "Select client certificate",
-                    "Select the certificate for this Trac server.", X509SelectionFlag.SingleSelection, handle);
+                var selected = X509Certificate2UI.SelectFromCollection(candidates, TracExplorer.Common.CommonResources.GetString("Title_SelectClientCertificate"),
+                    TracExplorer.Common.CommonResources.GetString("Message_SelectClientCertificate"), X509SelectionFlag.SingleSelection, handle);
                 return selected.Count == 1 ? selected[0] : null;
             }
         }
@@ -103,7 +103,7 @@ namespace TracExplorer.Common
             if (Server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
             {
                 var cert = FindCertificate(Server);
-                if (cert == null) return Prompt(owner, "The configured client certificate is missing, invalid, or has no private key. Select a certificate to continue.");
+                if (cert == null) return Prompt(owner, TracExplorer.Common.CommonResources.GetString("Message_InvalidClientCertificate"));
                 Server.ClientCertificate = cert;
                 if (String.IsNullOrEmpty(Server.CertificateThumbprint))
                 {
@@ -163,7 +163,7 @@ namespace TracExplorer.Common
             try
             {
                 if (!String.IsNullOrEmpty(reason))
-                    MessageBox.Show(owner, reason, "Client certificate", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(owner, reason, TracExplorer.Common.CommonResources.GetString("Title_ClientCertificate"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return PromptCore(owner);
             }
             finally { LeavePrompt(); }
@@ -188,7 +188,7 @@ namespace TracExplorer.Common
             using (var cancel = new Button())
             {
                 dialog.Icon = TracExplorerIcon.Value;
-                dialog.Text = "Trac authentication";
+                dialog.Text = TracExplorer.Common.CommonResources.GetString("Title_TracAuthentication");
                 dialog.Font = SystemFonts.MessageBoxFont;
                 user.Font = password.Font = ok.Font = cancel.Font = dialog.Font;
                 dialog.StartPosition = FormStartPosition.CenterParent;
@@ -197,18 +197,18 @@ namespace TracExplorer.Common
                 int gap = Math.Max(8, dialog.Font.Height / 2);
                 int width = Math.Max(420, dialog.Font.Height * 25);
                 var caption = new Label { Font = dialog.Font, Text = Server.Server, AutoEllipsis = true, Left = gap, Top = gap, Width = width - gap * 2, Height = dialog.Font.Height * 2 };
-                var userLabel = new Label { Font = dialog.Font, Text = "Username:", AutoSize = true, Left = gap, Top = caption.Bottom + gap };
+                var userLabel = new Label { Font = dialog.Font, Text = TracExplorer.Common.CommonResources.GetString("Label_Username"), AutoSize = true, Left = gap, Top = caption.Bottom + gap };
                 user.SetBounds(gap, userLabel.Bottom + gap, width - gap * 2, user.PreferredHeight);
                 user.Text = Server.Username ?? "";
-                var passwordLabel = new Label { Font = dialog.Font, Text = "Password:", AutoSize = true, Left = gap, Top = user.Bottom + gap };
+                var passwordLabel = new Label { Font = dialog.Font, Text = TracExplorer.Common.CommonResources.GetString("Label_Password"), AutoSize = true, Left = gap, Top = user.Bottom + gap };
                 password.SetBounds(gap, passwordLabel.Bottom + gap, width - gap * 2, password.PreferredHeight);
                 password.UseSystemPasswordChar = true;
                 int buttonWidth = Math.Max(80, dialog.Font.Height * 5);
                 int buttonHeight = Math.Max(ok.PreferredSize.Height, dialog.Font.Height + 8);
                 int buttonTop = password.Bottom + gap * 2;
-                cancel.Text = "Cancel"; cancel.DialogResult = DialogResult.Cancel;
+                cancel.Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"); cancel.DialogResult = DialogResult.Cancel;
                 cancel.SetBounds(width - gap - buttonWidth, buttonTop, buttonWidth, buttonHeight);
-                ok.Text = "OK"; ok.DialogResult = DialogResult.OK;
+                ok.Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm"); ok.DialogResult = DialogResult.OK;
                 ok.SetBounds(cancel.Left - gap - buttonWidth, buttonTop, buttonWidth, buttonHeight);
                 dialog.ClientSize = new Size(width, cancel.Bottom + gap);
                 dialog.Controls.AddRange(new Control[] { caption, userLabel, user, passwordLabel, password, ok, cancel });
@@ -230,9 +230,9 @@ namespace TracExplorer.Common
             if (!EnterPrompt()) return false;
             try
             {
-                string message = "The request failed: " + error.Message +
-                    "\n\nWould you like to change the authentication information and retry?";
-                return MessageBox.Show(owner, message, "Trac connection", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes
+                string message = TracExplorer.Common.CommonResources.GetString("Message_RequestFailed") + error.Message +
+                    TracExplorer.Common.CommonResources.GetString("Confirm_RetryAuthentication");
+                return MessageBox.Show(owner, message, TracExplorer.Common.CommonResources.GetString("Title_TracConnection"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes
                     && PromptCore(owner);
             }
             finally { LeavePrompt(); }

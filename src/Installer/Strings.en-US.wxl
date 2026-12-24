@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<WixLocalization xmlns="http://schemas.microsoft.com/wix/2006/localization" Culture="en-US" Codepage="1252">
+  <String Id="ProductLanguage">1033</String>
+  <String Id="OnlyCurrentUser">TracExplorer can only be installed for the current user.</String>
+  <String Id="RequiresNet48">This application requires .NET Framework 4.8 or later. Please install the .NET Framework then run this installer again.</String>
+  <String Id="LegacyInstalled">The original TracExplorer is installed. Uninstall it in Settings &gt; Apps &gt; Installed apps, then run this installer again.</String>
+  <String Id="MachineForkInstalled">A machine-wide TracExplorer fork is installed and cannot be upgraded by this per-user installer. Uninstall it in Settings &gt; Apps &gt; Installed apps, then run this installer again.</String>
+  <String Id="RequireFeature">Select at least one TracExplorer feature to install.</String>
+  <String Id="RequireVisualStudio">VSTrac requires Visual Studio 2022 17.14 or Visual Studio 2026.</String>
+  <String Id="NewerInstalled">Newer version already installed.</String>
+  <String Id="DesktopTitle">Trac Explorer desktop</String>
+  <String Id="DesktopDescription">Configure servers and browse tickets without a host application.</String>
+  <String Id="TsvnTitle">TortoiseSVN integration</String>
+  <String Id="TsvnDescription">Select Trac tickets from the TortoiseSVN commit dialog.</String>
+  <String Id="VsTitle">Visual Studio integration</String>
+  <String Id="VsDescription">Add Trac Explorer to Visual Studio 2022 or Visual Studio 2026.</String>
+  <String Id="CloseVisualStudio">Visual Studio is running. Save your work and close all Visual Studio windows before setup can install or remove VSTrac.</String>
+  <String Id="CloseVisualStudioRetry">Visual Studio is running. Save your work and close all Visual Studio windows before setup can install or remove VSTrac. Then select Retry to continue setup.</String>
+  <String Id="PackageDescription">Trac integration for desktop, TortoiseSVN, and Visual Studio</String>
+  <String Id="SummaryCodepage">1252</String>
+</WixLocalization>

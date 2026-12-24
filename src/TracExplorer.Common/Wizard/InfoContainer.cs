@@ -77,7 +77,7 @@ namespace Gui.Wizard
 			this.lblTitle.Name = "lblTitle";
 			this.lblTitle.Size = new System.Drawing.Size(304, 48);
 			this.lblTitle.TabIndex = 7;
-			this.lblTitle.Text = "Welcome to the / Completing the <Title> Wizard";
+			this.lblTitle.Text = TracExplorer.Common.CommonResources.GetString("Label_WizardWelcomePlaceholder");
 			// 
 			// InfoContainer
 			// 

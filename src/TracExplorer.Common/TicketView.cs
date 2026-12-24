@@ -162,7 +162,7 @@ namespace TracExplorer.Common
         private void InitializeQueryManagement()
         {
             manageQueriesButton = new ToolStripButton { DisplayStyle = ToolStripItemDisplayStyle.Image,
-                Image = LucideIcons.Get("list-filter", DeviceDpi), Text = "Manage queries", ToolTipText = "Manage queries" };
+                Image = LucideIcons.Get("list-filter", DeviceDpi), Text = TracExplorer.Common.CommonResources.GetString("Button_ManageQueries"), ToolTipText = TracExplorer.Common.CommonResources.GetString("ToolTip_ManageQueries") };
             manageQueriesButton.Click += ManageQueries_Click;
             toolStrip1.Items.Insert(toolStrip1.Items.IndexOf(cmbTicketQuery) + 1, manageQueriesButton);
             UpdateServerWidth();
@@ -187,10 +187,10 @@ namespace TracExplorer.Common
                 ServerDetails server = latest.Servers.Find(x => x.Server == ServerDetails.Server);
                 if (server == null)
                 {
-                    MessageBox.Show(this, "The server settings no longer exist; queries cannot be managed.", "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, TracExplorer.Common.CommonResources.GetString("Message_ServerMissingForQueryManagement"), "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                using (var dialog = new Form { Text = "Manage queries", Icon = TracExplorerIcon.Value, Font = Font, StartPosition = FormStartPosition.CenterParent,
+                using (var dialog = new Form { Text = TracExplorer.Common.CommonResources.GetString("Title_ManageQueries"), Icon = TracExplorerIcon.Value, Font = Font, StartPosition = FormStartPosition.CenterParent,
                     AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F),
                     Width = 420, Height = 400, MinimizeBox = false, MaximizeBox = false })
                 using (var control = new TracExplorerControl { Dock = DockStyle.Fill, Font = Font, TracConnect = TracConnect })
@@ -203,7 +203,7 @@ namespace TracExplorer.Common
                         dialog.DialogResult = DialogResult.OK;
                         dialog.Close();
                     };
-                    var close = new Button { Text = "Close", AutoSize = true, Anchor = AnchorStyles.Right };
+                    var close = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Close"), AutoSize = true, Anchor = AnchorStyles.Right };
                     var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40,
                         FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
                     close.Click += delegate { dialog.Close(); };
@@ -226,7 +226,7 @@ namespace TracExplorer.Common
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Unable to manage queries", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToManageQueries"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -241,7 +241,7 @@ namespace TracExplorer.Common
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Unable to prepare authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToPrepareAuthentication"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             dataGridView1.EndEdit();
@@ -252,7 +252,7 @@ namespace TracExplorer.Common
             UpdateServerWidth();
             cmbTicketQuery.ToolTipText = cmbTicketQuery.Text;
 
-            lblResults.Text = "Refreshing...";
+            lblResults.Text = TracExplorer.Common.CommonResources.GetString("Status_Refreshing");
             cmbTicketQuery.Enabled = false;
             manageQueriesButton.Enabled = false;
             searchLabel.Enabled = false;
@@ -395,13 +395,13 @@ namespace TracExplorer.Common
 
         private void bgwTickets_ProgressChanged(object sender, ProgressChangedEventArgs e)
         {
-            lblResults.Text = e.ProgressPercentage == 0 ? "Searching..." : "Loading ticket details...";
+            lblResults.Text = e.ProgressPercentage == 0 ? TracExplorer.Common.CommonResources.GetString("Status_Searching") : TracExplorer.Common.CommonResources.GetString("Status_LoadingDetails");
         }
         private void bgwTickets_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
             if (e.Error != null)
             {
-                lblResults.Text = "Error refreshing. Please check server connection and try again.";
+                lblResults.Text = TracExplorer.Common.CommonResources.GetString("Status_RefreshFailed");
                 try
                 {
                     if (ticketAttempt != null &&
@@ -414,11 +414,11 @@ namespace TracExplorer.Common
                             return;
                         }
                     }
-                    else MessageBox.Show(this, e.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    else MessageBox.Show(this, e.Error.Message, TracExplorer.Common.CommonResources.GetString("Title_Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, ex.Message, "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_Authentication"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             else if (e.Result != null)
@@ -433,13 +433,13 @@ namespace TracExplorer.Common
                             serverDetails.CertificateThumbprint = ticketAttempt.Server.CertificateThumbprint;
                             serverDetails.EncryptPassword = null;
                         }
-                        else MessageBox.Show(this, "The server settings changed while the request was running. The new authentication information was not saved.",
-                            "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        else MessageBox.Show(this, TracExplorer.Common.CommonResources.GetString("Message_ServerSettingsChanged"),
+                            TracExplorer.Common.CommonResources.GetString("Title_Authentication"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, ex.Message, "Unable to save authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToSaveAuthentication"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 dataGridView1.EndEdit();
                 ReplaceTickets(e.Result as SortableBindingList<Ticket>);
@@ -449,7 +449,7 @@ namespace TracExplorer.Common
             }
             else
             {
-                lblResults.Text = "Error refreshing. Please check server connection and try again.";
+                lblResults.Text = TracExplorer.Common.CommonResources.GetString("Status_RefreshFailed");
             }
 
             cmbTicketQuery.Enabled = true;
@@ -525,13 +525,13 @@ namespace TracExplorer.Common
 
         private void InitializeSearchControls()
         {
-            const string searchHint = "Search all text columns, including hidden columns. Use # followed by a number for an exact ticket ID.";
+            string searchHint = TracExplorer.Common.CommonResources.GetString("ToolTip_SearchHelp");
             searchTextBox.AutoSize = false;
             searchTextBox.ToolTipText = searchHint;
             searchLabel.ToolTipText = searchHint;
-            clearSearchButton = new ToolStripButton { DisplayStyle = ToolStripItemDisplayStyle.Image, AccessibleName = "Clear search" };
+            clearSearchButton = new ToolStripButton { DisplayStyle = ToolStripItemDisplayStyle.Image, AccessibleName = TracExplorer.Common.CommonResources.GetString("Button_ClearSearch") };
             clearSearchButton.Alignment = ToolStripItemAlignment.Right;
-            clearSearchButton.ToolTipText = "Clear search";
+            clearSearchButton.ToolTipText = TracExplorer.Common.CommonResources.GetString("Button_ClearSearch");
             clearSearchButton.Click += delegate { searchTextBox.Clear(); searchTextBox.Focus(); };
             toolStrip1.Items.Insert(toolStrip1.Items.IndexOf(searchTextBox), clearSearchButton);
 
@@ -547,7 +547,7 @@ namespace TracExplorer.Common
             panel3.MinimumSize = new System.Drawing.Size(0, Math.Max(lblResults.PreferredHeight,
                 countLabel.Font.Height + countLabel.Padding.Vertical));
             countToolTip = new ToolTip();
-            countToolTip.SetToolTip(countLabel, "Selected: all selected tickets, including those hidden by search. Tickets: displayed / retrieved.");
+            countToolTip.SetToolTip(countLabel, TracExplorer.Common.CommonResources.GetString("ToolTip_TicketCounts"));
             UpdateCounts();
             UpdateServerWidth();
         }
@@ -608,8 +608,8 @@ namespace TracExplorer.Common
             if (SelectionItems != null)
                 foreach (Ticket ticket in allTickets)
                     if (!string.IsNullOrEmpty(ticket.Selection)) selected++;
-            string tickets = string.Format("Tickets: {0}/{1}", displayed == null ? 0 : displayed.Count, allTickets.Count);
-            countLabel.Text = selected > 0 ? string.Format("Selected: {0}   {1}", selected, tickets) : tickets;
+            string tickets = string.Format(TracExplorer.Common.CommonResources.GetString("Status_TicketCount"), displayed == null ? 0 : displayed.Count, allTickets.Count);
+            countLabel.Text = selected > 0 ? string.Format(TracExplorer.Common.CommonResources.GetString("Status_SelectedCount"), selected, tickets) : tickets;
             if (panel3.MinimumSize.Height < countLabel.PreferredHeight)
                 panel3.MinimumSize = new System.Drawing.Size(0, countLabel.PreferredHeight);
         }

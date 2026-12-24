@@ -205,7 +205,7 @@ namespace TracExplorer.CommonTest
                         {
                             foreach (Form form in Application.OpenForms)
                             {
-                                if (form.Text == "Trac authentication")
+                                if (form.Text == CommonResources.GetString("Title_TracAuthentication"))
                                 {
                                     timer.Stop();
                                     form.DialogResult = DialogResult.Cancel;

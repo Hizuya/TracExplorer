@@ -9,7 +9,9 @@
       <Directory Id="LocalAppDataFolder">
         <Directory Id="UserProgramsFolder" Name="Programs">
           <Directory Id="INSTALLLOCATION" Name="TracExplorer">
-            <Directory Id="INSTALL_BIN" Name="bin" />
+            <Directory Id="INSTALL_BIN" Name="bin">
+              <Directory Id="INSTALL_JA" Name="ja" />
+            </Directory>
           </Directory>
         </Directory>
       </Directory>
@@ -44,6 +46,22 @@
       <Component Id="Kveer.XmlRPC.dll64" Guid="9a1874ae-e4c3-4b74-9864-02459c78bb77" Win64="yes">
         <File Id="Kveer.XmlRPC.dll64" Source="..\..\ext\kveer.xmlrpc\Kveer.XmlRPC.dll" Checksum="yes"/>
         <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="Kveer" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="INSTALL_JA">
+      <Component Id="CommonJapaneseResources" Guid="d75bcda6-5a4d-4aec-86fc-f4625c9e3f48" Win64="yes">
+        <File Id="CommonJapaneseResourcesFile" Source="$(var.TracExplorer.Common.TargetDir)ja\TracExplorer.Common.resources.dll" />
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="CommonJapaneseResources" Value="1" Type="integer" KeyPath="yes" />
+        <RemoveFolder Id="RemoveJapaneseResourcesFolder" On="uninstall" />
+      </Component>
+      <Component Id="DesktopJapaneseResources" Guid="6d36db7d-9f53-40ef-8cf8-37d56ec93da4" Win64="yes">
+        <File Id="DesktopJapaneseResourcesFile" Source="$(var.TracExplorer.Desktop.TargetDir)ja\TracExplorer.resources.dll" />
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="DesktopJapaneseResources" Value="1" Type="integer" KeyPath="yes" />
+      </Component>
+      <Component Id="TsvnJapaneseResources" Guid="09bb0ce8-0e54-4460-9134-83ab8d753a3a" Win64="yes">
+        <File Id="TsvnJapaneseResourcesFile" Source="$(var.TracExplorer.TSVNTrac.TargetDir)ja\TracExplorer.TSVNTrac.resources.dll" />
+        <RegistryValue Root="HKCU" Key="Software\TracExplorer\Installer" Name="TsvnJapaneseResources" Value="1" Type="integer" KeyPath="yes" />
       </Component>
     </DirectoryRef>
 

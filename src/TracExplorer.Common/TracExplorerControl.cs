@@ -114,7 +114,7 @@ namespace TracExplorer.Common
                 catch (Exception ex)
                 {
                     DetailsLoaded = false;
-                    MessageBox.Show(owner, ex.Message, "Unable to prepare authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(owner, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToPrepareAuthentication"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             private void StartRequests()
@@ -130,11 +130,11 @@ namespace TracExplorer.Common
                     if (completed.Changed && !completed.SaveAfterSuccess())
                     {
                         completed.Changed = false;
-                        MessageBox.Show(owner, "The server settings changed while the request was running. The new authentication information was not saved.",
-                            "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(owner, TracExplorer.Common.CommonResources.GetString("Message_ServerSettingsChanged"),
+                            TracExplorer.Common.CommonResources.GetString("Title_Authentication"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
-                catch (Exception ex) { MessageBox.Show(owner, ex.Message, "Unable to save authentication", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                catch (Exception ex) { MessageBox.Show(owner, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToSaveAuthentication"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
             }
 
             internal void RequestFailed(AuthenticationAttempt failed, Exception error)
@@ -152,7 +152,7 @@ namespace TracExplorer.Common
                 catch (Exception ex)
                 {
                     DetailsLoaded = false;
-                    MessageBox.Show(owner, ex.Message, "Authentication", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(owner, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_Authentication"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally { handlingFailure = false; }
             }
@@ -169,7 +169,7 @@ namespace TracExplorer.Common
                 this.owner = owner;
                 bgWorker.DoWork += bgWorker_DoWork;
                 bgWorker.RunWorkerCompleted += bgWorker_RunWorkerCompleted;
-                this.Text = Properties.Resources.NodeWikiPages;
+                this.Text = Properties.Resources.Label_WikiPages;
                 this.ImageIndex = this.SelectedImageIndex = 2;
                 this.ServerDetails = serverDetails;
             }
@@ -178,7 +178,7 @@ namespace TracExplorer.Common
             {
                 if (bgWorker.IsBusy) { queued = attempt; return; }
                 running = attempt;
-                this.Text = string.Format("{0} ({1})", Properties.Resources.NodeWikiPages, Properties.Resources.NodeWaiting);
+                this.Text = string.Format("{0} ({1})", Properties.Resources.Label_WikiPages, Properties.Resources.Status_Loading);
                 bgWorker.RunWorkerAsync(AuthenticationAttempt.Copy(attempt.Server));
             }
 
@@ -197,13 +197,13 @@ namespace TracExplorer.Common
                         this.Nodes.Add(new WikiPageNode(wikiPage));
                     }
 
-                    this.Text = string.Format("{0} ({1})", Properties.Resources.NodeWikiPages, wikiPages.Count.ToString());
+                    this.Text = string.Format("{0} ({1})", Properties.Resources.Label_WikiPages, wikiPages.Count.ToString());
                 }
 
                 if (e.Result is Exception)
                 {
                     Exception ex = (Exception)e.Result;
-                    this.Text = string.Format("{0} ({1})", Properties.Resources.NodeWikiPages, ex.Message);
+                    this.Text = string.Format("{0} ({1})", Properties.Resources.Label_WikiPages, ex.Message);
                 }
             }
 
@@ -234,7 +234,7 @@ namespace TracExplorer.Common
         {
             public TicketsNode(ServerDetails serverDetails)
             {
-                this.Text = Properties.Resources.NodeTickets;
+                this.Text = Properties.Resources.Label_Tickets;
                 this.ImageIndex = this.SelectedImageIndex = 2;
                 this.ServerDetails = serverDetails;
 
@@ -290,7 +290,7 @@ namespace TracExplorer.Common
                 this.owner = owner;
                 bgWorker.DoWork += bgWorker_DoWork;
                 bgWorker.RunWorkerCompleted += bgWorker_RunWorkerCompleted;
-                this.Text = Properties.Resources.NodeAttributes;
+                this.Text = Properties.Resources.Label_Attributes;
                 this.ImageIndex = this.SelectedImageIndex = 2;
                 this.ServerDetails = serverDetails;
             }
@@ -299,7 +299,7 @@ namespace TracExplorer.Common
             {
                 if (bgWorker.IsBusy) { queued = attempt; return; }
                 running = attempt;
-                this.Text = string.Format("{0} ({1})", Properties.Resources.NodeAttributes, Properties.Resources.NodeWaiting);
+                this.Text = string.Format("{0} ({1})", Properties.Resources.Label_Attributes, Properties.Resources.Status_Loading);
                 bgWorker.RunWorkerAsync(AuthenticationAttempt.Copy(attempt.Server));
             }
 
@@ -310,7 +310,7 @@ namespace TracExplorer.Common
                 {
                     Exception ex = (Exception)e.Result;
                     owner.RequestFailed(running, ex);
-                    this.Text = string.Format("{0} ({1})", Properties.Resources.NodeAttributes, ex.Message);
+                    this.Text = string.Format("{0} ({1})", Properties.Resources.Label_Attributes, ex.Message);
                     return;
                 }
 
@@ -318,33 +318,33 @@ namespace TracExplorer.Common
                 {
                     owner.RequestSucceeded(running);
                     this.Nodes.Clear();
-                    this.Text = Properties.Resources.NodeAttributes;
+                    this.Text = Properties.Resources.Label_Attributes;
 
                     object[] results = (object[])e.Result;
 
                     object[] methodResults = (object[])results[0];
-                    AddAttributes(methodResults, "nodeComponents", Properties.Resources.NodeComponents);
+                    AddAttributes(methodResults, "nodeComponents", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Component"));
 
                     methodResults = (object[])results[1];
-                    AddAttributes(methodResults, "nodeMilestones", Properties.Resources.NodeMilestones);
+                    AddAttributes(methodResults, "nodeMilestones", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Milestone"));
 
                     methodResults = (object[])results[2];
-                    AddAttributes(methodResults, "nodeSeverities", Properties.Resources.NodeSeverities);
+                    AddAttributes(methodResults, "nodeSeverities", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Severity"));
 
                     methodResults = (object[])results[3];
-                    AddAttributes(methodResults, "nodeTicketTypes", Properties.Resources.NodeTicketTypes);
+                    AddAttributes(methodResults, "nodeTicketTypes", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Type"));
 
                     methodResults = (object[])results[4];
-                    AddAttributes(methodResults, "nodePriorities", Properties.Resources.NodePriorities);
+                    AddAttributes(methodResults, "nodePriorities", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Priority"));
 
                     methodResults = (object[])results[5];
-                    AddAttributes(methodResults, "nodeStatuses", Properties.Resources.NodeStatuses);
+                    AddAttributes(methodResults, "nodeStatuses", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Status"));
 
                     methodResults = (object[])results[6];
-                    AddAttributes(methodResults, "nodeResolutions", Properties.Resources.NodeResolutions);
+                    AddAttributes(methodResults, "nodeResolutions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Resolution"));
 
                     methodResults = (object[])results[7];
-                    AddAttributes(methodResults, "nodeVersions", Properties.Resources.NodeVersions);
+                    AddAttributes(methodResults, "nodeVersions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Version"));
 
 
                 }
@@ -436,7 +436,7 @@ namespace TracExplorer.Common
                 CommonRoot root = CommonRoot.ChangeQuery(server.Server, oldName, query, out found);
                 if (!found)
                 {
-                    MessageBox.Show(this, "The server settings no longer exist; the query could not be saved.", "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, TracExplorer.Common.CommonResources.GetString("Message_ServerMissingForQuerySave"), "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     if (ticketsRootMode)
                     {
                         ServerMissing = true;
@@ -452,7 +452,7 @@ namespace TracExplorer.Common
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Unable to save query", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToSaveQuery"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -500,9 +500,11 @@ namespace TracExplorer.Common
             treeTrac.EndUpdate();
 
             // captions
-            btnDelTracServer.Text = btnDelTracServer.ToolTipText = btnServerDelete.Text = Properties.Resources.MenuDelete;
-            btnNewTracServer.Text = btnNewTracServer.ToolTipText = btnNewServer.Text = Properties.Resources.MenuNewServer;
-            btnServerRefresh.Text = btnServerRefresh.ToolTipText = Properties.Resources.MenuRefresh;
+            btnServerDelete.Text = Properties.Resources.Menu_Delete;
+            btnDelTracServer.Text = btnDelTracServer.ToolTipText = CommonResources.GetString("Button_Remove");
+            btnNewServer.Text = Properties.Resources.Menu_NewServer;
+            btnNewTracServer.Text = btnNewTracServer.ToolTipText = CommonResources.GetString("Button_AddNewTracServer");
+            btnServerRefresh.Text = btnServerRefresh.ToolTipText = Properties.Resources.Menu_Refresh;
         }
         #endregion
 
@@ -610,10 +612,10 @@ namespace TracExplorer.Common
         {
             ServerNode node = treeTrac.SelectedNode as ServerNode;
 
-            if (MessageBox.Show(string.Format(Properties.Resources.ConfirmDelTracServer, node.ServerDetails.Server), Properties.Resources.CaptionConfirmDelete, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show(string.Format(Properties.Resources.Confirm_DeleteTracServer, node.ServerDetails.Server), Properties.Resources.Title_ConfirmDelete, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try { RefreshServers(CommonRoot.DeleteServer(node.ServerDetails.Server)); }
-                catch (Exception ex) { MessageBox.Show(this, ex.Message, "Unable to remove server", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+                catch (Exception ex) { MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToRemoveServer"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
             }
         }
 

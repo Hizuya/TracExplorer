@@ -62,9 +62,9 @@ namespace Gui.Wizard
 
         public static Size GetNavigationButtonSize(Font font)
         {
-            using (var back = new Button { Font = font, Text = "< &Back", FlatStyle = FlatStyle.System })
-            using (var next = new Button { Font = font, Text = "&Next >", FlatStyle = FlatStyle.System })
-            using (var cancel = new Button { Font = font, Text = "Cancel", FlatStyle = FlatStyle.System })
+            using (var back = new Button { Font = font, Text = TracExplorer.Common.CommonResources.GetString("Button_Back"), FlatStyle = FlatStyle.System })
+            using (var next = new Button { Font = font, Text = TracExplorer.Common.CommonResources.GetString("Button_Next"), FlatStyle = FlatStyle.System })
+            using (var cancel = new Button { Font = font, Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"), FlatStyle = FlatStyle.System })
                 return GetNavigationButtonSize(font, back, next, cancel);
         }
 
@@ -139,7 +139,7 @@ namespace Gui.Wizard
 			this.btnCancel.Location = new System.Drawing.Point(356, 12);
 			this.btnCancel.Name = "btnCancel";
 			this.btnCancel.TabIndex = 5;
-			this.btnCancel.Text = "Cancel";
+			this.btnCancel.Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel");
 			this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
 			// 
 			// btnNext
@@ -149,7 +149,7 @@ namespace Gui.Wizard
 			this.btnNext.Location = new System.Drawing.Point(272, 12);
 			this.btnNext.Name = "btnNext";
 			this.btnNext.TabIndex = 4;
-			this.btnNext.Text = "&Next >";
+			this.btnNext.Text = TracExplorer.Common.CommonResources.GetString("Button_Next");
 			this.btnNext.Click += new System.EventHandler(this.btnNext_Click);
 			this.btnNext.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnNext_MouseDown);
 			// 
@@ -160,7 +160,7 @@ namespace Gui.Wizard
 			this.btnBack.Location = new System.Drawing.Point(196, 12);
 			this.btnBack.Name = "btnBack";
 			this.btnBack.TabIndex = 3;
-			this.btnBack.Text = "< &Back";
+			this.btnBack.Text = TracExplorer.Common.CommonResources.GetString("Button_Back");
 			this.btnBack.Click += new System.EventHandler(this.btnBack_Click);
 			this.btnBack.MouseDown += new System.Windows.Forms.MouseEventHandler(this.btnBack_MouseDown);
 			// 
@@ -234,7 +234,7 @@ namespace Gui.Wizard
 				{
 					throw new ArgumentOutOfRangeException("PageIndex",
 						value,
-						"The page index must be between 0 and "+Convert.ToString(vPages.Count-1)
+						string.Format(TracExplorer.Common.CommonResources.GetString("ArgumentOutOfRangeException_WizardPageIndexOutOfRange"), vPages.Count - 1)
 						);
 				}
 				//Select the new page
@@ -319,14 +319,14 @@ namespace Gui.Wizard
 			if (vPages.IndexOf(vActivePage) < vPages.Count-1
 				&& vActivePage.IsFinishPage == false)
 			{
-				btnNext.Text = "&Next >";
+				btnNext.Text = TracExplorer.Common.CommonResources.GetString("Button_Next");
 				btnNext.Enabled = true;
 				//Don't close the wizard :)
 				btnNext.DialogResult = DialogResult.None;
 			}
 			else
 			{
-				btnNext.Text = "Fi&nish";
+				btnNext.Text = TracExplorer.Common.CommonResources.GetString("Button_Finish");
 				//Dont allow a finish in designer
 				if (DesignMode == true
 					&& vPages.IndexOf(vActivePage) == vPages.Count-1)
@@ -531,7 +531,7 @@ namespace Gui.Wizard
 
 			if (DesignMode)
 			{
-				const string noPagesText = "No wizard pages inside the wizard.";
+				string noPagesText = TracExplorer.Common.CommonResources.GetString("Message_WizardNoPages");
 
 				
 				SizeF textSize = e.Graphics.MeasureString(noPagesText, this.Font);

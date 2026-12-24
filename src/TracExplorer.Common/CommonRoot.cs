@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Jan Linnenkohl
@@ -89,10 +89,10 @@ namespace TracExplorer.Common
                         if (!Uri.TryCreate(server.Server, UriKind.Absolute, out uri) ||
                             !String.IsNullOrEmpty(uri.UserInfo) || !String.IsNullOrEmpty(uri.Query) ||
                             !String.IsNullOrEmpty(uri.Fragment))
-                            throw new InvalidOperationException("The server URL must not contain user information, a query, or a fragment.");
+                            throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_InvalidServerUrl"));
                         if (root.Servers.Exists(x => !Object.ReferenceEquals(x, server) &&
                             String.Equals(x.Server, server.Server, StringComparison.OrdinalIgnoreCase)))
-                            throw new InvalidOperationException("Server URLs conflict in Credential Manager.");
+                            throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_ConflictingServerUrls"));
                         CredentialStore.Write(server.Server, server.Username, server.Password);
                         server.EncryptPassword = null;
                         changed = true;
@@ -152,7 +152,7 @@ namespace TracExplorer.Common
                 ServerDetails existing = previous ?? destination;
                 if (root.Servers.Exists(x => x.Server != oldName && x.Server != server.Server &&
                     String.Equals(x.Server, server.Server, StringComparison.OrdinalIgnoreCase)))
-                    throw new InvalidOperationException("Another server URL differs only by letter case and would use the same Credential Manager entry.");
+                    throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_CaseConflictingServerUrls"));
                 if (existing != null) server.TicketQueries = existing.TicketQueries;
 
                 bool basic = server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication;
@@ -193,7 +193,7 @@ namespace TracExplorer.Common
                 }
                 catch (Exception ex)
                 {
-                    throw new IOException("The server was saved, but an old credential could not be removed. Retry saving, or remove it from Credential Manager. " + ex.Message, ex);
+                    throw new IOException(TracExplorer.Common.CommonResources.GetString("IOException_OldCredentialDeleteFailed") + ex.Message, ex);
                 }
                 return root;
             }
@@ -269,7 +269,7 @@ namespace TracExplorer.Common
                 }
                 catch (Exception ex)
                 {
-                    throw new IOException("The server was removed, but its credential could not be deleted from Credential Manager. " + ex.Message, ex);
+                    throw new IOException(TracExplorer.Common.CommonResources.GetString("IOException_ServerCredentialDeleteFailed") + ex.Message, ex);
                 }
                 return root;
             }

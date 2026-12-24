@@ -31,7 +31,7 @@ namespace TracExplorer.Common
                 string resourceName = "TracExplorer.Common.Lucide." + size + "." + name + ".png";
                 using (Stream stream = typeof(LucideIcons).Assembly.GetManifestResourceStream(resourceName))
                 {
-                    if (stream == null) throw new InvalidOperationException("Missing icon: " + resourceName);
+                    if (stream == null) throw new InvalidOperationException(string.Format(CommonResources.GetString("InvalidOperationException_MissingIcon"), resourceName));
                     using (var source = new Bitmap(stream))
                     {
                         image = new Bitmap(source.Width, source.Height);

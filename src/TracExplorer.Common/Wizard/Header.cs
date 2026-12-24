@@ -90,7 +90,7 @@ namespace Gui.Wizard
 			this.lblDescription.Name = "lblDescription";
 			this.lblDescription.Size = new System.Drawing.Size(260, 38);
 			this.lblDescription.TabIndex = 5;
-			this.lblDescription.Text = "Description";
+			this.lblDescription.Text = TracExplorer.Common.CommonResources.GetString("Label_Description");
 			// 
 			// lblTitle
 			// 
@@ -101,7 +101,7 @@ namespace Gui.Wizard
 			this.lblTitle.Name = "lblTitle";
 			this.lblTitle.Size = new System.Drawing.Size(260, 16);
 			this.lblTitle.TabIndex = 4;
-			this.lblTitle.Text = "Title";
+			this.lblTitle.Text = TracExplorer.Common.CommonResources.GetString("Label_WizardTitlePlaceholder");
 			// 
 			// picIcon
 			// 

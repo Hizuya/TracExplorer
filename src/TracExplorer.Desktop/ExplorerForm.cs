@@ -60,15 +60,15 @@ namespace TracExplorer.Desktop
             catch (Exception ex)
             {
                 settings = DesktopSettings.CreateDefault();
-                MessageBox.Show(this, ex.Message, "Unable to load selection settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, ex.Message, Resources.Title_UnableToLoadSelectionSettings, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             var explorer = new TracExplorerControl { Dock = DockStyle.Fill, TracConnect = this };
             var settingsButton = new ToolStripButton
             {
                 Name = "selectionSettingsButton",
-                Text = "Selection settings...",
-                ToolTipText = "Selection settings",
-                AccessibleName = "Selection settings",
+                Text = Resources.Button_SelectionSettings,
+                ToolTipText = Resources.ToolTip_SelectionSettings,
+                AccessibleName = Resources.ToolTip_SelectionSettings,
                 DisplayStyle = ToolStripItemDisplayStyle.Image,
                 Image = LucideIcons.Get("settings-2", explorer.DeviceDpi)
             };
@@ -115,7 +115,7 @@ namespace TracExplorer.Desktop
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, ex.Message, "Unable to save selection settings", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(this, ex.Message, Resources.Title_UnableToSaveSelectionSettings, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -146,7 +146,7 @@ namespace TracExplorer.Desktop
                 TicketDefinition = query, SelectionItems = choices };
             view.ConfigureColumnSettings(UiSettingsPaths.TicketListColumnsPath);
             view.TicketQueryUpdate += delegate(object sender, TicketQueryArgs args) { Text = args.TicketQuery.Name; };
-            copy = new Button { Text = "Copy", AutoSize = true, MinimumSize = new Size(75, 23), Size = new Size(75, 23) };
+            copy = new Button { Text = Resources.Button_Copy, AutoSize = true, MinimumSize = new Size(75, 23), Size = new Size(75, 23) };
             copy.Click += CopySelected;
             buttonPanel = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = false,
                 FlowDirection = FlowDirection.RightToLeft };
@@ -189,20 +189,20 @@ namespace TracExplorer.Desktop
                 string text = BuildCopyText(out count);
                 if (count == 0)
                 {
-                    MessageBox.Show(this, "Select at least one ticket.", "Trac Explorer", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, Resources.Message_SelectTicket, "Trac Explorer", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 if (text.Length == 0)
                 {
-                    MessageBox.Show(this, "The selected format produced no text.", "Trac Explorer", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, Resources.Message_EmptyFormattedText, "Trac Explorer", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 Clipboard.SetText(text);
-                copyStatus.Text = string.Format("Copied {0} ticket(s).", count);
+                copyStatus.Text = string.Format(Resources.Status_CopiedTickets, count);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, "Unable to copy tickets", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message, Resources.Title_UnableToCopyTickets, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -248,7 +248,7 @@ namespace TracExplorer.Desktop
             Font = SystemFonts.MessageBoxFont;
             AutoScaleMode = AutoScaleMode.Font;
             AutoScaleDimensions = new SizeF(6F, 13F);
-            Text = "Selection settings";
+            Text = Resources.Title_SelectionSettings;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(420, 300);
             MinimizeBox = false;
@@ -256,14 +256,14 @@ namespace TracExplorer.Desktop
             FormBorderStyle = FormBorderStyle.FixedDialog;
             SizeGripStyle = SizeGripStyle.Hide;
 
-            itemsLabel = new Label { Text = "Selection options (one per line):", AutoSize = true };
+            itemsLabel = new Label { Text = Resources.Label_SelectionOptions, AutoSize = true };
             items = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Lines = current.Items.ToArray(), AcceptsReturn = true };
-            formatLabel = new Label { Text = "Format: {0} Selection, {1} ID, {2} summary; \\n for newline. Applies to newly opened lists.", AutoSize = true };
+            formatLabel = new Label { Text = Resources.Label_SelectionFormatHelp, AutoSize = true };
             format = new TextBox { Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Text = current.Format };
-            ok = new Button { Text = "OK", FlatStyle = FlatStyle.System, Anchor = AnchorStyles.Top | AnchorStyles.Right };
-            cancel = new Button { Text = "Cancel", FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel,
+            ok = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm"), FlatStyle = FlatStyle.System, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            cancel = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right };
             errorProvider = new ErrorProvider { ContainerControl = this };
             errorProvider.SetIconAlignment(items, ErrorIconAlignment.MiddleLeft);
@@ -319,16 +319,16 @@ namespace TracExplorer.Desktop
             }
             bool missingItems = result.Items.Count == 0;
             bool missingFormat = string.IsNullOrEmpty(result.Format);
-            errorProvider.SetError(items, missingItems ? "Enter at least one selection option." : "");
-            errorProvider.SetError(format, missingFormat ? "Enter a format." : "");
+            errorProvider.SetError(items, missingItems ? Resources.Validation_SelectionOptionRequired : "");
+            errorProvider.SetError(format, missingFormat ? Resources.Validation_FormatRequired : "");
             if (missingItems || missingFormat) return;
             if (duplicate)
             {
-                MessageBox.Show(this, "Selection options must be unique.");
+                MessageBox.Show(this, Resources.Message_DuplicateSelectionOptions);
                 return;
             }
             try { string.Format(result.Format.Replace("\\n", "\n"), "fixes", 123, "Summary"); }
-            catch (FormatException ex) { MessageBox.Show(this, ex.Message, "Invalid format"); return; }
+            catch (FormatException ex) { MessageBox.Show(this, ex.Message, Resources.Title_InvalidFormat); return; }
             Settings = result;
             DialogResult = DialogResult.OK;
         }

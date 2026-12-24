@@ -47,7 +47,7 @@
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(71, 13);
             this.label1.TabIndex = 0;
-            this.label1.Text = "Query Name:";
+            this.label1.Text = TracExplorer.Common.CommonResources.GetString("Label_QueryName");
             // 
             // txtName
             // 
@@ -66,7 +66,7 @@
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(68, 13);
             this.label2.TabIndex = 2;
-            this.label2.Text = "Query Filter:";
+            this.label2.Text = TracExplorer.Common.CommonResources.GetString("Label_QueryFilter");
             // 
             // txtFilter
             // 
@@ -83,7 +83,7 @@
             this.btnOk.Name = "btnOk";
             this.btnOk.Size = new System.Drawing.Size(75, 23);
             this.btnOk.TabIndex = 4;
-            this.btnOk.Text = "Ok";
+            this.btnOk.Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm");
             this.btnOk.UseVisualStyleBackColor = true;
             this.btnOk.Click += new System.EventHandler(this.btnOk_Click);
             // 
@@ -95,7 +95,7 @@
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(75, 23);
             this.btnCancel.TabIndex = 5;
-            this.btnCancel.Text = "Cancel";
+            this.btnCancel.Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel");
             this.btnCancel.UseVisualStyleBackColor = true;
             // 
             // lnkFilterHelp
@@ -107,7 +107,7 @@
             this.lnkFilterHelp.Size = new System.Drawing.Size(28, 13);
             this.lnkFilterHelp.TabIndex = 6;
             this.lnkFilterHelp.TabStop = true;
-            this.lnkFilterHelp.Text = "Help";
+            this.lnkFilterHelp.Text = TracExplorer.Common.CommonResources.GetString("Label_Help");
             this.lnkFilterHelp.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkFilterHelp_LinkClicked);
             // 
             // errorProvider1
@@ -135,7 +135,7 @@
             this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Hide;
             this.Name = "AddNewTicketQueryForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Ticket Query";
+            this.Text = TracExplorer.Common.CommonResources.GetString("Title_TicketQuery");
             ((System.ComponentModel.ISupportInitialize)(this.errorProvider1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

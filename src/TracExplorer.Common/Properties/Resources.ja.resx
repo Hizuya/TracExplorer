@@ -1,0 +1,553 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Title_ConfirmDelete" xml:space="preserve">
+    <value>削除の確認</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="Confirm_DeleteTracServer" xml:space="preserve">
+    <value>{0} を削除しますか？</value>
+  </data>
+  <data name="Status_ServerChecking" xml:space="preserve">
+    <value>サーバーとの接続を確認しています...</value>
+  </data>
+  <data name="Status_ServerCheckFailure" xml:space="preserve">
+    <value>サーバーへの接続に失敗しました</value>
+  </data>
+  <data name="Status_ServerCheckSuccess" xml:space="preserve">
+    <value>サーバーへの接続を確認しました</value>
+  </data>
+  <data name="Menu_Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Menu_NewServer" xml:space="preserve">
+    <value>Trac サーバーの追加</value>
+  </data>
+  <data name="Menu_Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Label_Attributes" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="Label_Tickets" xml:space="preserve">
+    <value>チケット</value>
+  </data>
+  <data name="Status_Loading" xml:space="preserve">
+    <value>読込中...</value>
+  </data>
+  <data name="Label_WikiPages" xml:space="preserve">
+    <value>Wiki ページ</value>
+  </data>
+  <data name="Title_EditServer" xml:space="preserve">
+    <value>Trac サーバーの編集</value>
+  </data>
+  <data name="Label_ClientCertificateAuthentication" xml:space="preserve">
+    <value>SSL クライアント証明書認証</value>
+  </data>
+  <data name="Label_BasicAuthentication" xml:space="preserve">
+    <value>Basic 認証</value>
+  </data>
+  <data name="Label_IntegratedAuthentication" xml:space="preserve">
+    <value>統合認証</value>
+  </data>
+  <data name="Label_NoAuthentication" xml:space="preserve">
+    <value>認証なし</value>
+  </data>
+  <data name="Label_Authentication" xml:space="preserve">
+    <value>認証</value>
+  </data>
+  <data name="Title_Authentication" xml:space="preserve">
+    <value>認証</value>
+  </data>
+  <data name="Label_Password" xml:space="preserve">
+    <value>パスワード:</value>
+  </data>
+  <data name="Label_Username" xml:space="preserve">
+    <value>ユーザー名:</value>
+  </data>
+  <data name="Label_TracURL" xml:space="preserve">
+    <value>Trac URL:</value>
+  </data>
+  <data name="Label_SelectAll" xml:space="preserve">
+    <value>すべて選択 / 選択解除</value>
+  </data>
+  <data name="Status_Checking" xml:space="preserve">
+    <value>確認中...</value>
+  </data>
+  <data name="Title_AddNewTracServer" xml:space="preserve">
+    <value>Trac サーバーの追加</value>
+  </data>
+  <data name="Label_QueryName" xml:space="preserve">
+    <value>クエリ名:</value>
+  </data>
+  <data name="Label_QueryFilter" xml:space="preserve">
+    <value>クエリフィルター:</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Label_Help" xml:space="preserve">
+    <value>ヘルプ</value>
+  </data>
+  <data name="Title_TicketQuery" xml:space="preserve">
+    <value>チケットクエリ</value>
+  </data>
+  <data name="Label_CertificateValidationError" xml:space="preserve">
+    <value>{0} のサーバー証明書の検証エラー</value>
+  </data>
+  <data name="Button_Reject" xml:space="preserve">
+    <value>拒否</value>
+  </data>
+  <data name="Button_AcceptOnce" xml:space="preserve">
+    <value>今回のみ許可</value>
+  </data>
+  <data name="Button_AcceptPermanently" xml:space="preserve">
+    <value>常に許可</value>
+  </data>
+  <data name="Label_Fingerprint" xml:space="preserve">
+    <value>フィンガープリント</value>
+  </data>
+  <data name="Label_DistinguishedName" xml:space="preserve">
+    <value>識別名 {0}</value>
+  </data>
+  <data name="Confirm_ProceedWithCertificate" xml:space="preserve">
+    <value>続行しますか。</value>
+  </data>
+  <data name="Title_CertificationError" xml:space="preserve">
+    <value>証明書エラー</value>
+  </data>
+  <data name="Label_ChainError" xml:space="preserve">
+    <value>証明書チェーンのエラー</value>
+  </data>
+  <data name="Label_NameMismatch" xml:space="preserve">
+    <value>名前が一致しません</value>
+  </data>
+  <data name="Label_CertificateNotAvailable" xml:space="preserve">
+    <value>証明書を利用できません</value>
+  </data>
+  <data name="Button_Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="TicketField_Selection" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="TicketField_Id" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="TicketField_Type" xml:space="preserve">
+    <value>種別</value>
+  </data>
+  <data name="TicketField_Summary" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="TicketField_Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="TicketField_Reporter" xml:space="preserve">
+    <value>報告者</value>
+  </data>
+  <data name="TicketField_Resolution" xml:space="preserve">
+    <value>解決方法</value>
+  </data>
+  <data name="TicketField_Component" xml:space="preserve">
+    <value>コンポーネント</value>
+  </data>
+  <data name="TicketField_Priority" xml:space="preserve">
+    <value>優先度</value>
+  </data>
+  <data name="TicketField_Keywords" xml:space="preserve">
+    <value>キーワード</value>
+  </data>
+  <data name="TicketField_Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+  <data name="TicketField_Milestone" xml:space="preserve">
+    <value>マイルストーン</value>
+  </data>
+  <data name="TicketField_Owner" xml:space="preserve">
+    <value>担当者</value>
+  </data>
+  <data name="TicketField_Severity" xml:space="preserve">
+    <value>重要度</value>
+  </data>
+  <data name="Label_Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="TicketField_Description" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="TicketField_Created" xml:space="preserve">
+    <value>作成日時</value>
+  </data>
+  <data name="TicketField_LastModified" xml:space="preserve">
+    <value>最終更新日時</value>
+  </data>
+  <data name="Status_InitialCount" xml:space="preserve">
+    <value>チケット 0 件</value>
+  </data>
+  <data name="Label_Search" xml:space="preserve">
+    <value>検索:</value>
+  </data>
+  <data name="Label_TracServers" xml:space="preserve">
+    <value>Trac サーバー</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="Button_Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Button_AddServerTooltip" xml:space="preserve">
+    <value>Trac サーバーを追加</value>
+  </data>
+  <data name="Button_RemoveTracServer" xml:space="preserve">
+    <value>Trac サーバーを削除</value>
+  </data>
+  <data name="Menu_NewTicketQuery" xml:space="preserve">
+    <value>チケットクエリの追加</value>
+  </data>
+  <data name="Menu_Open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="ToolTip_ManageQueries" xml:space="preserve">
+    <value>クエリの管理</value>
+  </data>
+  <data name="Title_ManageQueries" xml:space="preserve">
+    <value>クエリの管理</value>
+  </data>
+  <data name="Button_ManageQueries" xml:space="preserve">
+    <value>クエリの管理</value>
+  </data>
+  <data name="Status_Refreshing" xml:space="preserve">
+    <value>更新中...</value>
+  </data>
+  <data name="Status_RefreshFailed" xml:space="preserve">
+    <value>更新できませんでした。サーバーへの接続を確認して再試行してください。</value>
+  </data>
+  <data name="Button_ClearSearch" xml:space="preserve">
+    <value>検索をクリア</value>
+  </data>
+  <data name="Title_TracAuthentication" xml:space="preserve">
+    <value>Trac 認証</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>次へ(&amp;N) &gt;</value>
+  </data>
+  <data name="Button_Back" xml:space="preserve">
+    <value>&lt; 戻る(&amp;B)</value>
+  </data>
+  <data name="Button_Finish" xml:space="preserve">
+    <value>完了(&amp;F)</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Button_Select" xml:space="preserve">
+    <value>選択...</value>
+  </data>
+  <data name="Status_NoCertificateSelected" xml:space="preserve">
+    <value>証明書が選択されていません</value>
+  </data>
+  <data name="Label_Certificate" xml:space="preserve">
+    <value>証明書:</value>
+  </data>
+  <data name="Title_SelectCertificate" xml:space="preserve">
+    <value>証明書の選択</value>
+  </data>
+  <data name="Label_ValidUntil" xml:space="preserve">
+    <value>有効期限: </value>
+  </data>
+  <data name="Message_ServerUrlPath" xml:space="preserve">
+    <value>login/xmlrpc パスは含めず、Trac の基本 URL を入力してください。</value>
+  </data>
+  <data name="Title_Certificate" xml:space="preserve">
+    <value>証明書</value>
+  </data>
+  <data name="Message_PasswordReadFailed" xml:space="preserve">
+    <value>保存されたパスワードを読み取れません。もう一度入力してください。
+
+</value>
+  </data>
+  <data name="Title_CredentialManager" xml:space="preserve">
+    <value>資格情報マネージャー</value>
+  </data>
+  <data name="Label_ExistingQueriesHelp" xml:space="preserve">
+    <value>サーバー設定の保存時に既存のクエリは保持されます。クエリはチケットツリーから管理してください。</value>
+  </data>
+  <data name="Title_UnableToSaveServer" xml:space="preserve">
+    <value>サーバーを保存できません</value>
+  </data>
+  <data name="Validation_InvalidQueryName" xml:space="preserve">
+    <value>有効な名前を入力してください。</value>
+  </data>
+  <data name="Validation_InvalidQueryFilter" xml:space="preserve">
+    <value>有効なフィルタークエリを入力してください。</value>
+  </data>
+  <data name="Message_NoValidCertificate" xml:space="preserve">
+    <value>個人用証明書ストアに有効な秘密キー付き証明書が見つかりません。</value>
+  </data>
+  <data name="Title_SelectClientCertificate" xml:space="preserve">
+    <value>クライアント証明書の選択</value>
+  </data>
+  <data name="Message_SelectClientCertificate" xml:space="preserve">
+    <value>この Trac サーバーの証明書を選択してください。</value>
+  </data>
+  <data name="Message_InvalidClientCertificate" xml:space="preserve">
+    <value>設定されたクライアント証明書がないか、無効か、秘密キーがありません。続行するには証明書を選択してください。</value>
+  </data>
+  <data name="Title_ClientCertificate" xml:space="preserve">
+    <value>クライアント証明書</value>
+  </data>
+  <data name="Message_RequestFailed" xml:space="preserve">
+    <value>要求に失敗しました: </value>
+  </data>
+  <data name="Confirm_RetryAuthentication" xml:space="preserve">
+    <value>
+
+認証情報を変更して再試行しますか。</value>
+  </data>
+  <data name="Title_TracConnection" xml:space="preserve">
+    <value>Trac への接続</value>
+  </data>
+  <data name="Message_ServerMissingForQueryManagement" xml:space="preserve">
+    <value>サーバー設定が存在しないため、クエリを管理できません。</value>
+  </data>
+  <data name="Title_UnableToManageQueries" xml:space="preserve">
+    <value>クエリを管理できません</value>
+  </data>
+  <data name="Title_UnableToPrepareAuthentication" xml:space="preserve">
+    <value>認証の準備ができません</value>
+  </data>
+  <data name="Status_Searching" xml:space="preserve">
+    <value>検索中...</value>
+  </data>
+  <data name="Status_LoadingDetails" xml:space="preserve">
+    <value>チケットの詳細を読み込み中...</value>
+  </data>
+  <data name="Title_Error" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="Message_ServerSettingsChanged" xml:space="preserve">
+    <value>要求の実行中にサーバー設定が変更されたため、新しい認証情報は保存されませんでした。</value>
+  </data>
+  <data name="Title_UnableToSaveAuthentication" xml:space="preserve">
+    <value>認証情報を保存できません</value>
+  </data>
+  <data name="ToolTip_SearchHelp" xml:space="preserve">
+    <value>非表示の列を含むすべてのテキスト列を検索します。チケット ID を完全一致で検索するには、# に続けて番号を入力してください。</value>
+  </data>
+  <data name="ToolTip_TicketCounts" xml:space="preserve">
+    <value>選択: 検索で非表示のものを含む選択済みチケット。チケット: 表示件数 / 取得件数。</value>
+  </data>
+  <data name="Status_TicketCount" xml:space="preserve">
+    <value>チケット: {0}/{1}</value>
+  </data>
+  <data name="Status_SelectedCount" xml:space="preserve">
+    <value>選択: {0}   {1}</value>
+  </data>
+  <data name="Message_ServerMissingForQuerySave" xml:space="preserve">
+    <value>サーバー設定が存在しないため、クエリを保存できませんでした。</value>
+  </data>
+  <data name="Title_UnableToSaveQuery" xml:space="preserve">
+    <value>クエリを保存できません</value>
+  </data>
+  <data name="Title_UnableToRemoveServer" xml:space="preserve">
+    <value>サーバーを削除できません</value>
+  </data>
+  <data name="Label_InitialQueriesHelp" xml:space="preserve">
+    <value>このサーバーに自動追加するチケットクエリを選択してください。サーバー追加後にもクエリを追加できます。</value>
+  </data>
+  <data name="Menu_Icon" xml:space="preserve">
+    <value>アイコン</value>
+  </data>
+  <data name="InvalidOperationException_InvalidServerUrl" xml:space="preserve">
+    <value>サーバー URL にユーザー情報、クエリ、フラグメントを含めることはできません。</value>
+  </data>
+  <data name="InvalidOperationException_ConflictingServerUrls" xml:space="preserve">
+    <value>サーバー URL が資格情報マネージャーで競合しています。</value>
+  </data>
+  <data name="InvalidOperationException_CaseConflictingServerUrls" xml:space="preserve">
+    <value>大文字・小文字だけが異なるサーバー URL が存在し、同じ資格情報マネージャーの項目を使用します。</value>
+  </data>
+  <data name="InvalidOperationException_MissingSavedPassword" xml:space="preserve">
+    <value>保存されたパスワードが見つかりません。サーバーを編集して再入力してください。</value>
+  </data>
+  <data name="InvalidOperationException_MissingClientCertificate" xml:space="preserve">
+    <value>有効なクライアント証明書が見つかりません。証明書を選択して再試行してください。</value>
+  </data>
+  <data name="Menu_ResetColumns" xml:space="preserve">
+    <value>列を初期状態に戻す</value>
+  </data>
+  <data name="ArgumentException_ServerUrlRequired" xml:space="preserve">
+    <value>サーバー URL を入力してください。</value>
+  </data>
+  <data name="ArgumentException_CredentialServerUrlTooLong" xml:space="preserve">
+    <value>サーバー URL が長すぎるため、資格情報マネージャーに保存できません。</value>
+  </data>
+  <data name="Win32Exception_CredentialReadFailed" xml:space="preserve">
+    <value>保存された資格情報を読み取れません。</value>
+  </data>
+  <data name="ArgumentException_CredentialPasswordTooLong" xml:space="preserve">
+    <value>パスワードが長すぎるため、資格情報マネージャーに保存できません。</value>
+  </data>
+  <data name="Win32Exception_CredentialSaveFailed" xml:space="preserve">
+    <value>資格情報を保存できません。</value>
+  </data>
+  <data name="Win32Exception_CredentialDeleteFailed" xml:space="preserve">
+    <value>保存された資格情報を削除できません。</value>
+  </data>
+  <data name="IOException_OldCredentialDeleteFailed" xml:space="preserve">
+    <value>サーバーは保存されましたが、古い資格情報を削除できませんでした。もう一度保存するか、資格情報マネージャーから削除してください。 </value>
+  </data>
+  <data name="IOException_ServerCredentialDeleteFailed" xml:space="preserve">
+    <value>サーバーは削除されましたが、資格情報マネージャーから資格情報を削除できませんでした。 </value>
+  </data>
+  <data name="ApplicationException_UnknownAuthenticationType" xml:space="preserve">
+    <value>不明な認証方式が選択されました。</value>
+  </data>
+  <data name="InvalidOperationException_ColumnSettingsAlreadyConfigured" xml:space="preserve">
+    <value>列の設定は既に構成されています。</value>
+  </data>
+  <data name="Label_CertificateValidationFailed" xml:space="preserve">
+    <value>証明書の検証に失敗しました。</value>
+  </data>
+  <data name="Label_WizardTitlePlaceholder" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="Label_WizardInfoPlaceholder" xml:space="preserve">
+    <value>このウィザードでは次の操作を行います...</value>
+  </data>
+  <data name="Label_WizardWelcomePlaceholder" xml:space="preserve">
+    <value>&lt;タイトル&gt; ウィザードへようこそ / 完了</value>
+  </data>
+  <data name="QueryName_ActiveTickets" xml:space="preserve">
+    <value>対応中のチケット</value>
+  </data>
+  <data name="QueryName_ActiveTasks" xml:space="preserve">
+    <value>対応中のタスク</value>
+  </data>
+  <data name="QueryName_AllTickets" xml:space="preserve">
+    <value>すべてのチケット</value>
+  </data>
+  <data name="QueryName_NewTickets" xml:space="preserve">
+    <value>新規チケット</value>
+  </data>
+  <data name="QueryName_MyActiveTickets" xml:space="preserve">
+    <value>自分が担当する対応中のチケット</value>
+  </data>
+  <data name="QueryName_MyActiveTasks" xml:space="preserve">
+    <value>自分が担当する対応中のタスク</value>
+  </data>
+  <data name="QueryName_TicketsReportedByMe" xml:space="preserve">
+    <value>自分が報告したチケット</value>
+  </data>
+  <data name="InvalidOperationException_MissingIcon" xml:space="preserve">
+    <value>アイコンが見つかりません: {0}</value>
+  </data>
+  <data name="ArgumentOutOfRangeException_WizardPageNotFound" xml:space="preserve">
+    <value>指定されたページはウィザード内にありません。</value>
+  </data>
+  <data name="ArgumentOutOfRangeException_WizardPageIndexOutOfRange" xml:space="preserve">
+    <value>ページのインデックスは 0 から {0} の範囲で指定してください。</value>
+  </data>
+  <data name="Button_Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="TicketField_CC" xml:space="preserve">
+    <value>CC</value>
+  </data>
+  <data name="Message_WizardNoPages" xml:space="preserve">
+    <value>ウィザードにページがありません。</value>
+  </data>
+  <data name="DesignerVerb_AddPage" xml:space="preserve">
+    <value>ページの追加</value>
+  </data>
+  <data name="DesignerVerb_RemovePage" xml:space="preserve">
+    <value>ページの削除</value>
+  </data>
+  <data name="Button_AddNewTracServer" xml:space="preserve">
+    <value>Trac サーバーの追加</value>
+  </data>
+  <data name="TicketFieldList_Component" xml:space="preserve">
+    <value>コンポーネント</value>
+  </data>
+  <data name="TicketFieldList_Milestone" xml:space="preserve">
+    <value>マイルストーン</value>
+  </data>
+  <data name="TicketFieldList_Severity" xml:space="preserve">
+    <value>重要度</value>
+  </data>
+  <data name="TicketFieldList_Type" xml:space="preserve">
+    <value>チケット種別</value>
+  </data>
+  <data name="TicketFieldList_Priority" xml:space="preserve">
+    <value>優先度</value>
+  </data>
+  <data name="TicketFieldList_Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="TicketFieldList_Resolution" xml:space="preserve">
+    <value>解決方法</value>
+  </data>
+  <data name="TicketFieldList_Version" xml:space="preserve">
+    <value>バージョン</value>
+  </data>
+</root>

@@ -1,4 +1,4 @@
-﻿namespace TracExplorer.TSVNTrac
+namespace TracExplorer.TSVNTrac
 {
     partial class AddNewProviderForm
     {
@@ -53,7 +53,7 @@
             this.textFormat.Name = "textFormat";
             this.textFormat.Size = new System.Drawing.Size(135, 21);
             this.textFormat.TabIndex = 6;
-            this.toolTip1.SetToolTip(this.textFormat, "Use the following values as placeholder: {0} Name, {1} Id, {2} Description");
+            this.toolTip1.SetToolTip(this.textFormat, Resources.ToolTip_ProviderFormatHelp);
             // 
             // wizard1
             // 
@@ -96,7 +96,7 @@
             this.lblFormat.Name = "lblFormat";
             this.lblFormat.Size = new System.Drawing.Size(41, 13);
             this.lblFormat.TabIndex = 7;
-            this.lblFormat.Text = "Format";
+            this.lblFormat.Text = Resources.Label_Format;
             // 
             // chkSelectAll
             // 
@@ -106,7 +106,7 @@
             this.chkSelectAll.Name = "chkSelectAll";
             this.chkSelectAll.Size = new System.Drawing.Size(118, 17);
             this.chkSelectAll.TabIndex = 5;
-            this.chkSelectAll.Text = "Select / deselect all";
+            this.chkSelectAll.Text = TracExplorer.Common.CommonResources.GetString("Label_SelectAll");
             this.chkSelectAll.UseVisualStyleBackColor = true;
             this.chkSelectAll.CheckedChanged += new System.EventHandler(this.chkSelectAll_CheckedChanged);
             // 
@@ -131,8 +131,7 @@
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(386, 30);
             this.label4.TabIndex = 4;
-            this.label4.Text = "Please choose selection status which you want to be able to select in the ticket " +
-                "queries.";
+            this.label4.Text = Resources.Label_ProviderSelectionHelp;
             // 
             // wizardPage1
             // 
@@ -152,7 +151,7 @@
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(129, 13);
             this.label1.TabIndex = 3;
-            this.label1.Text = "Please select ticket query";
+            this.label1.Text = Resources.Label_PleaseSelectTicketQuery;
             // 
             // tracExplorerControl
             // 
@@ -177,7 +176,7 @@
             this.MinimumSize = new System.Drawing.Size(419, 358);
             this.Name = "AddNewProviderForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Add new Trac provider";
+            this.Text = Resources.Title_AddNewTracProvider;
             this.wizard1.ResumeLayout(false);
             this.wizardPage2.ResumeLayout(false);
             this.wizardPage2.PerformLayout();

@@ -117,14 +117,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="CaptionConfirmDelete" xml:space="preserve">
+  <data name="Title_ConfirmDelete" xml:space="preserve">
     <value>Confirm Remove</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="closedticket" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\closedticket.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="ConfirmDelTracServer" xml:space="preserve">
+  <data name="Confirm_DeleteTracServer" xml:space="preserve">
     <value>Are you sure you want to remove {0}?</value>
   </data>
   <data name="download_FTP_00" type="System.Resources.ResXFileRef, System.Windows.Forms">
@@ -133,64 +133,491 @@
   <data name="error" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\error.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="LabelChecking" xml:space="preserve">
+  <data name="Status_ServerChecking" xml:space="preserve">
     <value>Checking Server Connectivity...</value>
   </data>
-  <data name="LabelCheckingFailure" xml:space="preserve">
+  <data name="Status_ServerCheckFailure" xml:space="preserve">
     <value>Server Check Failed</value>
   </data>
-  <data name="LabelCheckingSuccess" xml:space="preserve">
+  <data name="Status_ServerCheckSuccess" xml:space="preserve">
     <value>Server Check Successful</value>
   </data>
-  <data name="MenuDelete" xml:space="preserve">
+  <data name="Menu_Delete" xml:space="preserve">
     <value>Remove</value>
   </data>
-  <data name="MenuNewServer" xml:space="preserve">
+  <data name="Menu_NewServer" xml:space="preserve">
     <value>Add New Trac Server</value>
   </data>
-  <data name="MenuRefresh" xml:space="preserve">
+  <data name="Menu_Refresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
   <data name="newticket" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\newticket.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="NodeAttributes" xml:space="preserve">
+  <data name="Label_Attributes" xml:space="preserve">
     <value>Attributes</value>
   </data>
-  <data name="NodeComponents" xml:space="preserve">
-    <value>Components</value>
-  </data>
-  <data name="NodeMilestones" xml:space="preserve">
-    <value>Milestones</value>
-  </data>
-  <data name="NodePriorities" xml:space="preserve">
-    <value>Priorities</value>
-  </data>
-  <data name="NodeResolutions" xml:space="preserve">
-    <value>Resolutions</value>
-  </data>
-  <data name="NodeSeverities" xml:space="preserve">
-    <value>Severities</value>
-  </data>
-  <data name="NodeStatuses" xml:space="preserve">
-    <value>Statuses</value>
-  </data>
-  <data name="NodeTickets" xml:space="preserve">
+  <data name="Label_Tickets" xml:space="preserve">
     <value>Tickets</value>
   </data>
-  <data name="NodeTicketTypes" xml:space="preserve">
-    <value>Ticket Types</value>
-  </data>
-  <data name="NodeVersions" xml:space="preserve">
-    <value>Versions</value>
-  </data>
-  <data name="NodeWaiting" xml:space="preserve">
+  <data name="Status_Loading" xml:space="preserve">
     <value>waiting...</value>
   </data>
-  <data name="NodeWikiPages" xml:space="preserve">
+  <data name="Label_WikiPages" xml:space="preserve">
     <value>Wiki Pages</value>
   </data>
-  <data name="CaptionEditServer" xml:space="preserve">
+  <data name="Title_EditServer" xml:space="preserve">
     <value>Edit Trac Server</value>
+  </data>
+  <data name="Label_ClientCertificateAuthentication" xml:space="preserve">
+    <value>SSL Client Certificate Authentication</value>
+  </data>
+  <data name="Label_BasicAuthentication" xml:space="preserve">
+    <value>Basic Authentication</value>
+  </data>
+  <data name="Label_IntegratedAuthentication" xml:space="preserve">
+    <value>Integrated Authentication</value>
+  </data>
+  <data name="Label_NoAuthentication" xml:space="preserve">
+    <value>No Authentication</value>
+  </data>
+  <data name="Label_Authentication" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="Title_Authentication" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="Label_Password" xml:space="preserve">
+    <value>Password:</value>
+  </data>
+  <data name="Label_Username" xml:space="preserve">
+    <value>Username:</value>
+  </data>
+  <data name="Label_TracURL" xml:space="preserve">
+    <value>Trac URL:</value>
+  </data>
+  <data name="Label_SelectAll" xml:space="preserve">
+    <value>Select / deselect all</value>
+  </data>
+  <data name="Status_Checking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="Title_AddNewTracServer" xml:space="preserve">
+    <value>Add New Trac Server</value>
+  </data>
+  <data name="Label_QueryName" xml:space="preserve">
+    <value>Query Name:</value>
+  </data>
+  <data name="Label_QueryFilter" xml:space="preserve">
+    <value>Query Filter:</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Label_Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Title_TicketQuery" xml:space="preserve">
+    <value>Ticket Query</value>
+  </data>
+  <data name="Label_CertificateValidationError" xml:space="preserve">
+    <value>Error validating server certificate for {0}</value>
+  </data>
+  <data name="Button_Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="Button_AcceptOnce" xml:space="preserve">
+    <value>Accept Once</value>
+  </data>
+  <data name="Button_AcceptPermanently" xml:space="preserve">
+    <value>Accept Permanently</value>
+  </data>
+  <data name="Label_Fingerprint" xml:space="preserve">
+    <value>Fingerprint</value>
+  </data>
+  <data name="Label_DistinguishedName" xml:space="preserve">
+    <value>Distinguished Name {0}</value>
+  </data>
+  <data name="Confirm_ProceedWithCertificate" xml:space="preserve">
+    <value>Do you want to proceed.</value>
+  </data>
+  <data name="Title_CertificationError" xml:space="preserve">
+    <value>Certification Error</value>
+  </data>
+  <data name="Label_ChainError" xml:space="preserve">
+    <value>Chain error</value>
+  </data>
+  <data name="Label_NameMismatch" xml:space="preserve">
+    <value>Name mismatch</value>
+  </data>
+  <data name="Label_CertificateNotAvailable" xml:space="preserve">
+    <value>Certificate not available</value>
+  </data>
+  <data name="Button_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="TicketField_Selection" xml:space="preserve">
+    <value>Selection</value>
+  </data>
+  <data name="TicketField_Id" xml:space="preserve">
+    <value>Id</value>
+  </data>
+  <data name="TicketField_Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="TicketField_Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="TicketField_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="TicketField_Reporter" xml:space="preserve">
+    <value>Reporter</value>
+  </data>
+  <data name="TicketField_Resolution" xml:space="preserve">
+    <value>Resolution</value>
+  </data>
+  <data name="TicketField_Component" xml:space="preserve">
+    <value>Component</value>
+  </data>
+  <data name="TicketField_Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="TicketField_Keywords" xml:space="preserve">
+    <value>Keywords</value>
+  </data>
+  <data name="TicketField_Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="TicketField_Milestone" xml:space="preserve">
+    <value>Milestone</value>
+  </data>
+  <data name="TicketField_Owner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="TicketField_Severity" xml:space="preserve">
+    <value>Severity</value>
+  </data>
+  <data name="Label_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="TicketField_Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="TicketField_Created" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="TicketField_LastModified" xml:space="preserve">
+    <value>Last Modified</value>
+  </data>
+  <data name="Status_InitialCount" xml:space="preserve">
+    <value>0 Tickets returned</value>
+  </data>
+  <data name="Label_Search" xml:space="preserve">
+    <value>Search:</value>
+  </data>
+  <data name="Label_TracServers" xml:space="preserve">
+    <value>Trac Servers</value>
+  </data>
+  <data name="Menu_Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Button_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Button_AddServerTooltip" xml:space="preserve">
+    <value>Add new Trac server</value>
+  </data>
+  <data name="Button_RemoveTracServer" xml:space="preserve">
+    <value>Remove Trac server</value>
+  </data>
+  <data name="Menu_NewTicketQuery" xml:space="preserve">
+    <value>New Ticket Query</value>
+  </data>
+  <data name="Menu_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ToolTip_ManageQueries" xml:space="preserve">
+    <value>Manage queries</value>
+  </data>
+  <data name="Title_ManageQueries" xml:space="preserve">
+    <value>Manage queries</value>
+  </data>
+  <data name="Button_ManageQueries" xml:space="preserve">
+    <value>Manage queries</value>
+  </data>
+  <data name="Status_Refreshing" xml:space="preserve">
+    <value>Refreshing...</value>
+  </data>
+  <data name="Status_RefreshFailed" xml:space="preserve">
+    <value>Error refreshing. Please check server connection and try again.</value>
+  </data>
+  <data name="Button_ClearSearch" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="Title_TracAuthentication" xml:space="preserve">
+    <value>Trac authentication</value>
+  </data>
+  <data name="Button_Next" xml:space="preserve">
+    <value>&amp;Next &gt;</value>
+  </data>
+  <data name="Button_Back" xml:space="preserve">
+    <value>&lt; &amp;Back</value>
+  </data>
+  <data name="Button_Finish" xml:space="preserve">
+    <value>Fi&amp;nish</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Button_Select" xml:space="preserve">
+    <value>Select...</value>
+  </data>
+  <data name="Status_NoCertificateSelected" xml:space="preserve">
+    <value>No certificate selected</value>
+  </data>
+  <data name="Label_Certificate" xml:space="preserve">
+    <value>Certificate:</value>
+  </data>
+  <data name="Title_SelectCertificate" xml:space="preserve">
+    <value>Select certificate</value>
+  </data>
+  <data name="Label_ValidUntil" xml:space="preserve">
+    <value>Valid until: </value>
+  </data>
+  <data name="Message_ServerUrlPath" xml:space="preserve">
+    <value>Please do not include the login/xmlrpc path. The basic trac path is sufficient.</value>
+  </data>
+  <data name="Title_Certificate" xml:space="preserve">
+    <value>Certificate</value>
+  </data>
+  <data name="Message_PasswordReadFailed" xml:space="preserve">
+    <value>Unable to read the saved password. Please enter it again.
+
+</value>
+  </data>
+  <data name="Title_CredentialManager" xml:space="preserve">
+    <value>Credential Manager</value>
+  </data>
+  <data name="Label_ExistingQueriesHelp" xml:space="preserve">
+    <value>Existing queries are preserved when server settings are saved. Manage queries from the Tickets tree.</value>
+  </data>
+  <data name="Title_UnableToSaveServer" xml:space="preserve">
+    <value>Unable to save server</value>
+  </data>
+  <data name="Validation_InvalidQueryName" xml:space="preserve">
+    <value>Please enter a valid name.</value>
+  </data>
+  <data name="Validation_InvalidQueryFilter" xml:space="preserve">
+    <value>Please enter a valid filter query.</value>
+  </data>
+  <data name="Message_NoValidCertificate" xml:space="preserve">
+    <value>No currently valid certificate with a private key was found in your personal certificate store.</value>
+  </data>
+  <data name="Title_SelectClientCertificate" xml:space="preserve">
+    <value>Select client certificate</value>
+  </data>
+  <data name="Message_SelectClientCertificate" xml:space="preserve">
+    <value>Select the certificate for this Trac server.</value>
+  </data>
+  <data name="Message_InvalidClientCertificate" xml:space="preserve">
+    <value>The configured client certificate is missing, invalid, or has no private key. Select a certificate to continue.</value>
+  </data>
+  <data name="Title_ClientCertificate" xml:space="preserve">
+    <value>Client certificate</value>
+  </data>
+  <data name="Message_RequestFailed" xml:space="preserve">
+    <value>The request failed: </value>
+  </data>
+  <data name="Confirm_RetryAuthentication" xml:space="preserve">
+    <value>
+
+Would you like to change the authentication information and retry.</value>
+  </data>
+  <data name="Title_TracConnection" xml:space="preserve">
+    <value>Trac connection</value>
+  </data>
+  <data name="Message_ServerMissingForQueryManagement" xml:space="preserve">
+    <value>The server settings no longer exist; queries cannot be managed.</value>
+  </data>
+  <data name="Title_UnableToManageQueries" xml:space="preserve">
+    <value>Unable to manage queries</value>
+  </data>
+  <data name="Title_UnableToPrepareAuthentication" xml:space="preserve">
+    <value>Unable to prepare authentication</value>
+  </data>
+  <data name="Status_Searching" xml:space="preserve">
+    <value>Searching...</value>
+  </data>
+  <data name="Status_LoadingDetails" xml:space="preserve">
+    <value>Loading ticket details...</value>
+  </data>
+  <data name="Title_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Message_ServerSettingsChanged" xml:space="preserve">
+    <value>The server settings changed while the request was running. The new authentication information was not saved.</value>
+  </data>
+  <data name="Title_UnableToSaveAuthentication" xml:space="preserve">
+    <value>Unable to save authentication</value>
+  </data>
+  <data name="ToolTip_SearchHelp" xml:space="preserve">
+    <value>Search all text columns, including hidden columns. Use # followed by a number for an exact ticket ID.</value>
+  </data>
+  <data name="ToolTip_TicketCounts" xml:space="preserve">
+    <value>Selected: all selected tickets, including those hidden by search. Tickets: displayed / retrieved.</value>
+  </data>
+  <data name="Status_TicketCount" xml:space="preserve">
+    <value>Tickets: {0}/{1}</value>
+  </data>
+  <data name="Status_SelectedCount" xml:space="preserve">
+    <value>Selected: {0}   {1}</value>
+  </data>
+  <data name="Message_ServerMissingForQuerySave" xml:space="preserve">
+    <value>The server settings no longer exist; the query could not be saved.</value>
+  </data>
+  <data name="Title_UnableToSaveQuery" xml:space="preserve">
+    <value>Unable to save query</value>
+  </data>
+  <data name="Title_UnableToRemoveServer" xml:space="preserve">
+    <value>Unable to remove server</value>
+  </data>
+  <data name="Label_InitialQueriesHelp" xml:space="preserve">
+    <value>Please select which ticket queries you would like automatically added for this server. You can add more yourself once the server has been added to Trac Explorer.</value>
+  </data>
+  <data name="Menu_Icon" xml:space="preserve">
+    <value>Icon</value>
+  </data>
+  <data name="InvalidOperationException_InvalidServerUrl" xml:space="preserve">
+    <value>The server URL must not contain user information, a query, or a fragment.</value>
+  </data>
+  <data name="InvalidOperationException_ConflictingServerUrls" xml:space="preserve">
+    <value>Server URLs conflict in Credential Manager.</value>
+  </data>
+  <data name="InvalidOperationException_CaseConflictingServerUrls" xml:space="preserve">
+    <value>Another server URL differs only by letter case and would use the same Credential Manager entry.</value>
+  </data>
+  <data name="InvalidOperationException_MissingSavedPassword" xml:space="preserve">
+    <value>The saved password was not found. Edit the server to enter it again.</value>
+  </data>
+  <data name="InvalidOperationException_MissingClientCertificate" xml:space="preserve">
+    <value>A valid client certificate was not found. Select a certificate and retry.</value>
+  </data>
+  <data name="Menu_ResetColumns" xml:space="preserve">
+    <value>Reset columns</value>
+  </data>
+  <data name="ArgumentException_ServerUrlRequired" xml:space="preserve">
+    <value>A server URL is required.</value>
+  </data>
+  <data name="ArgumentException_CredentialServerUrlTooLong" xml:space="preserve">
+    <value>The server URL is too long for Credential Manager.</value>
+  </data>
+  <data name="Win32Exception_CredentialReadFailed" xml:space="preserve">
+    <value>Unable to read the saved credential.</value>
+  </data>
+  <data name="ArgumentException_CredentialPasswordTooLong" xml:space="preserve">
+    <value>The password is too long for Credential Manager.</value>
+  </data>
+  <data name="Win32Exception_CredentialSaveFailed" xml:space="preserve">
+    <value>Unable to save the credential.</value>
+  </data>
+  <data name="Win32Exception_CredentialDeleteFailed" xml:space="preserve">
+    <value>Unable to delete the saved credential.</value>
+  </data>
+  <data name="IOException_OldCredentialDeleteFailed" xml:space="preserve">
+    <value>The server was saved, but an old credential could not be removed. Retry saving, or remove it from Credential Manager. </value>
+  </data>
+  <data name="IOException_ServerCredentialDeleteFailed" xml:space="preserve">
+    <value>The server was removed, but its credential could not be deleted from Credential Manager. </value>
+  </data>
+  <data name="ApplicationException_UnknownAuthenticationType" xml:space="preserve">
+    <value>Unknown authentication type selected, which should be impossible.</value>
+  </data>
+  <data name="InvalidOperationException_ColumnSettingsAlreadyConfigured" xml:space="preserve">
+    <value>Column settings have already been configured.</value>
+  </data>
+  <data name="Label_CertificateValidationFailed" xml:space="preserve">
+    <value>Certificate validation failed.</value>
+  </data>
+  <data name="Label_WizardTitlePlaceholder" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Label_WizardInfoPlaceholder" xml:space="preserve">
+    <value>This wizard enables you to...</value>
+  </data>
+  <data name="Label_WizardWelcomePlaceholder" xml:space="preserve">
+    <value>Welcome to the / Completing the &lt;Title&gt; Wizard</value>
+  </data>
+  <data name="QueryName_ActiveTickets" xml:space="preserve">
+    <value>Active Tickets</value>
+  </data>
+  <data name="QueryName_ActiveTasks" xml:space="preserve">
+    <value>Active Tasks</value>
+  </data>
+  <data name="QueryName_AllTickets" xml:space="preserve">
+    <value>All Tickets</value>
+  </data>
+  <data name="QueryName_NewTickets" xml:space="preserve">
+    <value>New Tickets</value>
+  </data>
+  <data name="QueryName_MyActiveTickets" xml:space="preserve">
+    <value>My Active Tickets</value>
+  </data>
+  <data name="QueryName_MyActiveTasks" xml:space="preserve">
+    <value>My Active Tasks</value>
+  </data>
+  <data name="QueryName_TicketsReportedByMe" xml:space="preserve">
+    <value>Tickets Reported By Me</value>
+  </data>
+  <data name="InvalidOperationException_MissingIcon" xml:space="preserve">
+    <value>Missing icon: {0}</value>
+  </data>
+  <data name="ArgumentOutOfRangeException_WizardPageNotFound" xml:space="preserve">
+    <value>The page you tried to set was not found in the wizard.</value>
+  </data>
+  <data name="ArgumentOutOfRangeException_WizardPageIndexOutOfRange" xml:space="preserve">
+    <value>The page index must be between 0 and {0}.</value>
+  </data>
+  <data name="Button_Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="TicketField_CC" xml:space="preserve">
+    <value>CC</value>
+  </data>
+  <data name="Message_WizardNoPages" xml:space="preserve">
+    <value>No wizard pages inside the wizard.</value>
+  </data>
+  <data name="DesignerVerb_AddPage" xml:space="preserve">
+    <value>Add Page</value>
+  </data>
+  <data name="DesignerVerb_RemovePage" xml:space="preserve">
+    <value>Remove Page</value>
+  </data>
+  <data name="Button_AddNewTracServer" xml:space="preserve">
+    <value>Add New Trac Server</value>
+  </data>
+  <data name="TicketFieldList_Component" xml:space="preserve">
+    <value>Components</value>
+  </data>
+  <data name="TicketFieldList_Milestone" xml:space="preserve">
+    <value>Milestones</value>
+  </data>
+  <data name="TicketFieldList_Severity" xml:space="preserve">
+    <value>Severities</value>
+  </data>
+  <data name="TicketFieldList_Type" xml:space="preserve">
+    <value>Ticket Types</value>
+  </data>
+  <data name="TicketFieldList_Priority" xml:space="preserve">
+    <value>Priorities</value>
+  </data>
+  <data name="TicketFieldList_Status" xml:space="preserve">
+    <value>Statuses</value>
+  </data>
+  <data name="TicketFieldList_Resolution" xml:space="preserve">
+    <value>Resolutions</value>
+  </data>
+  <data name="TicketFieldList_Version" xml:space="preserve">
+    <value>Versions</value>
   </data>
 </root>

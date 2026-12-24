@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Mladen Mihajlovic
@@ -106,7 +106,7 @@ namespace TracExplorer.Common
                 case AuthenticationTypes.ClientCertAuthentication:
                     X509Certificate2 certificate = serverDetails.ClientCertificate ?? AuthenticationAttempt.FindCertificate(serverDetails);
                     if (certificate == null)
-                        throw new InvalidOperationException("A valid client certificate was not found. Select a certificate and retry.");
+                        throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_MissingClientCertificate"));
                     trac.ClientCertificates.Add(certificate);
                     break;
                 case AuthenticationTypes.None:

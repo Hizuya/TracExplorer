@@ -45,7 +45,7 @@
             this.cancelButton.Name = "cancelButton";
             this.cancelButton.Size = new System.Drawing.Size(75, 23);
             this.cancelButton.TabIndex = 1;
-            this.cancelButton.Text = "Cancel";
+            this.cancelButton.Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel");
             this.cancelButton.UseVisualStyleBackColor = true;
             // 
             // okButton
@@ -57,7 +57,7 @@
             this.okButton.Name = "okButton";
             this.okButton.Size = new System.Drawing.Size(75, 23);
             this.okButton.TabIndex = 2;
-            this.okButton.Text = "Ok";
+            this.okButton.Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm");
             this.okButton.UseVisualStyleBackColor = true;
             this.okButton.Click += new System.EventHandler(this.okButton_Click);
             // 
@@ -104,7 +104,7 @@
             this.ShowInTaskbar = false;
             this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Hide;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Please select your tickets";
+            this.Text = Resources.Title_PleaseSelectYourTickets;
             this.Load += new System.EventHandler(this.MyIssuesForm_Load);
             this.buttonPanel.ResumeLayout(false);
             this.buttonPanel.PerformLayout();

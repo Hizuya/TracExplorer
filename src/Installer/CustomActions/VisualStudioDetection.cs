@@ -12,7 +12,7 @@ namespace TracExplorer.Installer
         [CustomAction]
         public static ActionResult RequireVisualStudioClosed(Session session)
         {
-            const string closeMessage = "Visual Studio is running. Save your work and close all Visual Studio windows before setup can install or remove VSTrac.";
+            string closeMessage = session["TracExplorerCloseVisualStudio"];
             bool canPrompt = int.TryParse(session["UILevel"], out int uiLevel) && uiLevel >= 4;
 
             while (IsVisualStudioRunning())
@@ -23,7 +23,7 @@ namespace TracExplorer.Installer
 
                 using (var message = new Record(0))
                 {
-                    message.FormatString = closeMessage + " Then select Retry to continue setup.";
+                    message.FormatString = session["TracExplorerCloseVisualStudioRetry"];
                     try
                     {
                         if (session.Message(InstallMessage.User | (InstallMessage)MessageButtons.RetryCancel

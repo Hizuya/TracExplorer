@@ -25,5 +25,6 @@
     <MSBuild Projects="$(MSBuildThisFileDirectory)..\src\Installer\Installer.wixproj"
              Targets="Build"
              Properties="Configuration=Release;Platform=x64;BuildProjectReferences=false;WixTargetsPath=$(TracExplorerWixPath)Wix.targets;WixToolPath=$(TracExplorerWixPath).;WixExtDir=$(TracExplorerWixPath).;WixTasksPath=$(TracExplorerWixPath)WixTasks.dll" />
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)BuildMultilingualInstaller.ps1&quot; -Torch &quot;$(TracExplorerWixPath)torch.exe&quot; -EnglishMsi &quot;$(TracExplorerRoot)obj\Installer\Release\localized\en-US\TracExplorer-$(TracExplorerVersion).msi&quot; -JapaneseMsi &quot;$(TracExplorerRoot)obj\Installer\Release\localized\ja-JP\TracExplorer-$(TracExplorerVersion).msi&quot; -OutputMsi &quot;$(TracExplorerRoot)dist\TracExplorer-$(TracExplorerVersion).msi&quot; -WorkDirectory &quot;$(TracExplorerRoot)obj\Installer\Release\multilingual&quot;" />
   </Target>
 </Project>

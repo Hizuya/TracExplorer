@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Message_SelectTicket" xml:space="preserve">
+    <value>Select at least one ticket.</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Message_EmptyFormattedText" xml:space="preserve">
+    <value>The selected format produced no text.</value>
+  </data>
+  <data name="Title_InvalidFormat" xml:space="preserve">
+    <value>Invalid format</value>
+  </data>
+  <data name="Title_UnableToLoadSelectionSettings" xml:space="preserve">
+    <value>Unable to load selection settings</value>
+  </data>
+  <data name="Status_CopiedTickets" xml:space="preserve">
+    <value>Copied {0} ticket(s).</value>
+  </data>
+  <data name="Title_UnableToSaveSelectionSettings" xml:space="preserve">
+    <value>Unable to save selection settings</value>
+  </data>
+  <data name="Label_SelectionFormatHelp" xml:space="preserve">
+    <value>Format: {0} Selection, {1} ID, {2} summary; \n for newline. Applies to newly opened lists.</value>
+  </data>
+  <data name="Title_SelectionSettings" xml:space="preserve">
+    <value>Selection settings</value>
+  </data>
+  <data name="Button_SelectionSettings" xml:space="preserve">
+    <value>Selection settings...</value>
+  </data>
+  <data name="Validation_FormatRequired" xml:space="preserve">
+    <value>Enter a format.</value>
+  </data>
+  <data name="Label_SelectionOptions" xml:space="preserve">
+    <value>Selection options (one per line):</value>
+  </data>
+  <data name="ToolTip_SelectionSettings" xml:space="preserve">
+    <value>Selection settings</value>
+  </data>
+  <data name="Validation_SelectionOptionRequired" xml:space="preserve">
+    <value>Enter at least one selection option.</value>
+  </data>
+  <data name="Message_DuplicateSelectionOptions" xml:space="preserve">
+    <value>Selection options must be unique.</value>
+  </data>
+  <data name="Title_UnableToCopyTickets" xml:space="preserve">
+    <value>Unable to copy tickets</value>
+  </data>
+</root>

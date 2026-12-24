@@ -1,0 +1,7 @@
+{
+  "TracExplorer.Category": "TracExplorer",
+  "TracExplorer.Browser": "ブラウザー",
+  "TracExplorer.Internal": "内部",
+  "TracExplorer.External": "外部",
+  "TracExplorer.Browser.Description": "Trac ページを開く場所を選択します。"
+}

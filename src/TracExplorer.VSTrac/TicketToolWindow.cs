@@ -22,7 +22,7 @@ namespace TracExplorer.VSTrac
         {
             this.state = state;
             BitmapImageMoniker = new Microsoft.VisualStudio.Imaging.Interop.ImageMoniker { Guid = new Guid("46B4F9BC-5C3C-4897-985A-EE6D04BB4C40"), Id = 1 };
-            Caption = "Tickets";
+            Caption = Resources.Title_Tickets;
             ticketView = new TicketView();
             ticketView.ResetFont();
             ticketView.ConfigureColumnSettings(System.IO.Path.Combine(
@@ -41,12 +41,12 @@ namespace TracExplorer.VSTrac
             }
             else
             {
-                Caption = "Ticket query unavailable";
+                Caption = Resources.Title_TicketQueryUnavailable;
                 host.Child = new System.Windows.Forms.Label
                 {
                     Dock = System.Windows.Forms.DockStyle.Fill,
                     TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
-                    Text = "This saved ticket query is no longer available. Open a query from Trac Explorer."
+                    Text = Resources.Message_QueryUnavailable
                 };
                 ticketView.Dispose();
             }
@@ -58,7 +58,7 @@ namespace TracExplorer.VSTrac
             ThreadHelper.ThrowIfNotOnUIThread();
             notificationFrame = Frame as IVsWindowFrame2;
             if (notificationFrame == null)
-                throw new InvalidOperationException("Window frame notifications are unavailable.");
+                throw new InvalidOperationException(Resources.InvalidOperationException_WindowFrameNotificationsUnavailable);
             ErrorHandler.ThrowOnFailure(notificationFrame.Advise(this, out notificationCookie));
         }
 

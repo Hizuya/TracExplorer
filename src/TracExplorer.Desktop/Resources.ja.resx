@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Message_SelectTicket" xml:space="preserve">
+    <value>チケットを１件以上選択してください。</value>
+  </data>
+  <data name="Button_Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Message_EmptyFormattedText" xml:space="preserve">
+    <value>選択された書式ではテキストが生成されませんでした。</value>
+  </data>
+  <data name="Title_InvalidFormat" xml:space="preserve">
+    <value>書式が無効です</value>
+  </data>
+  <data name="Title_UnableToLoadSelectionSettings" xml:space="preserve">
+    <value>選択設定を読み込めません</value>
+  </data>
+  <data name="Status_CopiedTickets" xml:space="preserve">
+    <value>チケットを {0} 件コピーしました。</value>
+  </data>
+  <data name="Title_UnableToSaveSelectionSettings" xml:space="preserve">
+    <value>選択設定を保存できません</value>
+  </data>
+  <data name="Label_SelectionFormatHelp" xml:space="preserve">
+    <value>書式: {0} 選択肢、{1} ID、{2} 概要、\n 改行。新しく開いた一覧に適用されます。</value>
+  </data>
+  <data name="Title_SelectionSettings" xml:space="preserve">
+    <value>選択設定</value>
+  </data>
+  <data name="Button_SelectionSettings" xml:space="preserve">
+    <value>選択設定...</value>
+  </data>
+  <data name="Validation_FormatRequired" xml:space="preserve">
+    <value>書式を入力してください。</value>
+  </data>
+  <data name="Label_SelectionOptions" xml:space="preserve">
+    <value>選択肢（１行に１つ）:</value>
+  </data>
+  <data name="ToolTip_SelectionSettings" xml:space="preserve">
+    <value>選択設定</value>
+  </data>
+  <data name="Validation_SelectionOptionRequired" xml:space="preserve">
+    <value>選択肢を１つ以上入力してください。</value>
+  </data>
+  <data name="Message_DuplicateSelectionOptions" xml:space="preserve">
+    <value>選択肢は重複しないようにしてください。</value>
+  </data>
+  <data name="Title_UnableToCopyTickets" xml:space="preserve">
+    <value>チケットをコピーできません</value>
+  </data>
+</root>

@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Jan Linnenkohl
@@ -34,95 +34,133 @@ namespace TracExplorer.TSVNTrac
      ClassInterface(ClassInterfaceType.None)]
     public class TracProvider : Interop.BugTraqProvider.IBugTraqProvider2
     {
+        // TortoiseSVN selects its UI language independently of Windows.
+        // Limit the override to a provider call so it cannot leak into the host.
+        private sealed class UiCultureScope : IDisposable
+        {
+            private readonly System.Globalization.CultureInfo previous;
+
+            public UiCultureScope()
+            {
+                previous = System.Threading.Thread.CurrentThread.CurrentUICulture;
+                try
+                {
+                    using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\TortoiseSVN"))
+                    {
+                        object value = key == null ? null : key.GetValue("LanguageID");
+                        int language = value is int ? (int)value : 1033;
+                        System.Threading.Thread.CurrentThread.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
+                    }
+                }
+                catch (System.Globalization.CultureNotFoundException) { }
+                catch (System.Security.SecurityException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+
+            public void Dispose()
+            {
+                System.Threading.Thread.CurrentThread.CurrentUICulture = previous;
+            }
+        }
+
         #region IBugTraqProvider Members
 
         public string GetCommitMessage(IntPtr hParentWnd, string parameters, string commonRoot, string[] pathList, string originalMessage)
         {
-            String server;
-            String ticketQuery;
-            Selection selection = new Selection();
-
-            if (!Validate(parameters, out server, out ticketQuery, out selection))
+            using (new UiCultureScope())
             {
-                MessageBox.Show("Parameters are invalid", "TracExplorer");
-                return originalMessage;
-            }
+                String server;
+                String ticketQuery;
+                Selection selection = new Selection();
+
+                if (!Validate(parameters, out server, out ticketQuery, out selection))
+                {
+                    MessageBox.Show(Resources.Message_InvalidParameters, "TracExplorer");
+                    return originalMessage;
+                }
             
-            CommonRoot servers = CommonRoot.Instance;
+                CommonRoot servers = CommonRoot.Instance;
 
-            ServerDetails serverDetails;
+                ServerDetails serverDetails;
 
-            serverDetails = servers.Servers.Find(delegate(ServerDetails obj) { return (obj.Server == server); });
+                serverDetails = servers.Servers.Find(delegate(ServerDetails obj) { return (obj.Server == server); });
 
-            if (serverDetails == null)
-            {
-                MessageBox.Show("Can't find server information!", "TracExplorer");
-                return originalMessage;
-            }
+                if (serverDetails == null)
+                {
+                    MessageBox.Show(Resources.Message_ServerNotFound, "TracExplorer");
+                    return originalMessage;
+                }
 
-            List<TicketQueryDefinition> ticketQueries = serverDetails.TicketQueries;
+                List<TicketQueryDefinition> ticketQueries = serverDetails.TicketQueries;
 
-            TicketQueryDefinition ticketQueryDef;
+                TicketQueryDefinition ticketQueryDef;
 
-            ticketQueryDef = ticketQueries.Find(delegate(TicketQueryDefinition obj) { return (obj.Name == ticketQuery); });
+                ticketQueryDef = ticketQueries.Find(delegate(TicketQueryDefinition obj) { return (obj.Name == ticketQuery); });
 
-            if (ticketQueryDef == null)
-            {
-                MessageBox.Show("Can't find ticket query!", "TracExplorer");
-                return originalMessage;
-            }
+                if (ticketQueryDef == null)
+                {
+                    MessageBox.Show(Resources.Message_QueryNotFound, "TracExplorer");
+                    return originalMessage;
+                }
 
-            if (selection.Items.Count <= 1)
-            {
-                MessageBox.Show("Can't find selection definitions!", "TracExplorer");
-                return originalMessage;
-            }
+                if (selection.Items.Count <= 1)
+                {
+                    MessageBox.Show(Resources.Message_SelectionDefinitionsNotFound, "TracExplorer");
+                    return originalMessage;
+                }
             
-            TicketSelector form = new TicketSelector(serverDetails, ticketQueryDef, selection);
+                TicketSelector form = new TicketSelector(serverDetails, ticketQueryDef, selection);
 
-            if (form.ShowDialog() != DialogResult.OK)
-                return originalMessage;
+                if (form.ShowDialog() != DialogResult.OK)
+                    return originalMessage;
 
-            return TicketMessageFormatter.Format(originalMessage, selection.Format, form.TicketsFixed);
+                return TicketMessageFormatter.Format(originalMessage, selection.Format, form.TicketsFixed);
+            }
         }
 
         public string GetLinkText(IntPtr hParentWnd, string parameters)
         {
-            return Properties.Resources.LinkText;
+            using (new UiCultureScope())
+            {
+                return Resources.Label_ChooseTickets;
+            }
         }
 
         public bool ValidateParameters(IntPtr hParentWnd, string parameters)
         {
-            if (parameters.Length == 0)
+            using (new UiCultureScope())
             {
-                // The IBugTraqProvider interface did not support to return a new parameter, 
-                // so we copy it to clipboard and set the validation to false
-                ShowSelectQuery();
-                return false;
-            }
-            else 
-            {
-                // Validate parameter string
-                string server;
-                string ticketQuery;
-                Selection selection;
-
-                if (Validate(parameters, out server, out ticketQuery, out selection))
+                if (parameters.Length == 0)
                 {
-                    return true;
+                    // The IBugTraqProvider interface did not support to return a new parameter, 
+                    // so we copy it to clipboard and set the validation to false
+                    ShowSelectQuery();
+                    return false;
                 }
-                else
+                else 
                 {
-                    if (MessageBox.Show("Parameters are invalid. Open TracExplorer to select query?", "TracExplorer", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    // Validate parameter string
+                    string server;
+                    string ticketQuery;
+                    Selection selection;
+
+                    if (Validate(parameters, out server, out ticketQuery, out selection))
                     {
-                        // The IBugTraqProvider interface did not support to return a new parameter, 
-                        // so we copy it to clipboard and set the validation to false
-                        ShowSelectQuery();
-                        return false;
+                        return true;
                     }
                     else
                     {
-                        return true;
+                        if (MessageBox.Show(Resources.Confirm_SelectQueryForInvalidParameters, "TracExplorer", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                        {
+                            // The IBugTraqProvider interface did not support to return a new parameter, 
+                            // so we copy it to clipboard and set the validation to false
+                            ShowSelectQuery();
+                            return false;
+                        }
+                        else
+                        {
+                            return true;
+                        }
                     }
                 }
             }
@@ -139,7 +177,7 @@ namespace TracExplorer.TSVNTrac
             {
                 String parameters = AddDefaultSelections(form.Parameters, form.Selection);
                 Clipboard.SetText(parameters);
-                MessageBox.Show("Please paste clipboard text into parameter field!", "Trac Explorer");
+                MessageBox.Show(Resources.Message_PasteParameters, "Trac Explorer");
             }
         }
 
@@ -250,16 +288,19 @@ namespace TracExplorer.TSVNTrac
 
         public string ShowOptionsDialog(IntPtr hParentWnd, string parameters)
         {
-            BrowserConnect parameterConnect = new BrowserConnect();
-            AddNewProviderForm form = new AddNewProviderForm(parameterConnect);
+            using (new UiCultureScope())
+            {
+                BrowserConnect parameterConnect = new BrowserConnect();
+                AddNewProviderForm form = new AddNewProviderForm(parameterConnect);
 
-            if (form.ShowDialog() == DialogResult.OK)
-            {
-                return AddDefaultSelections(form.Parameters, form.Selection);
-            }
-            else
-            {
-                return parameters;
+                if (form.ShowDialog() == DialogResult.OK)
+                {
+                    return AddDefaultSelections(form.Parameters, form.Selection);
+                }
+                else
+                {
+                    return parameters;
+                }
             }
         }
 

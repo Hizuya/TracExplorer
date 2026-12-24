@@ -63,18 +63,18 @@ namespace TracExplorer.Common.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Confirm Remove.
         /// </summary>
-        internal static string CaptionConfirmDelete {
+        internal static string Title_ConfirmDelete {
             get {
-                return ResourceManager.GetString("CaptionConfirmDelete", resourceCulture);
+                return ResourceManager.GetString("Title_ConfirmDelete", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Edit Trac Server.
         /// </summary>
-        internal static string CaptionEditServer {
+        internal static string Title_EditServer {
             get {
-                return ResourceManager.GetString("CaptionEditServer", resourceCulture);
+                return ResourceManager.GetString("Title_EditServer", resourceCulture);
             }
         }
         
@@ -88,9 +88,9 @@ namespace TracExplorer.Common.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Are you sure you want to remove {0}?.
         /// </summary>
-        internal static string ConfirmDelTracServer {
+        internal static string Confirm_DeleteTracServer {
             get {
-                return ResourceManager.GetString("ConfirmDelTracServer", resourceCulture);
+                return ResourceManager.GetString("Confirm_DeleteTracServer", resourceCulture);
             }
         }
         
@@ -112,54 +112,54 @@ namespace TracExplorer.Common.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Checking Server Connectivity....
         /// </summary>
-        internal static string LabelChecking {
+        internal static string Status_ServerChecking {
             get {
-                return ResourceManager.GetString("LabelChecking", resourceCulture);
+                return ResourceManager.GetString("Status_ServerChecking", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Server Check Failed.
         /// </summary>
-        internal static string LabelCheckingFailure {
+        internal static string Status_ServerCheckFailure {
             get {
-                return ResourceManager.GetString("LabelCheckingFailure", resourceCulture);
+                return ResourceManager.GetString("Status_ServerCheckFailure", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Server Check Successful.
         /// </summary>
-        internal static string LabelCheckingSuccess {
+        internal static string Status_ServerCheckSuccess {
             get {
-                return ResourceManager.GetString("LabelCheckingSuccess", resourceCulture);
+                return ResourceManager.GetString("Status_ServerCheckSuccess", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Remove.
         /// </summary>
-        internal static string MenuDelete {
+        internal static string Menu_Delete {
             get {
-                return ResourceManager.GetString("MenuDelete", resourceCulture);
+                return ResourceManager.GetString("Menu_Delete", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Add New Trac Server.
         /// </summary>
-        internal static string MenuNewServer {
+        internal static string Menu_NewServer {
             get {
-                return ResourceManager.GetString("MenuNewServer", resourceCulture);
+                return ResourceManager.GetString("Menu_NewServer", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Refresh.
         /// </summary>
-        internal static string MenuRefresh {
+        internal static string Menu_Refresh {
             get {
-                return ResourceManager.GetString("MenuRefresh", resourceCulture);
+                return ResourceManager.GetString("Menu_Refresh", resourceCulture);
             }
         }
         
@@ -173,108 +173,44 @@ namespace TracExplorer.Common.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Attributes.
         /// </summary>
-        internal static string NodeAttributes {
+        internal static string Label_Attributes {
             get {
-                return ResourceManager.GetString("NodeAttributes", resourceCulture);
+                return ResourceManager.GetString("Label_Attributes", resourceCulture);
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Components.
-        /// </summary>
-        internal static string NodeComponents {
-            get {
-                return ResourceManager.GetString("NodeComponents", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Milestones.
-        /// </summary>
-        internal static string NodeMilestones {
-            get {
-                return ResourceManager.GetString("NodeMilestones", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Priorities.
-        /// </summary>
-        internal static string NodePriorities {
-            get {
-                return ResourceManager.GetString("NodePriorities", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Resolutions.
-        /// </summary>
-        internal static string NodeResolutions {
-            get {
-                return ResourceManager.GetString("NodeResolutions", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Severities.
-        /// </summary>
-        internal static string NodeSeverities {
-            get {
-                return ResourceManager.GetString("NodeSeverities", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Statuses.
-        /// </summary>
-        internal static string NodeStatuses {
-            get {
-                return ResourceManager.GetString("NodeStatuses", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Tickets.
         /// </summary>
-        internal static string NodeTickets {
+        internal static string Label_Tickets {
             get {
-                return ResourceManager.GetString("NodeTickets", resourceCulture);
+                return ResourceManager.GetString("Label_Tickets", resourceCulture);
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Ticket Types.
-        /// </summary>
-        internal static string NodeTicketTypes {
-            get {
-                return ResourceManager.GetString("NodeTicketTypes", resourceCulture);
-            }
-        }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Versions.
-        /// </summary>
-        internal static string NodeVersions {
-            get {
-                return ResourceManager.GetString("NodeVersions", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to waiting....
         /// </summary>
-        internal static string NodeWaiting {
+        internal static string Status_Loading {
             get {
-                return ResourceManager.GetString("NodeWaiting", resourceCulture);
+                return ResourceManager.GetString("Status_Loading", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Looks up a localized string similar to Wiki Pages.
         /// </summary>
-        internal static string NodeWikiPages {
+        internal static string Label_WikiPages {
             get {
-                return ResourceManager.GetString("NodeWikiPages", resourceCulture);
+                return ResourceManager.GetString("Label_WikiPages", resourceCulture);
             }
         }
         

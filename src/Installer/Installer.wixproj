@@ -12,17 +12,20 @@
   <Import Project="..\..\Directory.Build.props" />
   <PropertyGroup>
     <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>en-US;ja-JP</Cultures>
     <!-- ICE91 assumes per-machine installs; ICE61 flags the intentional same-version development upgrades. -->
     <SuppressIces>$(SuppressIces);ICE91;ICE61</SuppressIces>
     <PdbOutputPath>$(IntermediateOutputPath)</PdbOutputPath>
     <OutputName>TracExplorer-$(TracExplorerVersion)</OutputName>
-    <OutputPath Condition="'$(Configuration)' == 'Release'">$(TracExplorerRoot)dist\</OutputPath>
+    <OutputPath Condition="'$(Configuration)' == 'Release'">$(IntermediateOutputPath)localized\</OutputPath>
     <DefineConstants>BUILD=$(Configuration);TracExplorerVersion=$(TracExplorerVersion)</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <DefineConstants>$(DefineConstants);Debug</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Strings.en-US.wxl" />
+    <EmbeddedResource Include="Strings.ja-JP.wxl" />
     <Compile Include="TracExplorer.wxs" />
     <Compile Include="StructureFragment.wxs" />
   </ItemGroup>

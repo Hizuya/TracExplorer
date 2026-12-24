@@ -46,7 +46,12 @@
   <ItemGroup>
     <Resource Include="Resources\trac.png" />
     <Content Include="TracImages.imagemanifest" IncludeInVSIX="true" />
+    <Content Include="ja-JP\Extension.vsixlangpack" IncludeInVSIX="true" />
   </ItemGroup>
   <Target Name="GetVsixVersion" Outputs="$(TracExplorerBinaryVersion)" />
   <Import Project="..\..\build\Installer.targets" />
+  <ItemGroup>
+    <EmbeddedResource Update="Resources.resx"><Generator>ResXFileCodeGenerator</Generator><LastGenOutput>Resources.Designer.cs</LastGenOutput></EmbeddedResource>
+    <Compile Update="Resources.Designer.cs"><AutoGen>True</AutoGen><DesignTime>True</DesignTime><DependentUpon>Resources.resx</DependentUpon></Compile>
+  </ItemGroup>
 </Project>

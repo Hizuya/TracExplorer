@@ -49,7 +49,7 @@ namespace Gui.Wizard
 				}
 				else
 				{
-					throw new ArgumentOutOfRangeException("NextPage",value,"The page you tried to set was not found in the wizard.");
+					throw new ArgumentOutOfRangeException("NextPage",value,TracExplorer.Common.CommonResources.GetString("ArgumentOutOfRangeException_WizardPageNotFound"));
 				}
 			}
 		}

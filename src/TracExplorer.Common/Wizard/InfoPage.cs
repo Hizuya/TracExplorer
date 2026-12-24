@@ -63,7 +63,7 @@ namespace Gui.Wizard
 			this.lblDescription.Name = "lblDescription";
 			this.lblDescription.Size = new System.Drawing.Size(304, 328);
 			this.lblDescription.TabIndex = 8;
-			this.lblDescription.Text = "This wizard enables you to...";
+			this.lblDescription.Text = TracExplorer.Common.CommonResources.GetString("Label_WizardInfoPlaceholder");
 			// 
 			// InfoPage
 			// 

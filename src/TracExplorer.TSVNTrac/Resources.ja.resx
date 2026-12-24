@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Message_ServerNotFound" xml:space="preserve">
+    <value>サーバー情報が見つかりません。</value>
+  </data>
+  <data name="Label_ChooseTickets" xml:space="preserve">
+    <value>チケットを選択</value>
+  </data>
+  <data name="Title_AddNewTracProvider" xml:space="preserve">
+    <value>Trac プロバイダーの追加</value>
+  </data>
+  <data name="Title_PleaseSelectYourTickets" xml:space="preserve">
+    <value>チケットを選択してください</value>
+  </data>
+  <data name="Message_QueryNotFound" xml:space="preserve">
+    <value>チケットクエリが見つかりません。</value>
+  </data>
+  <data name="Message_SelectionDefinitionsNotFound" xml:space="preserve">
+    <value>選択肢の定義が見つかりません。</value>
+  </data>
+  <data name="Message_InvalidParameters" xml:space="preserve">
+    <value>パラメーターが無効です。</value>
+  </data>
+  <data name="Label_Format" xml:space="preserve">
+    <value>書式:</value>
+  </data>
+  <data name="Label_ProviderSelectionHelp" xml:space="preserve">
+    <value>チケット一覧で選択できる項目を選んでください。</value>
+  </data>
+  <data name="Confirm_SelectQueryForInvalidParameters" xml:space="preserve">
+    <value>パラメーターが無効です。TracExplorer を開いてクエリを選択しますか。</value>
+  </data>
+  <data name="Message_PasteParameters" xml:space="preserve">
+    <value>クリップボードのテキストをパラメーター欄に貼り付けてください。</value>
+  </data>
+  <data name="ToolTip_ProviderFormatHelp" xml:space="preserve">
+    <value>使用できる値: {0} 選択肢、{1} ID、{2} 概要。</value>
+  </data>
+  <data name="Label_PleaseSelectTicketQuery" xml:space="preserve">
+    <value>チケットクエリを選択してください。</value>
+  </data>
+</root>

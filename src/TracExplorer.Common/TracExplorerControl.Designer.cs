@@ -71,7 +71,7 @@
 
             this.btnNewServer.Name = "btnNewServer";
             this.btnNewServer.Size = new System.Drawing.Size(201, 22);
-            this.btnNewServer.Text = "New Trac Server";
+            this.btnNewServer.Text = TracExplorer.Common.CommonResources.GetString("Menu_NewServer");
             this.btnNewServer.Click += new System.EventHandler(this.btnNewTracServer_Click);
             // 
             // treeTrac
@@ -83,7 +83,7 @@
             this.treeTrac.Name = "treeTrac";
             treeNode2.ContextMenuStrip = this.ctmServers;
             treeNode2.Name = "nodeServers";
-            treeNode2.Text = "Trac Servers";
+            treeNode2.Text = TracExplorer.Common.CommonResources.GetString("Label_TracServers");
             this.treeTrac.Nodes.AddRange(new System.Windows.Forms.TreeNode[] {
             treeNode2});
             this.treeTrac.SelectedImageIndex = 0;
@@ -117,14 +117,14 @@
             this.btnServerRefresh.ImageTransparentColor = System.Drawing.Color.Fuchsia;
             this.btnServerRefresh.Name = "btnServerRefresh";
             this.btnServerRefresh.Size = new System.Drawing.Size(145, 22);
-            this.btnServerRefresh.Text = "Refresh";
+            this.btnServerRefresh.Text = TracExplorer.Common.CommonResources.GetString("Menu_Refresh");
             this.btnServerRefresh.Click += new System.EventHandler(this.btnServerRefresh_Click);
             // 
             // editToolStripMenuItem
             // 
             this.editToolStripMenuItem.Name = "editToolStripMenuItem";
             this.editToolStripMenuItem.Size = new System.Drawing.Size(152, 22);
-            this.editToolStripMenuItem.Text = "Edit";
+            this.editToolStripMenuItem.Text = TracExplorer.Common.CommonResources.GetString("Menu_Edit");
             this.editToolStripMenuItem.Click += new System.EventHandler(this.mnuServerEdit_Click);
             // 
             // btnServerDelete
@@ -133,7 +133,7 @@
             this.btnServerDelete.ImageTransparentColor = System.Drawing.Color.Fuchsia;
             this.btnServerDelete.Name = "btnServerDelete";
             this.btnServerDelete.Size = new System.Drawing.Size(145, 22);
-            this.btnServerDelete.Text = "Remove";
+            this.btnServerDelete.Text = TracExplorer.Common.CommonResources.GetString("Menu_Delete");
             this.btnServerDelete.Click += new System.EventHandler(this.btnDelTracServer_Click);
             // 
             // toolStripContainer1
@@ -174,7 +174,7 @@
             this.btnNewTracServer.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.btnNewTracServer.Name = "btnNewTracServer";
             this.btnNewTracServer.Size = new System.Drawing.Size(23, 22);
-            this.btnNewTracServer.Text = "Add new Trac server";
+            this.btnNewTracServer.Text = TracExplorer.Common.CommonResources.GetString("Button_AddServerTooltip");
             this.btnNewTracServer.Click += new System.EventHandler(this.btnNewTracServer_Click);
             // 
             // btnDelTracServer
@@ -185,7 +185,7 @@
             this.btnDelTracServer.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.btnDelTracServer.Name = "btnDelTracServer";
             this.btnDelTracServer.Size = new System.Drawing.Size(23, 22);
-            this.btnDelTracServer.Text = "Remove Trac server";
+            this.btnDelTracServer.Text = TracExplorer.Common.CommonResources.GetString("Button_RemoveTracServer");
             this.btnDelTracServer.Click += new System.EventHandler(this.btnDelTracServer_Click);
             // 
             // ctmTickets
@@ -199,7 +199,7 @@
             // 
             this.btnNewTicketQuery.Name = "btnNewTicketQuery";
             this.btnNewTicketQuery.Size = new System.Drawing.Size(208, 22);
-            this.btnNewTicketQuery.Text = "New Ticket Query";
+            this.btnNewTicketQuery.Text = TracExplorer.Common.CommonResources.GetString("Menu_NewTicketQuery");
             this.btnNewTicketQuery.Click += new System.EventHandler(this.btnNewTicketQuery_Click);
             // 
             // ctmTicket
@@ -215,7 +215,7 @@
             // 
             this.btnQueryOpen.Name = "btnQueryOpen";
             this.btnQueryOpen.Size = new System.Drawing.Size(152, 22);
-            this.btnQueryOpen.Text = "Open";
+            this.btnQueryOpen.Text = TracExplorer.Common.CommonResources.GetString("Menu_Open");
             this.btnQueryOpen.Click += new System.EventHandler(this.btnQueryOpen_Click);
             // 
             // btnDelQuery
@@ -224,14 +224,14 @@
             this.btnDelQuery.ImageTransparentColor = System.Drawing.Color.Fuchsia;
             this.btnDelQuery.Name = "btnDelQuery";
             this.btnDelQuery.Size = new System.Drawing.Size(152, 22);
-            this.btnDelQuery.Text = "Remove";
+            this.btnDelQuery.Text = TracExplorer.Common.CommonResources.GetString("Menu_Delete");
             this.btnDelQuery.Click += new System.EventHandler(this.btnDelQuery_Click);
             // 
             // editToolStripMenuItem1
             // 
             this.editToolStripMenuItem1.Name = "editToolStripMenuItem1";
             this.editToolStripMenuItem1.Size = new System.Drawing.Size(152, 22);
-            this.editToolStripMenuItem1.Text = "Edit";
+            this.editToolStripMenuItem1.Text = TracExplorer.Common.CommonResources.GetString("Menu_Edit");
             this.editToolStripMenuItem1.Click += new System.EventHandler(this.mnuQueryEdit_Click);
             // 
             // TracExplorerControl

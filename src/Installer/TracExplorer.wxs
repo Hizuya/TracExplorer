@@ -9,16 +9,17 @@
   <?include Includes.wxi?>
 	<Product Id="*" 
            Name="$(var.ProductName)"
-           Language="1033" 
+           Language="!(loc.ProductLanguage)" 
            Version="$(var.TracExplorerVersion)"
            Manufacturer="TracExplorer" 
            UpgradeCode="$(var.Property_UpgradeCode)">
     
 		<Package Id="*" 
              InstallerVersion="200"
+             SummaryCodepage="!(loc.SummaryCodepage)"
              InstallScope="perUser" InstallPrivileges="limited"
              Keywords="$(var.PackageKeywords)"
-		         Description="$(var.PackageDescription)"
+		         Description="!(loc.PackageDescription)"
 		         Comments="$(var.PackageComments)"
 		         Manufacturer="$(var.PackageManufacturer)"
              Platform="$(sys.BUILDARCH)"
@@ -27,12 +28,14 @@
 		<Media Id="1" Cabinet="Installer.cab" EmbedCab="yes" />
 
     <PropertyRef Id="WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED"/>
-    <Condition Message="TracExplorer can only be installed for the current user.">NOT ALLUSERS</Condition>
+    <Condition Message="!(loc.OnlyCurrentUser)">NOT ALLUSERS</Condition>
 
-    <Condition Message="This application requires .NET Framework 4.8 or later. Please install the .NET Framework then run this installer again.">
+    <Condition Message="!(loc.RequiresNet48)">
       <![CDATA[Installed OR WIX_IS_NETFRAMEWORK_48_OR_LATER_INSTALLED]]>
     </Condition>
 
+    <Property Id="TracExplorerCloseVisualStudio" Value="!(loc.CloseVisualStudio)" />
+    <Property Id="TracExplorerCloseVisualStudioRetry" Value="!(loc.CloseVisualStudioRetry)" />
     <Property Id="TracExplorerVsixInstaller" Hidden="yes" />
     <Property Id="TracExplorerFirstUserProfileVersion" Value="$(var.FirstUserProfileVersion)" />
     <Property Id="TracExplorerLegacyUpgradeCode" Value="$(var.LegacyUpgradeCode)" />
@@ -40,13 +43,13 @@
     <CustomAction Id="FindLegacyTracExplorer" BinaryKey="InstallerActions"
                   DllEntry="FindLegacyInstallation" Execute="immediate" Return="check" />
     <CustomAction Id="RequireLegacyTracExplorerUninstalled"
-                  Error="The original TracExplorer is installed. Uninstall it in Settings > Apps > Installed apps, then run this installer again." />
+                  Error="!(loc.LegacyInstalled)" />
     <CustomAction Id="RequireMachineForkUninstalled"
-                  Error="A machine-wide TracExplorer fork is installed and cannot be upgraded by this per-user installer. Uninstall it in Settings > Apps > Installed apps, then run this installer again." />
+                  Error="!(loc.MachineForkInstalled)" />
     <CustomAction Id="FindTracExplorerVisualStudio" BinaryKey="InstallerActions"
                   DllEntry="FindVisualStudio" Execute="immediate" Return="check" />
-    <CustomAction Id="RequireTracExplorerFeature" Error="Select at least one TracExplorer feature to install." />
-    <CustomAction Id="RequireVSTracVisualStudio" Error="VSTrac requires Visual Studio 2022 17.14 or Visual Studio 2026." />
+    <CustomAction Id="RequireTracExplorerFeature" Error="!(loc.RequireFeature)" />
+    <CustomAction Id="RequireVSTracVisualStudio" Error="!(loc.RequireVisualStudio)" />
     <CustomAction Id="RequireVisualStudioClosed" BinaryKey="InstallerActions"
                   DllEntry="RequireVisualStudioClosed" Execute="immediate" Return="check" />
     <CustomAction Id="RemoveVSTracVsix" BinaryKey="InstallerActions"
@@ -58,7 +61,7 @@
     <SetProperty Id="RestoreVSTracVsix" Value="Installer=[TracExplorerVsixInstaller];Package=[#VSTracVsixFile]"
                  Before="RestoreVSTracVsix" Sequence="execute"><![CDATA[TracExplorerVsixInstaller AND $VSTracVsix = 2 AND ?VSTracVsix > 2]]></SetProperty>
     <CustomAction Id="PreventDowngrading"
-              Error="Newer version already installed." />
+              Error="!(loc.NewerInstalled)" />
     
     <InstallExecuteSequence>
       <Custom Action="PreventDowngrading" After="FindRelatedProducts">NEWPRODUCTFOUND OR LEGACYFORKNEWER</Custom>
@@ -111,21 +114,25 @@
     <WixVariable Id="WixUIDialogBmp" Value="TracDialog.bmp" />
     <WixVariable Id="WixUIBannerBmp" Value="TracBanner.bmp" />
 
-    <Feature Id="Desktop" Title="Trac Explorer desktop"
-             Description="Configure servers and browse tickets without a host application."
+    <Feature Id="Desktop" Title="!(loc.DesktopTitle)"
+             Description="!(loc.DesktopDescription)"
              Level="1" Absent="allow" AllowAdvertise="no">
       <ComponentRef Id="TracExplorerDesktop" />
+      <ComponentRef Id="DesktopJapaneseResources" />
       <ComponentRef Id="TracExplorer.Common.dll64" />
+      <ComponentRef Id="CommonJapaneseResources" />
       <ComponentRef Id="Kveer.XmlRPC.dll64" />
       <ComponentRef Id="KveerXmlRpcLicense" />
       <ComponentRef Id="LucideLicense" />
       <ComponentRef Id="ApplicationShortcut" />
     </Feature>
-    <Feature Id="TSVNTrac" Title="TortoiseSVN integration"
-             Description="Select Trac tickets from the TortoiseSVN commit dialog."
+    <Feature Id="TSVNTrac" Title="!(loc.TsvnTitle)"
+             Description="!(loc.TsvnDescription)"
              Level="1" Absent="allow" AllowAdvertise="no">
       <ComponentRef Id="TracExplorer.Common.dll64" />
+      <ComponentRef Id="CommonJapaneseResources" />
       <ComponentRef Id="TracExplorer.TSVNTrac.dll64" />
+      <ComponentRef Id="TsvnJapaneseResources" />
       <ComponentRef Id="TsvnTracCom32" />
       <ComponentRef Id="Interop.BugTraqProvider.dll64" />
       <ComponentRef Id="Kveer.XmlRPC.dll64" />
@@ -133,8 +140,8 @@
       <ComponentRef Id="LucideLicense" />
       <ComponentRef Id="ApplicationShortcut" />
     </Feature>
-    <Feature Id="VSTrac" Title="Visual Studio integration"
-             Description="Add Trac Explorer to Visual Studio 2022 or Visual Studio 2026."
+    <Feature Id="VSTrac" Title="!(loc.VsTitle)"
+             Description="!(loc.VsDescription)"
              Level="1" Absent="allow" AllowAdvertise="no">
       <Condition Level="0">NOT Installed AND NOT TracExplorerVsixInstaller</Condition>
       <ComponentRef Id="VSTracVsix" />
