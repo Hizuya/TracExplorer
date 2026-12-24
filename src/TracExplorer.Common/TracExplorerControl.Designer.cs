@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.TreeNode treeNode1 = new System.Windows.Forms.TreeNode("Favourites");
             System.Windows.Forms.TreeNode treeNode2 = new System.Windows.Forms.TreeNode("Trac Servers");
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TracExplorerControl));
             this.ctmServers = new System.Windows.Forms.ContextMenuStrip(this.components);
@@ -82,13 +81,10 @@
             this.treeTrac.ImageList = this.imageSmall;
             this.treeTrac.Location = new System.Drawing.Point(0, 0);
             this.treeTrac.Name = "treeTrac";
-            treeNode1.Name = "nodeFavourites";
-            treeNode1.Text = "Favourites";
             treeNode2.ContextMenuStrip = this.ctmServers;
             treeNode2.Name = "nodeServers";
             treeNode2.Text = "Trac Servers";
             this.treeTrac.Nodes.AddRange(new System.Windows.Forms.TreeNode[] {
-            treeNode1,
             treeNode2});
             this.treeTrac.SelectedImageIndex = 0;
             this.treeTrac.Size = new System.Drawing.Size(263, 302);
