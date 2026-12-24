@@ -1,3 +1,4 @@
+#pragma warning disable VSEXTPREVIEW_SETTINGS
 using System;
 using System.ComponentModel.Design;
 using System.Runtime.InteropServices;
@@ -6,11 +7,13 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
+using Microsoft.VisualStudio.Extensibility;
+using Microsoft.VisualStudio.Utilities.UnifiedSettings;
 using TracExplorer.Common;
 
 namespace TracExplorer.VSTrac
 {
-    [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
+    [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true, RegisterUsing = RegistrationMethod.CodeBase)]
     [ProvideMenuResource("Menus.ctmenu", 1)]
     [ProvideAutoLoad("e80ef1cb-6d64-4609-8faa-feacfd3bc89f", PackageAutoLoadFlags.BackgroundLoad)]
     [ProvideToolWindow(typeof(ExplorerToolWindow))]
@@ -89,9 +92,30 @@ namespace TracExplorer.VSTrac
                 ActivityLog.LogError(nameof(VSTracPackage), "Unable to import legacy window settings: " + ex);
             }
         }
+        [Guid("e3684f31-344e-42ea-9047-b620fdc7ac25")]
+        private sealed class SVsUnifiedSettingsManager { }
         internal void OpenBrowser(string url)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
+            var choice = JoinableTaskFactory.Run(async delegate
+            {
+                var settings = await GetServiceAsync(typeof(SVsUnifiedSettingsManager)) as ISettingsManager;
+                if (settings != null)
+                    return settings.GetReader().GetValueOrThrow<string>("tracExplorer.browser");
+                var extensibility = await GetServiceAsync<VisualStudioExtensibility, VisualStudioExtensibility>(false, DisposalToken);
+                if (extensibility == null)
+                    throw new InvalidOperationException("The Visual Studio settings service is unavailable.");
+                var result = await extensibility.Settings().ReadEffectiveValueAsync(BrowserSettings.Browser, DisposalToken);
+                if (!result.Succeeded)
+                    throw new InvalidOperationException("Unable to read the browser setting.", result.Error);
+                return result.Value;
+            });
+            ThreadHelper.ThrowIfNotOnUIThread();
+            if (choice == "external")
+            {
+                System.Diagnostics.Process.Start(url);
+                return;
+            }
             var browser = GetService(typeof(SVsWebBrowsingService)) as IVsWebBrowsingService;
             if (browser == null)
                 throw new InvalidOperationException("The Visual Studio web browsing service is unavailable.");

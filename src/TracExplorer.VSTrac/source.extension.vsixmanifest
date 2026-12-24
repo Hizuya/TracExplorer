@@ -5,7 +5,7 @@
     <DisplayName>TracExplorer</DisplayName>
     <Description xml:space="preserve">Trac integration for Visual Studio.</Description>
   </Metadata>
-  <Installation>
+  <Installation ExtensionType="VSSDK+VisualStudio.Extensibility">
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.14,19.0)">
       <ProductArchitecture>amd64</ProductArchitecture>
     </InstallationTarget>

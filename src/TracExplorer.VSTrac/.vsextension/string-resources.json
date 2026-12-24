@@ -1,0 +1,7 @@
+{
+  "TracExplorer.Category": "TracExplorer",
+  "TracExplorer.Browser": "Browser",
+  "TracExplorer.Internal": "Internal",
+  "TracExplorer.External": "External",
+  "TracExplorer.Browser.Description": "Choose where to open Trac pages."
+}
