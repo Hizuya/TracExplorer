@@ -51,6 +51,26 @@ context during an upgrade. Close Visual Studio before installing or removing VST
 The solution builds the VSTrac VSIX. A Release build also writes the
 versioned MSI to `dist/` with the desktop application and both integrations.
 
+## Double-click tasks
+
+The following files are in `src/`, next to `TracExplorer2026.sln`:
+
+- `ManualCheck-Desktop.cmd` and `ManualCheck-TSVNTrac.cmd` build and open the
+  offline test applications.
+- `ManualCheck-VSTrac.cmd` builds and deploys the offline VSIX, then opens its
+  experimental Visual Studio instance. It uses the effective
+  `VSSDKTargetPlatformRegRootSuffix` for both deployment and launch, including
+  any override in `TracExplorer.VSTracTest.csproj.user`.
+- `Run-AutomatedTests.cmd` runs CommonTest without the Trac server integration
+  tests. Results and logs are saved under `obj/TaskLogs/`.
+- `Build-Packages.cmd` rebuilds the Release solution and validates the
+  multilingual MSI in `dist/` and the normal VSTrac VSIX in
+  `bin/TracExplorer.VSTrac/Release/`. See its log for both output paths.
+
+The scripts find the installed Visual Studio tools automatically. For VSIX
+tasks, install the Visual Studio extension development workload. If a task
+fails, its console stays open and shows the log path.
+
 ## Release procedure
 
 Update the release version in `build/Version.props`. Build the VSIX and the
