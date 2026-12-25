@@ -112,10 +112,10 @@
     <value>認証なし</value>
   </data>
   <data name="Label_Authentication" xml:space="preserve">
-    <value>認証</value>
+    <value>認証情報</value>
   </data>
   <data name="Title_Authentication" xml:space="preserve">
-    <value>認証</value>
+    <value>認証情報</value>
   </data>
   <data name="Label_Password" xml:space="preserve">
     <value>パスワード:</value>

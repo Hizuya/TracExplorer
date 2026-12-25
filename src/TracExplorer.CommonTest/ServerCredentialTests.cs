@@ -280,6 +280,19 @@ namespace TracExplorer.CommonTest
                 Assert.IsTrue(label.Bottom < input.Top, pair[0] + " overlaps its input");
                 Assert.AreEqual(SystemFonts.MessageBoxFont.FontFamily.Name, input.Font.FontFamily.Name);
             }
+            var page = (Control)type.GetField("wizardPage1", PrivateInstance).GetValue(form);
+            var url = (TextBox)type.GetField("txtServer", PrivateInstance).GetValue(form);
+            var urlLabel = (Label)type.GetField("label1", PrivateInstance).GetValue(form);
+            int gap = Math.Max(6, form.Font.Height / 2);
+            int edge;
+            using (var errors = new ErrorProvider())
+                edge = Math.Max(errors.Icon.Width + gap, Math.Max(12, form.Font.Height));
+            Assert.IsTrue(url.Visible, "The server URL input must be visible.");
+            Assert.AreEqual(edge, urlLabel.Left);
+            Assert.AreEqual(edge, urlLabel.Top);
+            Assert.AreEqual(edge + Math.Max(1, form.Font.Height / 6), url.Left);
+            Assert.AreEqual(edge, page.ClientSize.Width - url.Right);
+            Assert.IsTrue(url.Width > 0, "The server URL input must have a positive width.");
             var buttons = wizard.Controls.Find("pnlButtons", false)[0];
             foreach (Control button in buttons.Controls)
             {
@@ -335,6 +348,7 @@ namespace TracExplorer.CommonTest
                         form.Show();
                         Application.DoEvents();
                         var wizard = (Gui.Wizard.Wizard)typeof(AddNewServerForm).GetField("wizard1", PrivateInstance).GetValue(form);
+                        AssertServerLayout(form);
                         Assert.IsTrue(wizard.NextEnabled, "An unchanged saved Basic credential should be valid.");
                         form.Close();
                     }

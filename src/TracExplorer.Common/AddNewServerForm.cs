@@ -88,6 +88,8 @@ namespace TracExplorer.Common
             _memoryStream.Position = 0;
             _server = (ServerDetails)s.Deserialize(_memoryStream);
             InitializeComponent();
+            wizardPage2.IsFinishPage = true;
+            wizardPage2.CloseFromNext += wizardPage2_CloseFromNext;
             Icon = TracExplorer.Common.TracExplorerIcon.Value;
             InitializeCertificateControls();
         }
@@ -265,12 +267,37 @@ namespace TracExplorer.Common
 
         }
 
+        private void wizardPage2_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
+        {
+            if (_editMode) SaveServer(e, wizardPage2);
+        }
+
+        private void SaveServer(Gui.Wizard.PageEventArgs e, Gui.Wizard.WizardPage page)
+        {
+            try
+            {
+                CommonRoot.SaveServer(_originalServerName, _server);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToSaveServer"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                e.Page = page;
+            }
+        }
+
         private void LayoutForSystemFont()
         {
             int gap = Math.Max(6, Font.Height / 2);
+            int edge = Gui.Wizard.Wizard.GetDialogEdge(Font);
+            int inputLeft = edge + Math.Max(1, Font.Height / 6);
             wizard1.SizeNavigationButtons();
 
+            label1.Location = new Point(edge, edge);
             txtServer.Top = label1.Bottom + gap;
+
+            rdoAuth_None.Left = rdoAuth_Integrated.Left = rdoAuth_Basic.Left = rdoAuth_ClientCert.Left = inputLeft;
+            grpBoxAuth.Left = inputLeft;
+            grpBoxAuth.Width = wizardPage1.ClientSize.Width - edge - inputLeft;
             rdoAuth_None.Top = txtServer.Bottom + gap * 2;
             rdoAuth_Integrated.Top = rdoAuth_None.Bottom + gap;
             rdoAuth_Basic.Top = rdoAuth_Integrated.Bottom + gap;
@@ -288,19 +315,34 @@ namespace TracExplorer.Common
             certificateExpiry.Location = new Point(label3.Left, label3.Top);
             UpdateCertificateDisplay();
 
-            int requiredHeight = grpBoxAuth.Bottom + gap * 2 + wizard1.pnlButtons.Height;
+            int requiredHeight = grpBoxAuth.Bottom + edge + wizard1.pnlButtons.Height;
             if (ClientSize.Height < requiredHeight)
                 ClientSize = new Size(ClientSize.Width, requiredHeight);
 
+            label4.Location = new Point(edge, edge);
+            label4.Width = wizardPage3.ClientSize.Width - edge * 2;
             label4.Height = label4.GetPreferredSize(new Size(label4.Width, 0)).Height;
-            lstTicketQueries.Top = label4.Bottom + gap;
-            chkSelectAll.Top = wizardPage3.ClientSize.Height - chkSelectAll.Height - gap;
+            lstTicketQueries.Location = new Point(inputLeft, label4.Bottom + gap);
+            lstTicketQueries.Width = wizardPage3.ClientSize.Width - edge - inputLeft;
+            chkSelectAll.Left = inputLeft;
+            chkSelectAll.Top = wizardPage3.ClientSize.Height - chkSelectAll.Height - edge;
             lstTicketQueries.Height = Math.Max(Font.Height * 4, chkSelectAll.Top - gap - lstTicketQueries.Top);
+
+            lblStatus.Location = new Point(edge, edge);
+            lblError.SetBounds(edge, lblStatus.Bottom + gap, wizardPage2.ClientSize.Width - edge * 2,
+                wizardPage2.ClientSize.Height - lblStatus.Bottom - gap - edge);
+            pictureBox1.Location = new Point(edge, lblStatus.Bottom + gap);
         }
 
         private void AddNewServerForm_Load(object sender, EventArgs e)
         {
             LayoutForSystemFont();
+            Shown += delegate
+            {
+                int edge = Gui.Wizard.Wizard.GetDialogEdge(Font);
+                int inputLeft = edge + Math.Max(1, Font.Height / 6);
+                txtServer.SetBounds(inputLeft, txtServer.Top, wizardPage1.ClientSize.Width - edge - inputLeft, txtServer.Height);
+            };
             if (_server != null) 
             {
                 if (_editMode) this.Text = Properties.Resources.Title_EditServer;
@@ -402,15 +444,7 @@ namespace TracExplorer.Common
                 _server.TicketQueries.Add(query);
             }
 
-            try
-            {
-                CommonRoot.SaveServer(_originalServerName, _server);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToSaveServer"), MessageBoxButtons.OK, MessageBoxIcon.Error);
-                e.Page = wizardPage3;
-            }
+            SaveServer(e, wizardPage3);
         }
 
         private void chkSelectAll_CheckedChanged(object sender, EventArgs e)

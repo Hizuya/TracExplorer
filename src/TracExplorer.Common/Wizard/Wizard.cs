@@ -47,19 +47,25 @@ namespace Gui.Wizard
         internal void SizeNavigationButtons()
         {
             int gap = Math.Max(8, Font.Height / 2);
+            int edge = GetDialogEdge(Font);
             Size size = GetNavigationButtonSize(Font, btnBack, btnNext, btnCancel);
             int height = size.Height;
             int width = size.Width;
-            pnlButtons.Height = height + gap * 2 + 2;
-            int right = pnlButtons.ClientSize.Width - gap;
+            pnlButtons.Height = height + edge * 2 + 2;
+            int right = pnlButtons.ClientSize.Width - edge;
             foreach (Button button in new[] { btnCancel, btnNext, btnBack })
             {
                 button.Size = new Size(width, height);
-                button.Location = new Point(right - width, gap + 2);
+                button.Location = new Point(right - width, edge + 2);
                 right = button.Left - gap;
             }
         }
 
+        internal static int GetDialogEdge(Font font)
+        {
+            using (var errors = new ErrorProvider())
+                return Math.Max(errors.Icon.Width + Math.Max(6, font.Height / 2), Math.Max(12, font.Height));
+        }
         public static Size GetNavigationButtonSize(Font font)
         {
             using (var back = new Button { Font = font, Text = TracExplorer.Common.CommonResources.GetString("Button_Back"), FlatStyle = FlatStyle.System })
