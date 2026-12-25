@@ -51,9 +51,48 @@ namespace TracExplorer.Common
             get { return configPathOverride ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TracExplorer", "TracExplorer.Common.user.config"); }
         }
 
-        private static FileStream OpenExclusive()
+        internal static readonly XmlTracConfigurationStore DefaultStore =
+            new XmlTracConfigurationStore(() => ConfigPath, WindowsCredentialStore.Instance, null);
+
+        public static CommonRoot ReadLatest() { return DefaultStore.ReadLatest(); }
+
+        public static CommonRoot SaveServer(string oldName, ServerDetails server)
         {
-            string path = ConfigPath;
+            return DefaultStore.SaveServer(oldName, server);
+        }
+
+        internal static bool SaveAuthenticated(AuthenticationAttempt attempt) { return DefaultStore.SaveAuthenticated(attempt); }
+
+        public static CommonRoot DeleteServer(string serverName) { return DefaultStore.DeleteServer(serverName); }
+
+        public static CommonRoot ChangeQuery(string serverName, string oldName, TicketQueryDefinition query, out bool serverFound)
+        {
+            return DefaultStore.ChangeQuery(serverName, oldName, query, out serverFound);
+        }
+    }
+
+    public sealed class XmlTracConfigurationStore : ITracConfigurationStore
+    {
+        private readonly Func<string> configPath;
+        private readonly ICredentialStore credentials;
+        private readonly Func<CommonRoot> initialConfiguration;
+
+        public XmlTracConfigurationStore(string path, ICredentialStore credentials, Func<CommonRoot> initialConfiguration)
+            : this(() => path, credentials, initialConfiguration)
+        {
+            if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException(nameof(path));
+        }
+
+        internal XmlTracConfigurationStore(Func<string> configPath, ICredentialStore credentials, Func<CommonRoot> initialConfiguration)
+        {
+            this.configPath = configPath;
+            this.credentials = credentials ?? throw new ArgumentNullException(nameof(credentials));
+            this.initialConfiguration = initialConfiguration;
+        }
+
+        private FileStream OpenExclusive()
+        {
+            string path = configPath();
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             for (int attempt = 0; ; attempt++)
             {
@@ -66,14 +105,24 @@ namespace TracExplorer.Common
             }
         }
 
-        private static CommonRoot ReadLocked(FileStream stream)
+        private CommonRoot ReadLocked(FileStream stream)
         {
-            if (stream.Length == 0) return new CommonRoot();
-            stream.Position = 0;
-            return (CommonRoot)new XmlSerializer(typeof(CommonRoot)).Deserialize(stream);
+            CommonRoot root;
+            if (stream.Length == 0)
+            {
+                root = initialConfiguration == null ? new CommonRoot() : initialConfiguration();
+                if (initialConfiguration != null) WriteLocked(stream, root);
+            }
+            else
+            {
+                stream.Position = 0;
+                root = (CommonRoot)new XmlSerializer(typeof(CommonRoot)).Deserialize(stream);
+            }
+            foreach (ServerDetails server in root.Servers) server.Credentials = credentials;
+            return root;
         }
 
-        public static CommonRoot ReadLatest()
+        public CommonRoot ReadLatest()
         {
             using (FileStream stream = OpenExclusive())
             {
@@ -93,7 +142,7 @@ namespace TracExplorer.Common
                         if (root.Servers.Exists(x => !Object.ReferenceEquals(x, server) &&
                             String.Equals(x.Server, server.Server, StringComparison.OrdinalIgnoreCase)))
                             throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_ConflictingServerUrls"));
-                        CredentialStore.Write(server.Server, server.Username, server.Password);
+                        credentials.Write(server.Server, server.Username, server.Password);
                         server.EncryptPassword = null;
                         changed = true;
                     }
@@ -142,8 +191,9 @@ namespace TracExplorer.Common
             }
         }
 
-        public static CommonRoot SaveServer(string oldName, ServerDetails server)
+        public CommonRoot SaveServer(string oldName, ServerDetails server)
         {
+            server.Credentials = credentials;
             using (FileStream stream = OpenExclusive())
             {
                 CommonRoot root = ReadLocked(stream);
@@ -162,8 +212,8 @@ namespace TracExplorer.Common
                 if (basic)
                 {
                     string password = server.Password;
-                    hadCredential = CredentialStore.TryRead(server.Server, out priorUser, out priorPassword);
-                    CredentialStore.Write(server.Server, server.Username, password);
+                    hadCredential = credentials.TryRead(server.Server, out priorUser, out priorPassword);
+                    credentials.Write(server.Server, server.Username, password);
                 }
                 try
                 {
@@ -177,8 +227,8 @@ namespace TracExplorer.Common
                     server.EncryptPassword = legacy;
                     if (basic)
                     {
-                        if (hadCredential) CredentialStore.Write(server.Server, priorUser, priorPassword);
-                        else CredentialStore.Delete(server.Server);
+                        if (hadCredential) credentials.Write(server.Server, priorUser, priorPassword);
+                        else credentials.Delete(server.Server);
                     }
                     throw;
                 }
@@ -188,8 +238,8 @@ namespace TracExplorer.Common
                     if (!String.IsNullOrEmpty(oldName) &&
                         !String.Equals(oldName, server.Server, StringComparison.OrdinalIgnoreCase) &&
                         !root.Servers.Exists(x => String.Equals(x.Server, oldName, StringComparison.OrdinalIgnoreCase)))
-                        CredentialStore.Delete(oldName);
-                    if (!basic) CredentialStore.Delete(server.Server);
+                        credentials.Delete(oldName);
+                    if (!basic) credentials.Delete(server.Server);
                 }
                 catch (Exception ex)
                 {
@@ -201,7 +251,7 @@ namespace TracExplorer.Common
 
         // Only the authentication fields are updated, and only if they still
         // describe the settings that were used to start this request.
-        internal static bool SaveAuthenticated(AuthenticationAttempt attempt)
+        internal bool SaveAuthenticated(AuthenticationAttempt attempt)
         {
             using (FileStream stream = OpenExclusive())
             {
@@ -231,8 +281,8 @@ namespace TracExplorer.Common
                     if (hasCurrent != attempt.HadPassword || current != attempt.OriginalPassword) return false;
 
                     string priorUser, priorPassword;
-                    bool hadCredential = CredentialStore.TryRead(latest.Server, out priorUser, out priorPassword);
-                    CredentialStore.Write(latest.Server, attempt.Server.Username, attempt.Server.Password);
+                    bool hadCredential = credentials.TryRead(latest.Server, out priorUser, out priorPassword);
+                    credentials.Write(latest.Server, attempt.Server.Username, attempt.Server.Password);
                     try
                     {
                         latest.Username = attempt.Server.Username;
@@ -241,8 +291,8 @@ namespace TracExplorer.Common
                     }
                     catch
                     {
-                        if (hadCredential) CredentialStore.Write(latest.Server, priorUser, priorPassword);
-                        else CredentialStore.Delete(latest.Server);
+                        if (hadCredential) credentials.Write(latest.Server, priorUser, priorPassword);
+                        else credentials.Delete(latest.Server);
                         throw;
                     }
                 }
@@ -255,7 +305,7 @@ namespace TracExplorer.Common
             }
         }
 
-        public static CommonRoot DeleteServer(string serverName)
+        public CommonRoot DeleteServer(string serverName)
         {
             using (FileStream stream = OpenExclusive())
             {
@@ -265,7 +315,7 @@ namespace TracExplorer.Common
                 try
                 {
                     if (!root.Servers.Exists(x => String.Equals(x.Server, serverName, StringComparison.OrdinalIgnoreCase)))
-                        CredentialStore.Delete(serverName);
+                        credentials.Delete(serverName);
                 }
                 catch (Exception ex)
                 {
@@ -275,7 +325,7 @@ namespace TracExplorer.Common
             }
         }
 
-        public static CommonRoot ChangeQuery(string serverName, string oldName, TicketQueryDefinition query, out bool serverFound)
+        public CommonRoot ChangeQuery(string serverName, string oldName, TicketQueryDefinition query, out bool serverFound)
         {
             using (FileStream stream = OpenExclusive())
             {

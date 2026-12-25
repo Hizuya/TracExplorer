@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <ApplicationManifest>..\TracExplorer.Desktop\app.manifest</ApplicationManifest>
+    <AppConfig>..\TracExplorer.Desktop\App.config</AppConfig>
+    <ApplicationIcon>..\Installer\trac.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TracExplorer.Desktop\TracExplorer.Desktop.csproj" />
+    <ProjectReference Include="..\TracExplorer.TestSupport\TracExplorer.TestSupport.csproj" />
+  </ItemGroup>
+</Project>

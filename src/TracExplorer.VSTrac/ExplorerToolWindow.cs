@@ -15,8 +15,9 @@ namespace TracExplorer.VSTrac
         public ExplorerToolWindow()
         {
             BitmapImageMoniker = new Microsoft.VisualStudio.Imaging.Interop.ImageMoniker { Guid = new Guid("46B4F9BC-5C3C-4897-985A-EE6D04BB4C40"), Id = 1 };
-            Caption = "Trac Explorer";
-            var control = new TracExplorerControl { TracConnect = this };
+            var environment = VSTracEnvironment.Current;
+            Caption = environment.UsesServerAuthentication ? "Trac Explorer" : "Trac Explorer - Sample Data";
+            var control = new TracExplorerControl(environment) { TracConnect = this };
             control.ResetFont();
             host = new WindowsFormsHost { Child = control };
             host.SetResourceReference(WindowsFormsHost.FontFamilyProperty, "VsFont.EnvironmentFontFamily");

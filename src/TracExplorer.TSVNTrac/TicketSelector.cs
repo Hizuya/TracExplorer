@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Jan Linnenkohl
@@ -32,18 +32,19 @@ namespace TracExplorer.TSVNTrac
 {
     partial class TicketSelector : Form
     {
+        private readonly TracEnvironment environment;
+        private readonly string windowSettingsPath;
         private List<Ticket> _ticketsAffected = new List<Ticket>();
 
-        public TicketSelector(ServerDetails serverDetails, TicketQueryDefinition ticketDefinition, Selection selection)
+        internal TicketSelector(TracEnvironment environment, ServerDetails serverDetails,
+            TicketQueryDefinition ticketDefinition, Selection selection) : this(environment)
         {
-            InitializeComponent();
-            Icon = TracExplorer.Common.TracExplorerIcon.Value;
-            DoubleBuffered = true;
-        
-            ticketView.ConfigureColumnSettings(UiSettingsPaths.TicketListColumnsPath);
+            ticketView.ConfigureColumnSettings(environment.SettingsPath(UiSettingsPaths.TicketListColumnsPath));
             ticketView.ServerDetails = serverDetails;
             ticketView.TicketDefinition = ticketDefinition;
-            ticketView.TracConnect = new BrowserConnect();
+            ticketView.TracConnect = environment.UsesServerAuthentication
+                ? new BrowserConnect()
+                : new BrowserConnect(url => MessageBox.Show(this, url, Text));
             ticketView.SelectionItems = selection.Items;
             Shown += delegate { ticketView.RunQuery(); };
         }
@@ -53,8 +54,13 @@ namespace TracExplorer.TSVNTrac
             get { return _ticketsAffected; }
         }
 
-        public TicketSelector()
+        public TicketSelector() : this(TracEnvironment.Default) { }
+
+        private TicketSelector(TracEnvironment environment)
         {
+            this.environment = environment;
+            if (environment.SettingsDirectory != null)
+                windowSettingsPath = environment.SettingsPath(UiSettingsPaths.TicketListWindowPath);
             InitializeComponent();
             Icon = TracExplorer.Common.TracExplorerIcon.Value;
             DoubleBuffered = true;
@@ -93,7 +99,8 @@ namespace TracExplorer.TSVNTrac
         private void MyIssuesForm_Load(object sender, EventArgs e)
         {
             UpdateButtonWidths();
-            TicketSelectorPlacement.Restore(this);
+            if (windowSettingsPath == null) TicketSelectorPlacement.Restore(this);
+            else TicketListPlacement.Restore(this, windowSettingsPath);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -102,7 +109,8 @@ namespace TracExplorer.TSVNTrac
             if (!e.Cancel)
             {
                 ticketView.SaveColumnSettings();
-                TicketSelectorPlacement.Save(this);
+                if (windowSettingsPath == null) TicketSelectorPlacement.Save(this);
+                else TicketListPlacement.Save(this, windowSettingsPath);
             }
         }
     }

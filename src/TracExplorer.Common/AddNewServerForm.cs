@@ -26,7 +26,7 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using CookComputing.XmlRpc;
+using System.Threading.Tasks;
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using TracExplorer.Common;
@@ -37,6 +37,7 @@ namespace TracExplorer.Common
 {
     public partial class AddNewServerForm : Form
     {
+        private readonly TracEnvironment environment;
         private ServerDetails _server;
         private bool _editMode = false;
         private string _originalServerName;
@@ -76,27 +77,33 @@ namespace TracExplorer.Common
         }
 
 
-        public AddNewServerForm()
-        {
-            _server = new ServerDetails();
-            InitializeComponent();
-            Icon = TracExplorer.Common.TracExplorerIcon.Value;
-            InitializeCertificateControls();
-        }
+        public AddNewServerForm() : this(TracEnvironment.Default, null) { }
 
-        public AddNewServerForm(ServerDetails server)
+        public AddNewServerForm(ServerDetails server) : this(TracEnvironment.Default, server) { }
+
+        internal AddNewServerForm(TracEnvironment environment, ServerDetails server)
         {
-            _editMode = true;
-            _originalServerName = server.Server;
-            XmlSerializer s = new XmlSerializer(typeof(ServerDetails));
-            s.Serialize(_memoryStream, server);
-            _memoryStream.Position = 0;
-            _server = (ServerDetails)s.Deserialize(_memoryStream);
+            this.environment = environment;
+            _editMode = server != null;
+            _server = new ServerDetails();
+            if (_editMode)
+            {
+                _originalServerName = server.Server;
+                var serializer = new XmlSerializer(typeof(ServerDetails));
+                serializer.Serialize(_memoryStream, server);
+                _memoryStream.Position = 0;
+                _server = (ServerDetails)serializer.Deserialize(_memoryStream);
+            }
+            _server.Credentials = environment.Credentials;
             InitializeComponent();
-            wizardPage2.IsFinishPage = true;
-            wizardPage2.CloseFromNext += wizardPage2_CloseFromNext;
+            if (_editMode)
+            {
+                wizardPage2.IsFinishPage = true;
+                wizardPage2.CloseFromNext += wizardPage2_CloseFromNext;
+            }
             Icon = TracExplorer.Common.TracExplorerIcon.Value;
             InitializeCertificateControls();
+            if (!environment.UsesServerAuthentication) rdoAuth_ClientCert.Enabled = false;
         }
 
         public ServerDetails Result 
@@ -268,7 +275,7 @@ namespace TracExplorer.Common
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void wizardPage2_ShowFromNext(object sender, EventArgs e)
+        private async void wizardPage2_ShowFromNext(object sender, EventArgs e)
         {
             this.Cursor = Cursors.WaitCursor;
             wizard1.NextEnabled = wizard1.BackEnabled = wizard1.CancelEnabled = false;
@@ -280,14 +287,14 @@ namespace TracExplorer.Common
             try
             {
                 UpdateServerDetails();
-                ITrac trac = TracCommon.GetTrac(_server);
-                IAsyncResult asr = trac.BeginGetAPIVersion();
-                while (!asr.IsCompleted) Application.DoEvents();
-                object[] ret = trac.EndGetAPIVersion(asr);
+                var server = AuthenticationAttempt.Copy(_server);
+                await Task.Run(() => environment.Operations.CheckConnection(server));
+                if (IsDisposed) return;
                 lblStatus.Text = Properties.Resources.Status_ServerCheckSuccess;
             }
             catch (Exception ex)
             {
+                if (IsDisposed) return;
                 lblStatus.Text = Properties.Resources.Status_ServerCheckFailure;
                 lblError.Text = ex.Message;
             }
@@ -309,7 +316,7 @@ namespace TracExplorer.Common
         {
             try
             {
-                CommonRoot.SaveServer(_originalServerName, _server);
+                environment.Configuration.SaveServer(_originalServerName, _server);
             }
             catch (Exception ex)
             {
@@ -381,7 +388,7 @@ namespace TracExplorer.Common
                 if (_editMode) this.Text = Properties.Resources.Title_EditServer;
                 txtServer.Text = _server.Server; 
                 txtUsername.Text = _server.Username;
-                if (_server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
+                if (environment.UsesServerAuthentication && _server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
                 {
                     try { selectedCertificate = AuthenticationAttempt.FindCertificate(_server); }
                     catch (Exception ex) { MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_Certificate"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }

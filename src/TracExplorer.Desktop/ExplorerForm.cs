@@ -28,25 +28,34 @@ namespace TracExplorer.Desktop
 
     internal sealed class ExplorerForm : Form, ITracConnect
     {
+        private readonly TracEnvironment environment;
         private readonly string settingsPath;
         private readonly string placementPath;
         private DesktopSettings settings;
 
-        public ExplorerForm() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "TracExplorer", "TracExplorer.Desktop.selection.config"), UiSettingsPaths.ServerListWindowPath) { }
+        public ExplorerForm() : this(TracEnvironment.Default) { }
 
-        internal ExplorerForm(string settingsFile) : this(settingsFile,
+        internal ExplorerForm(TracEnvironment environment) : this(environment,
+            environment.SettingsPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "TracExplorer", "TracExplorer.Desktop.selection.config")),
+            environment.SettingsPath(UiSettingsPaths.ServerListWindowPath)) { }
+
+        internal ExplorerForm(string settingsFile) : this(TracEnvironment.Default, settingsFile,
             Path.Combine(Path.GetDirectoryName(settingsFile), "TracExplorer.ServerList.window.config")) { }
 
         private ExplorerForm(string settingsFile, string windowFile)
+            : this(TracEnvironment.Default, settingsFile, windowFile) { }
+
+        private ExplorerForm(TracEnvironment environment, string settingsFile, string windowFile)
         {
+            this.environment = environment;
             settingsPath = settingsFile;
             placementPath = windowFile;
             Icon = TracExplorerIcon.Value;
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
             Font = SystemFonts.MessageBoxFont;
-            Text = "Trac Explorer";
+            Text = environment.UsesServerAuthentication ? "Trac Explorer" : "Trac Explorer - Sample Data";
             Width = 420;
             Height = 640;
             StartPosition = FormStartPosition.CenterScreen;
@@ -62,7 +71,7 @@ namespace TracExplorer.Desktop
                 settings = DesktopSettings.CreateDefault();
                 MessageBox.Show(this, ex.Message, Resources.Title_UnableToLoadSelectionSettings, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-            var explorer = new TracExplorerControl { Dock = DockStyle.Fill, TracConnect = this };
+            var explorer = new TracExplorerControl(environment) { Dock = DockStyle.Fill, TracConnect = this };
             var settingsButton = new ToolStripButton
             {
                 Name = "selectionSettingsButton",
@@ -93,12 +102,16 @@ namespace TracExplorer.Desktop
             if (!e.Cancel) WindowPlacement.Save(this, placementPath);
         }
 
-        public void OpenBrowser(string url) { Process.Start(url); }
+        public void OpenBrowser(string url)
+        {
+            if (environment.UsesServerAuthentication) Process.Start(url);
+            else MessageBox.Show(this, url, Text);
+        }
 
         public void CreateTicketWindow(ServerDetails server, TicketQueryDefinition query, string guid)
         {
             var copy = new DesktopSettings { Format = settings.Format, Items = new List<string>(settings.Items) };
-            new TicketForm(this, server, query, copy).Show(this);
+            new TicketForm(this, server, query, copy, environment).Show(this);
         }
 
         private void EditSelectionSettings(object sender, EventArgs e)
@@ -124,13 +137,19 @@ namespace TracExplorer.Desktop
     internal sealed class TicketForm : Form
     {
         private readonly TicketView view;
+        private readonly string placementPath;
         private readonly DesktopSettings settings;
         private readonly Label copyStatus;
         private readonly Button copy;
         private readonly FlowLayoutPanel buttonPanel;
         public TicketForm(ITracConnect connection, ServerDetails server, TicketQueryDefinition query, DesktopSettings settings)
+            : this(connection, server, query, settings, TracEnvironment.Default) { }
+
+        internal TicketForm(ITracConnect connection, ServerDetails server, TicketQueryDefinition query, DesktopSettings settings,
+            TracEnvironment environment)
         {
             this.settings = settings;
+            placementPath = environment.SettingsPath(UiSettingsPaths.TicketListWindowPath);
             Font = SystemFonts.MessageBoxFont;
             Icon = TracExplorerIcon.Value;
             AutoScaleMode = AutoScaleMode.Font;
@@ -142,9 +161,9 @@ namespace TracExplorer.Desktop
             var choices = new SortableBindingList<string>();
             choices.Add("");
             foreach (string item in settings.Items) choices.Add(item);
-            view = new TicketView { Dock = DockStyle.Fill, TracConnect = connection, ServerDetails = server,
+            view = new TicketView(environment) { Dock = DockStyle.Fill, TracConnect = connection, ServerDetails = server,
                 TicketDefinition = query, SelectionItems = choices };
-            view.ConfigureColumnSettings(UiSettingsPaths.TicketListColumnsPath);
+            view.ConfigureColumnSettings(environment.SettingsPath(UiSettingsPaths.TicketListColumnsPath));
             view.TicketQueryUpdate += delegate(object sender, TicketQueryArgs args) { Text = args.TicketQuery.Name; };
             copy = new Button { Text = Resources.Button_Copy, AutoSize = true, MinimumSize = new Size(75, 23), Size = new Size(75, 23) };
             copy.Click += CopySelected;
@@ -217,7 +236,7 @@ namespace TracExplorer.Desktop
         {
             base.OnLoad(e);
             UpdateCopyButtonWidth();
-            TicketListPlacement.Restore(this);
+            TicketListPlacement.Restore(this, placementPath);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -226,7 +245,7 @@ namespace TracExplorer.Desktop
             if (!e.Cancel)
             {
                 view.SaveColumnSettings();
-                TicketListPlacement.Save(this);
+                TicketListPlacement.Save(this, placementPath);
             }
         }
     }

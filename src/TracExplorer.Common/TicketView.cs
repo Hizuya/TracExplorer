@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Mladen Mihajlovic
@@ -25,7 +25,6 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using CookComputing.XmlRpc;
 using TracExplorer.Common.Properties;
 
 namespace TracExplorer.Common
@@ -58,8 +57,13 @@ namespace TracExplorer.Common
         public event TicketQueryUpdateEvent TicketQueryUpdate;
 
         #region ctor
-        public TicketView()
+        private readonly TracEnvironment environment;
+
+        public TicketView() : this(TracEnvironment.Default) { }
+
+        public TicketView(TracEnvironment environment)
         {
+            this.environment = environment ?? throw new ArgumentNullException(nameof(environment));
             InitializeComponent();
             UpdateToolbarFont();
             FontChanged += delegate { UpdateToolbarFont(); };
@@ -183,7 +187,7 @@ namespace TracExplorer.Common
         {
             try
             {
-                CommonRoot latest = CommonRoot.ReadLatest();
+                CommonRoot latest = environment.Configuration.ReadLatest();
                 ServerDetails server = latest.Servers.Find(x => x.Server == ServerDetails.Server);
                 if (server == null)
                 {
@@ -193,7 +197,7 @@ namespace TracExplorer.Common
                 using (var dialog = new Form { Text = TracExplorer.Common.CommonResources.GetString("Title_ManageQueries"), Icon = TracExplorerIcon.Value, Font = Font, StartPosition = FormStartPosition.CenterParent,
                     AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F),
                     Width = 420, Height = 400, MinimizeBox = false, MaximizeBox = false })
-                using (var control = new TracExplorerControl { Dock = DockStyle.Fill, Font = Font, TracConnect = TracConnect })
+                using (var control = new TracExplorerControl(environment) { Dock = DockStyle.Fill, Font = Font, TracConnect = TracConnect })
                 {
                     TicketQueryDefinition opened = null;
                     control.ShowTicketsRoot(server);
@@ -235,9 +239,8 @@ namespace TracExplorer.Common
             if (bgwTickets.IsBusy) return;
             try
             {
-                var latest = CommonRoot.ReadLatest().Servers.Find(x => x.Server == serverDetails.Server) ?? serverDetails;
-                ticketAttempt = new AuthenticationAttempt(latest);
-                if (!ticketAttempt.Prepare(this)) return;
+                var latest = environment.Configuration.ReadLatest().Servers.Find(x => x.Server == serverDetails.Server) ?? serverDetails;
+                if (!environment.PrepareRequest(this, latest, out ticketAttempt)) return;
             }
             catch (Exception ex)
             {
@@ -322,75 +325,8 @@ namespace TracExplorer.Common
 
         private void bgwTickets_DoWork(object sender, DoWorkEventArgs e)
         {
-
-            ITrac trac = TracCommon.GetTrac(ticketAttempt.Server);
-
-            // Trac's max=0 disables pagination. Some versions return the same
-            // first page for every page number when the result fits on one page.
-            string filter = TicketDefinition.Filter ?? "";
-            string query = string.IsNullOrEmpty(filter) ? "max=0" : filter + "&max=0";
-            ((BackgroundWorker)sender).ReportProgress(0);
-            int[] tickets = trac.queryTickets(query);
-
-            List<MulticallItem> ticketItems = new List<MulticallItem>();
-
-            foreach (int id in tickets)
-                ticketItems.Add(new MulticallItem("ticket.get", new string[] { id.ToString() }));
-
-            ((BackgroundWorker)sender).ReportProgress(1);
-            object[] results = ticketItems.Count == 0 ? new object[0] : trac.multicall(ticketItems.ToArray());
-
-            // convert
-            SortableBindingList<Ticket> ticketArr = new SortableBindingList<Ticket>();
-
-            foreach (object[] result in results)
-            {
-                object[] items = result[0] as object[];
-                XmlRpcStruct attributes = items[3] as XmlRpcStruct;
-
-                Ticket t = new Ticket();
-
-                t.Id = int.Parse(items[0].ToString());
-                t.Created = ParseDate(items[1]);
-                t.LastModified = ParseDate(items[2]);
-
-                t.Status = (string)attributes["status"];
-                t.Description = (string)attributes["description"];
-                t.Reporter = (string)attributes["reporter"];
-                t.CC = (string)attributes["cc"];
-                t.Resolution = (string)attributes["resolution"];
-                t.Component = (string)attributes["component"];
-                t.Summary = (string)attributes["summary"];
-                t.Priority = (string)attributes["priority"];
-                t.Keywords = (string)attributes["keywords"];
-                t.Version = (string)attributes["version"];
-                t.Milestone = (string)attributes["milestone"];
-                t.Owner = (string)attributes["owner"];
-                t.TicketType = (string)attributes["type"];
-                t.Severity = (string)attributes["severity"];
-
-                t.Icon = string.IsNullOrEmpty(t.Resolution) ? Resources.newticket : Resources.closedticket;
-
-                ticketArr.Add(t);
-            }
-
-            e.Result = ticketArr;
-
-        }
-
-        /// <summary>
-        /// Parse the date in value which could be a unix timestamp or already 
-        /// a DateTime value depending on the version of XmlRpcPlugin the trac
-        /// site is using.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
-        private DateTime ParseDate(object value)
-        {
-            if (value is DateTime)
-                return (DateTime)value;
-            else
-                return new DateTime(1970, 1, 1, 0, 0, 0, 0).AddSeconds((int)value); // convert from unit timestamp
+            e.Result = environment.Operations.QueryTickets(ticketAttempt.Server, TicketDefinition,
+                ((BackgroundWorker)sender).ReportProgress);
         }
 
         private void bgwTickets_ProgressChanged(object sender, ProgressChangedEventArgs e)
@@ -404,7 +340,7 @@ namespace TracExplorer.Common
                 lblResults.Text = TracExplorer.Common.CommonResources.GetString("Status_RefreshFailed");
                 try
                 {
-                    if (ticketAttempt != null &&
+                    if (environment.UsesServerAuthentication && ticketAttempt != null &&
                         (ticketAttempt.Server.RequiredAuthentication == AuthenticationTypes.BasicAuthentication ||
                          ticketAttempt.Server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication))
                     {
@@ -466,6 +402,7 @@ namespace TracExplorer.Common
             allTickets = tickets;
             foreach (Ticket ticket in allTickets)
             {
+                ticket.Icon = string.IsNullOrEmpty(ticket.Resolution) ? Resources.newticket : Resources.closedticket;
                 string selection;
                 if (selectionsByTicketId.TryGetValue(ticket.Id, out selection))
                     ticket.Selection = selection;

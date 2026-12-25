@@ -1,37 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="VSTrac.Shared.props" />
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <LangVersion>9.0</LangVersion>
-    <Platforms>AnyCPU</Platforms>
-    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**</DefaultItemExcludes>
-    <VSSDKBuildToolsAutoSetup>true</VSSDKBuildToolsAutoSetup>
-    <VssdkCompatibleExtension>true</VssdkCompatibleExtension>
-    <RestoreAdditionalProjectSources>$(RestoreAdditionalProjectSources);https://api.nuget.org/v3/index.json</RestoreAdditionalProjectSources>
-    <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
-    <RootNamespace>TracExplorer.VSTrac</RootNamespace>
     <AssemblyName>TracExplorer.VSTrac</AssemblyName>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <GeneratePkgDefFile>true</GeneratePkgDefFile>
-    <UseCodebase>true</UseCodebase>
-    <IncludeAssemblyInVSIXContainer>true</IncludeAssemblyInVSIXContainer>
-    <IncludeCopyLocalReferencesInVSIXContainer>true</IncludeCopyLocalReferencesInVSIXContainer>
-    <StartAction>Program</StartAction>
-    <StartProgram>$(DevEnvDir)devenv.exe</StartProgram>
-    <StartArguments>/RootSuffix Exp</StartArguments>
+    <VSSDKTargetPlatformRegRootSuffix>Exp</VSSDKTargetPlatformRegRootSuffix>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(SolutionFileName)' == 'TracExplorer2026.sln'">
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.14.40265" ExcludeAssets="runtime" />
-    <PackageReference Include="Microsoft.VisualStudio.Extensibility.Sdk" Version="17.14.40254" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.VisualStudio.Extensibility.Build" Version="17.14.40254" PrivateAssets="all" />
-    <Reference Include="System.Design" />
-    <ProjectReference Include="..\TracExplorer.Common\TracExplorer.Common.csproj" />
     <ProjectReference Include="..\TracExplorer.TSVNTrac\TracExplorer.TSVNTrac.csproj" ReferenceOutputAssembly="false" />
-    <Content Include="..\..\ext\kveer.xmlrpc\LICENSE" Link="LICENSE" IncludeInVSIX="true" />
-    <Content Include="..\..\ext\lucide\Lucide-LICENSE.txt" Link="Lucide-LICENSE.txt" IncludeInVSIX="true" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Update="VSPackage.resx">
@@ -48,7 +25,6 @@
     <Content Include="TracImages.imagemanifest" IncludeInVSIX="true" />
     <Content Include="ja-JP\Extension.vsixlangpack" IncludeInVSIX="true" />
   </ItemGroup>
-  <Target Name="GetVsixVersion" Outputs="$(TracExplorerBinaryVersion)" />
   <Import Project="..\..\build\Installer.targets" />
   <ItemGroup>
     <EmbeddedResource Update="Resources.resx"><Generator>ResXFileCodeGenerator</Generator><LastGenOutput>Resources.Designer.cs</LastGenOutput></EmbeddedResource>

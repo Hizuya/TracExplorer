@@ -1,4 +1,4 @@
-﻿namespace TracExplorer.TSVNTrac
+namespace TracExplorer.TSVNTrac
 {
     partial class TicketSelector
     {
@@ -31,7 +31,7 @@
 
             this.cancelButton = new System.Windows.Forms.Button();
             this.okButton = new System.Windows.Forms.Button();
-            this.ticketView = new TracExplorer.Common.TicketView();
+            this.ticketView = new TracExplorer.Common.TicketView(this.environment);
             this.buttonPanel = new BufferedButtonPanel();
             this.buttonPanel.SuspendLayout();
             this.SuspendLayout();

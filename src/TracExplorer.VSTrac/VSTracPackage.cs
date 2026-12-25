@@ -40,7 +40,8 @@ namespace TracExplorer.VSTrac
             await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
             commandService.AddCommand(new MenuCommand(ShowExplorer, ShowExplorerCommand));
             commandService.AddCommand(new MenuCommand(ShowExplorer, new CommandID(ShowExplorerCommand.Guid, 0x0101)));
-            await RestoreLegacyWindowsAsync(cancellationToken);
+            if (VSTracEnvironment.Current.UsesServerAuthentication)
+                await RestoreLegacyWindowsAsync(cancellationToken);
         }
 
         private async Task RestoreLegacyWindowsAsync(CancellationToken cancellationToken)
@@ -67,7 +68,7 @@ namespace TracExplorer.VSTrac
                         index++;
                         if (saved == null)
                             continue;
-                        var server = CommonRoot.Instance.Servers.Find(x => x.Server == saved.ServerName);
+                        var server = VSTracEnvironment.Current.Configuration.ReadLatest().Servers.Find(x => x.Server == saved.ServerName);
                         var query = server?.TicketQueries.Find(x => x.Name == saved.TicketQueryName);
                         if (server == null || query == null)
                         {
@@ -97,6 +98,15 @@ namespace TracExplorer.VSTrac
         internal void OpenBrowser(string url)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
+            if (!VSTracEnvironment.Current.UsesServerAuthentication)
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://example.com/")
+                {
+                    UseShellExecute = true,
+                });
+                return;
+            }
+
             var choice = JoinableTaskFactory.Run(async delegate
             {
                 var settings = await GetServiceAsync(typeof(SVsUnifiedSettingsManager)) as ISettingsManager;

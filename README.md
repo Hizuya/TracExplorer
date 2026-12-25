@@ -58,11 +58,32 @@ versioned MSI from the release tag.
 
 ## Debugging
 
-- **VSTrac** — Set VSTrac as the startup project and start debugging to launch
-  the Visual Studio experimental instance.
+- **VSTrac** — With the Debug configuration, set `TracExplorer.VSTrac` as the
+  startup project and press F5. The standard VSIX debugger deploys the normal
+  extension to the `Exp` experimental instance, which uses your configured
+  Trac servers.
+- **VSTracTest** — Set `<VSSDKTargetPlatformRegRootSuffix>TracTest</VSSDKTargetPlatformRegRootSuffix>`
+  in a `PropertyGroup` in your local `TracExplorer.VSTracTest.csproj.user`.
+  With the Debug configuration, set `TracExplorer.VSTracTest` as the startup
+  project and press F5. Open **View > Trac Explorer** in the `TracTest`
+  experimental instance and select a sample query. Its definitions, window
+  state, and column settings are saved under
+  `%LOCALAPPDATA%\TracExplorer\Test\VSTracTest`.
 - **TSVNTrac** — Use a TortoiseSVN test working copy with the provider configured.
   Attach the debugger to `TortoiseProc.exe` and open the issue tracker from the
   commit dialog.
+
+For offline Desktop testing, set `TracExplorer.DesktopTest` as the startup
+project in `src/TracExplorer2026.sln` and press F5. Expand the sample server
+and open a query to try refresh, search, selection, and copying. Server and
+query edits, window positions, and column settings are saved under
+`%LOCALAPPDATA%\TracExplorer\Test\DesktopTest`. Sample credentials last for
+the process only.
+
+For offline TortoiseSVN testing, set `TracExplorer.TSVNTracTest` as the startup
+project in the same solution and press F5. The ticket selector opens with the
+shared sample tickets and shows the resulting commit message when it closes.
+Its settings are saved under `%LOCALAPPDATA%\TracExplorer\Test\TSVNTracTest`.
 
 ## Licence and credits
 

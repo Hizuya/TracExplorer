@@ -60,6 +60,9 @@ namespace TracExplorer.Common
         }
 
         [XmlIgnore]
+        internal ICredentialStore Credentials { get; set; } = WindowsCredentialStore.Instance;
+
+        [XmlIgnore]
         internal System.Security.Cryptography.X509Certificates.X509Certificate2 ClientCertificate { get; set; }
 
         public string Username
@@ -81,7 +84,7 @@ namespace TracExplorer.Common
                 else if (this.requiredAuthentication == AuthenticationTypes.BasicAuthentication && !String.IsNullOrEmpty(this.server))
                 {
                     string savedUser, savedPassword;
-                    if (CredentialStore.TryRead(this.server, out savedUser, out savedPassword)) return savedPassword;
+                    if (Credentials.TryRead(this.server, out savedUser, out savedPassword)) return savedPassword;
                     throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_MissingSavedPassword"));
                 }
                 return "";

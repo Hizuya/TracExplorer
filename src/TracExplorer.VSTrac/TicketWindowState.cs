@@ -26,13 +26,17 @@ namespace TracExplorer.VSTrac
 
         private FileStream lease;
 
-        private static readonly string PathName = Path.Combine(
+        private static readonly string PathName = VSTracEnvironment.Current.SettingsPath(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "TracExplorer", "TracExplorer.VSTrac.windows.config");
+            "TracExplorer", "TracExplorer.VSTrac.windows.config"));
+
+        private static readonly string MutexName = VSTracEnvironment.Current.UsesServerAuthentication
+            ? @"Local\TracExplorer.VSTrac.TicketWindowState"
+            : @"Local\TracExplorer.VSTracTest.TicketWindowState";
 
         private static T WithLock<T>(Func<T> action)
         {
-            using (var mutex = new Mutex(false, @"Local\TracExplorer.VSTrac.TicketWindowState"))
+            using (var mutex = new Mutex(false, MutexName))
             {
                 try { mutex.WaitOne(); }
                 catch (AbandonedMutexException) { }

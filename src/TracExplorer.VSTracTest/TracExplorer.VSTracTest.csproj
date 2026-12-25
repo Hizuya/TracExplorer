@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\TracExplorer.VSTrac\VSTrac.Shared.props" />
+  <PropertyGroup>
+    <AssemblyName>TracExplorer.VSTracTest</AssemblyName>
+    <VSSDKTargetPlatformRegRootSuffix>TracTest</VSSDKTargetPlatformRegRootSuffix>
+    <VSTracSourceDirectory>..\TracExplorer.VSTrac</VSTracSourceDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TracExplorer.TestSupport\TracExplorer.TestSupport.csproj" />
+    <Compile Include="$(VSTracSourceDirectory)\*.cs" Link="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(VSTracSourceDirectory)\Resources.resx;$(VSTracSourceDirectory)\Resources.ja.resx"
+                      Link="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(VSTracSourceDirectory)\VSPackage.resx" Link="VSPackage.resx">
+      <MergeWithCTO>true</MergeWithCTO>
+      <ManifestResourceName>VSPackage</ManifestResourceName>
+    </EmbeddedResource>
+    <VSCTCompile Include="$(VSTracSourceDirectory)\VSTrac.vsct" Link="VSTrac.vsct">
+      <ResourceName>Menus.ctmenu</ResourceName>
+    </VSCTCompile>
+    <Resource Include="$(VSTracSourceDirectory)\Resources\trac.png" Link="Resources\trac.png" />
+    <Content Include="TracImages.imagemanifest" IncludeInVSIX="true" />
+    <Content Include="$(VSTracSourceDirectory)\.vsextension\string-resources.json"
+             Link=".vsextension\string-resources.json" IncludeInVSIX="true" />
+    <Content Include="$(VSTracSourceDirectory)\.vsextension\ja\string-resources.json"
+             Link=".vsextension\ja\string-resources.json" IncludeInVSIX="true" />
+  </ItemGroup>
+</Project>

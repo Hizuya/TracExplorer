@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "TracExplorer.VSTracTest": {
+      "commandName": "VsixDebugger"
+    }
+  }
+}

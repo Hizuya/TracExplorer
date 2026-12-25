@@ -109,12 +109,7 @@ namespace TracExplorer.TSVNTrac
                     return originalMessage;
                 }
             
-                TicketSelector form = new TicketSelector(serverDetails, ticketQueryDef, selection);
-
-                if (form.ShowDialog() != DialogResult.OK)
-                    return originalMessage;
-
-                return TicketMessageFormatter.Format(originalMessage, selection.Format, form.TicketsFixed);
+                return TicketSelectionWorkflow.Run(TracEnvironment.Default, serverDetails, ticketQueryDef, selection, originalMessage);
             }
         }
 

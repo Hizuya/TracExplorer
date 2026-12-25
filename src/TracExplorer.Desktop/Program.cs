@@ -1,6 +1,8 @@
 using System;
 using System.Windows.Forms;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("TracExplorer.DesktopTest")]
+
 namespace TracExplorer.Desktop
 {
     internal static class Program

@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Mladen Mihajlovic
@@ -103,9 +103,8 @@ namespace TracExplorer.Common
             {
                 try
                 {
-                    var latest = CommonRoot.ReadLatest().Servers.Find(x => x.Server == ServerDetails.Server) ?? ServerDetails;
-                    attempt = new AuthenticationAttempt(latest);
-                    if (!attempt.Prepare(owner)) { DetailsLoaded = false; return; }
+                    var latest = owner.environment.Configuration.ReadLatest().Servers.Find(x => x.Server == ServerDetails.Server) ?? ServerDetails;
+                    if (!owner.environment.PrepareRequest(owner, latest, out attempt)) { DetailsLoaded = false; return; }
                     nodeTickets.Refresh();
                     StartRequests();
                     this.Text = this.ServerDetails.Server;
@@ -122,6 +121,8 @@ namespace TracExplorer.Common
                 nodeWikiPages.Start(attempt);
                 nodeAttributes.Start(attempt);
             }
+
+            internal ITracOperations Operations { get { return owner.environment.Operations; } }
 
             internal void RequestSucceeded(AuthenticationAttempt completed)
             {
@@ -143,7 +144,7 @@ namespace TracExplorer.Common
                 handlingFailure = true;
                 try
                 {
-                    if (attempt.OfferRetry(owner, error))
+                    if (owner.environment.UsesServerAuthentication && attempt.OfferRetry(owner, error))
                     {
                         StartRequests();
                     }
@@ -211,8 +212,7 @@ namespace TracExplorer.Common
             {
                 try
                 {
-                    ITrac trac = TracCommon.GetTrac((ServerDetails)e.Argument);
-                    string[] pages = trac.getAllPages();
+                    string[] pages = owner.Operations.GetWikiPages((ServerDetails)e.Argument);
                     List<string> wikiPages = new List<string>(pages);
                     wikiPages.Sort();
                     e.Result = wikiPages;
@@ -314,47 +314,31 @@ namespace TracExplorer.Common
                     return;
                 }
 
-                if (e.Result is object[])
+                if (e.Result is IReadOnlyDictionary<string, string[]>)
                 {
                     owner.RequestSucceeded(running);
                     this.Nodes.Clear();
                     this.Text = Properties.Resources.Label_Attributes;
 
-                    object[] results = (object[])e.Result;
-
-                    object[] methodResults = (object[])results[0];
-                    AddAttributes(methodResults, "nodeComponents", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Component"));
-
-                    methodResults = (object[])results[1];
-                    AddAttributes(methodResults, "nodeMilestones", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Milestone"));
-
-                    methodResults = (object[])results[2];
-                    AddAttributes(methodResults, "nodeSeverities", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Severity"));
-
-                    methodResults = (object[])results[3];
-                    AddAttributes(methodResults, "nodeTicketTypes", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Type"));
-
-                    methodResults = (object[])results[4];
-                    AddAttributes(methodResults, "nodePriorities", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Priority"));
-
-                    methodResults = (object[])results[5];
-                    AddAttributes(methodResults, "nodeStatuses", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Status"));
-
-                    methodResults = (object[])results[6];
-                    AddAttributes(methodResults, "nodeResolutions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Resolution"));
-
-                    methodResults = (object[])results[7];
-                    AddAttributes(methodResults, "nodeVersions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Version"));
+                    var results = (IReadOnlyDictionary<string, string[]>)e.Result;
+                    AddAttributes(results["component"], "nodeComponents", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Component"));
+                    AddAttributes(results["milestone"], "nodeMilestones", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Milestone"));
+                    AddAttributes(results["severity"], "nodeSeverities", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Severity"));
+                    AddAttributes(results["type"], "nodeTicketTypes", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Type"));
+                    AddAttributes(results["priority"], "nodePriorities", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Priority"));
+                    AddAttributes(results["status"], "nodeStatuses", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Status"));
+                    AddAttributes(results["resolution"], "nodeResolutions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Resolution"));
+                    AddAttributes(results["version"], "nodeVersions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Version"));
 
 
                 }
             }
 
-            private void AddAttributes(object[] methodResults, string nodeName, string nodeText)
+            private void AddAttributes(string[] values, string nodeName, string nodeText)
             {
-                if (methodResults.Length > 0 && ((object[])methodResults[0]).Length > 0)
+                if (values.Length > 0)
                 {
-                    List<string> items = new List<string>((string[])(object[])methodResults[0]);
+                    List<string> items = new List<string>(values);
                     items.Sort();
 
                     TreeNode node = this.Nodes.Add(nodeName, string.Format("{0} ({1})", nodeText, items.Count), 2, 2);
@@ -372,22 +356,7 @@ namespace TracExplorer.Common
             {
                 try
                 {
-                    ITrac trac = TracCommon.GetTrac((ServerDetails)e.Argument);
-
-                    //TODO: Multicall
-                    List<MulticallItem> attributes = new List<MulticallItem>();
-                    attributes.Add(new MulticallItem("ticket.component.getAll", new string[] { }));
-                    attributes.Add(new MulticallItem("ticket.milestone.getAll", new string[] {}));
-                    attributes.Add(new MulticallItem("ticket.severity.getAll", new string[] {}));
-                    attributes.Add(new MulticallItem("ticket.type.getAll", new string[] {}));
-                    attributes.Add(new MulticallItem("ticket.priority.getAll", new string[] { }));
-                    attributes.Add(new MulticallItem("ticket.status.getAll", new string[] { }));
-                    attributes.Add(new MulticallItem("ticket.resolution.getAll", new string[] { }));
-                    attributes.Add(new MulticallItem("ticket.version.getAll", new string[] { }));
-
-                    object[] result = trac.multicall(attributes.ToArray());
-
-                    e.Result = result;
+                    e.Result = owner.Operations.GetTicketAttributes((ServerDetails)e.Argument);
                 }
                 catch (Exception ex)
                 {
@@ -433,7 +402,7 @@ namespace TracExplorer.Common
             try
             {
                 bool found;
-                CommonRoot root = CommonRoot.ChangeQuery(server.Server, oldName, query, out found);
+                CommonRoot root = environment.Configuration.ChangeQuery(server.Server, oldName, query, out found);
                 if (!found)
                 {
                     MessageBox.Show(this, TracExplorer.Common.CommonResources.GetString("Message_ServerMissingForQuerySave"), "TracExplorer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -480,8 +449,13 @@ namespace TracExplorer.Common
 
 
         #region ctor
-        public TracExplorerControl()
+        private readonly TracEnvironment environment;
+
+        public TracExplorerControl() : this(TracEnvironment.Default) { }
+
+        public TracExplorerControl(TracEnvironment environment)
         {
+            this.environment = environment ?? throw new ArgumentNullException(nameof(environment));
             InitializeComponent();
             UpdateActionIcons();
             HandleCreated += delegate { UpdateActionIcons(); };
@@ -494,7 +468,7 @@ namespace TracExplorer.Common
             doubleClickHandlers.Add(typeof(WikiPageNode), WikiPageDoubleClick);
             doubleClickHandlers.Add(typeof(TicketNode), TicketDoubleClick);
 
-            CommonRoot servers = CommonRoot.Instance;
+            CommonRoot servers = environment.Configuration.ReadLatest();
 
             treeTrac.BeginUpdate();
 
@@ -551,10 +525,10 @@ namespace TracExplorer.Common
         #region Event Handlers
         private void btnNewTracServer_Click(object sender, EventArgs e)
         {
-            AddNewServerForm form = new AddNewServerForm();
+            AddNewServerForm form = new AddNewServerForm(environment, null);
             if (form.ShowDialog() == DialogResult.OK)
             {
-                try { RefreshServers(CommonRoot.ReadLatest()); }
+                try { RefreshServers(environment.Configuration.ReadLatest()); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message); }
                 
             }
@@ -623,7 +597,7 @@ namespace TracExplorer.Common
 
             if (MessageBox.Show(string.Format(Properties.Resources.Confirm_DeleteTracServer, node.ServerDetails.Server), Properties.Resources.Title_ConfirmDelete, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                try { RefreshServers(CommonRoot.DeleteServer(node.ServerDetails.Server)); }
+                try { RefreshServers(environment.Configuration.DeleteServer(node.ServerDetails.Server)); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToRemoveServer"), MessageBoxButtons.OK, MessageBoxIcon.Error); }
             }
         }
@@ -632,7 +606,7 @@ namespace TracExplorer.Common
         {
             ServerNode node = treeTrac.SelectedNode as ServerNode;
 
-            try { RefreshServers(CommonRoot.ReadLatest()); }
+            try { RefreshServers(environment.Configuration.ReadLatest()); }
             catch (Exception ex) { MessageBox.Show(this, ex.Message); }
         }
 
@@ -718,10 +692,10 @@ namespace TracExplorer.Common
         {
             ServerNode node = treeTrac.SelectedNode as ServerNode;
 
-            AddNewServerForm form = new AddNewServerForm(node.ServerDetails);
+            AddNewServerForm form = new AddNewServerForm(environment, node.ServerDetails);
             if (form.ShowDialog() == DialogResult.OK)
             {
-                try { RefreshServers(CommonRoot.ReadLatest()); }
+                try { RefreshServers(environment.Configuration.ReadLatest()); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message); }
             }
         }

@@ -21,11 +21,13 @@ namespace TracExplorer.Common
         internal bool Changed;
         private Mutex promptMutex;
 
-        internal AuthenticationAttempt(ServerDetails source)
+        internal AuthenticationAttempt(ServerDetails source) : this(source, true) { }
+
+        internal AuthenticationAttempt(ServerDetails source, bool useCredentials)
         {
             Original = Copy(source);
             Server = Copy(source);
-            if (source.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
+            if (useCredentials && source.RequiredAuthentication == AuthenticationTypes.BasicAuthentication)
             {
                 string password = null;
                 try { password = source.Password; HadPassword = true; }
@@ -40,6 +42,7 @@ namespace TracExplorer.Common
         {
             return new ServerDetails(value.Server)
             {
+                Credentials = value.Credentials,
                 RequiredAuthentication = value.RequiredAuthentication,
                 Username = value.Username,
                 CertificateThumbprint = value.CertificateThumbprint,

@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TracExplorer.Common;
+
+namespace TracExplorer.TestSupport
+{
+    internal sealed class SampleTracOperations : ITracOperations
+    {
+        private static readonly Dictionary<string, Func<Ticket, string>> Fields =
+            new Dictionary<string, Func<Ticket, string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "component", ticket => ticket.Component },
+                { "milestone", ticket => ticket.Milestone },
+                { "severity", ticket => ticket.Severity },
+                { "type", ticket => ticket.TicketType },
+                { "priority", ticket => ticket.Priority },
+                { "status", ticket => ticket.Status },
+                { "resolution", ticket => ticket.Resolution },
+                { "version", ticket => ticket.Version },
+                { "owner", ticket => ticket.Owner },
+                { "reporter", ticket => ticket.Reporter }
+            };
+
+        public void CheckConnection(ServerDetails server) { }
+
+        public SortableBindingList<Ticket> QueryTickets(ServerDetails server, TicketQueryDefinition definition, Action<int> reportProgress)
+        {
+            reportProgress(0);
+            var conditions = new List<Func<Ticket, bool>>();
+            foreach (string condition in (definition.Filter ?? "").Split(new[] { '&' }, StringSplitOptions.RemoveEmptyEntries))
+                conditions.Add(ParseCondition(condition));
+            reportProgress(1);
+            var result = new SortableBindingList<Ticket>();
+            foreach (Ticket ticket in SampleCatalog.CreateTickets().Where(ticket => conditions.All(match => match(ticket))))
+                result.Add(ticket);
+            return result;
+        }
+
+        private static Func<Ticket, bool> ParseCondition(string condition)
+        {
+            int equals = condition.IndexOf('=');
+            bool negate = equals > 0 && condition[equals - 1] == '!';
+            string key = equals < 0 ? condition : condition.Substring(0, negate ? equals - 1 : equals);
+            Func<Ticket, string> field;
+            if (equals < 1 || !Fields.TryGetValue(key, out field))
+                throw new NotSupportedException("Unsupported sample query condition: " + condition);
+
+            string value = Uri.UnescapeDataString(condition.Substring(equals + 1).Replace('+', ' '));
+            return ticket => string.Equals(field(ticket), value, StringComparison.OrdinalIgnoreCase) != negate;
+        }
+
+        public string[] GetWikiPages(ServerDetails server)
+        {
+            return new[] { "WikiStart", "SampleReleaseNotes" };
+        }
+
+        public IReadOnlyDictionary<string, string[]> GetTicketAttributes(ServerDetails server)
+        {
+            var tickets = SampleCatalog.CreateTickets().ToList();
+            return Fields.ToDictionary(pair => pair.Key, pair => tickets.Select(pair.Value)
+                .Where(value => !string.IsNullOrEmpty(value)).Distinct().ToArray());
+        }
+    }
+}

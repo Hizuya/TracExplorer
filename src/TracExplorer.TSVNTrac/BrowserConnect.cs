@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Jan Linnenkohl
@@ -29,18 +29,23 @@ namespace TracExplorer.TSVNTrac
 {
     class BrowserConnect : ITracConnect
     {
-        #region ITracConnect Members
+        private readonly Action<string> openBrowser;
+
+        public BrowserConnect() : this(url => Process.Start(url)) { }
+
+        internal BrowserConnect(Action<string> openBrowser)
+        {
+            this.openBrowser = openBrowser;
+        }
 
         public void OpenBrowser(string url)
         {
-            Process.Start(url);
+            openBrowser(url);
         }
 
         public void CreateTicketWindow(ServerDetails serverDetails, TicketQueryDefinition ticketDef, string guid)
         {
             // Not implemented!
         }
-
-        #endregion
     }
 }
