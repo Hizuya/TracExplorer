@@ -86,7 +86,6 @@ namespace TracExplorer.TSVNTrac
             this.wizardPage2.Size = new System.Drawing.Size(411, 280);
             this.wizardPage2.TabIndex = 2;
             this.wizardPage2.CloseFromNext += new Gui.Wizard.PageEventHandler(this.wizardPage2_CloseFromNext);
-            this.wizardPage2.ShowFromNext += new System.EventHandler(this.wizardPage2_ShowFromNext);
             // 
             // lblFormat
             // 
@@ -164,7 +163,6 @@ namespace TracExplorer.TSVNTrac
             this.tracExplorerControl.Size = new System.Drawing.Size(405, 253);
             this.tracExplorerControl.TabIndex = 2;
             this.tracExplorerControl.TracConnect = null;
-            this.tracExplorerControl.TicketQueryClick += new TracExplorer.Common.TracExplorerControl.TicketQueryClickEvent(this.tracExplorerControl_TicketQueryClick);
             // 
             // AddNewProviderForm
             // 

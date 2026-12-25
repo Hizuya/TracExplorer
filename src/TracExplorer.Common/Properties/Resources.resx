@@ -406,10 +406,10 @@
     <value>Unable to save server</value>
   </data>
   <data name="Validation_InvalidQueryName" xml:space="preserve">
-    <value>Please enter a valid name.</value>
+    <value>Enter a name.</value>
   </data>
   <data name="Validation_InvalidQueryFilter" xml:space="preserve">
-    <value>Please enter a valid filter query.</value>
+    <value>Enter a filter.</value>
   </data>
   <data name="Message_NoValidCertificate" xml:space="preserve">
     <value>No currently valid certificate with a private key was found in your personal certificate store.</value>
@@ -619,5 +619,29 @@ Would you like to change the authentication information and retry.</value>
   </data>
   <data name="TicketFieldList_Version" xml:space="preserve">
     <value>Versions</value>
+  </data>
+  <data name="Validation_ServerUrlRequired" xml:space="preserve">
+    <value>Enter the Trac URL.</value>
+  </data>
+  <data name="Validation_ServerUrlInvalid" xml:space="preserve">
+    <value>Enter a valid HTTP or HTTPS URL.</value>
+  </data>
+  <data name="Validation_ServerUrlExtraParts" xml:space="preserve">
+    <value>Omit credentials, query and fragment from the URL.</value>
+  </data>
+  <data name="Validation_UsernameRequired" xml:space="preserve">
+    <value>Enter a username.</value>
+  </data>
+  <data name="Validation_PasswordRequired" xml:space="preserve">
+    <value>Enter a password.</value>
+  </data>
+  <data name="Validation_CertificateRequired" xml:space="preserve">
+    <value>Select a client certificate.</value>
+  </data>
+  <data name="Validation_FormatRequired" xml:space="preserve">
+    <value>Enter a format.</value>
+  </data>
+  <data name="Validation_SelectionRequired" xml:space="preserve">
+    <value>Select at least one option.</value>
   </data>
 </root>

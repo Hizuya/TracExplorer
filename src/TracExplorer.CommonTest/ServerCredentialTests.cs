@@ -208,8 +208,22 @@ namespace TracExplorer.CommonTest
                                 if (form.Text == CommonResources.GetString("Title_TracAuthentication"))
                                 {
                                     timer.Stop();
-                                    form.DialogResult = DialogResult.Cancel;
-                                    form.Close();
+                                    try
+                                    {
+                                        var confirm = (Button)form.AcceptButton;
+                                        Assert.IsTrue(confirm.Enabled);
+                                        confirm.PerformClick();
+                                        Assert.AreEqual(DialogResult.None, form.DialogResult);
+                                        var password = (TextBox)form.ActiveControl;
+                                        Assert.IsTrue(password.UseSystemPasswordChar);
+                                        Assert.AreEqual(CommonResources.GetString("Validation_PasswordRequired"), password.AccessibleDescription);
+                                    }
+                                    catch (Exception ex) { failure = ex; }
+                                    finally
+                                    {
+                                        form.DialogResult = DialogResult.Cancel;
+                                        form.Close();
+                                    }
                                     break;
                                 }
                             }
@@ -322,25 +336,43 @@ namespace TracExplorer.CommonTest
                         var basic = (RadioButton)typeof(AddNewServerForm).GetField("rdoAuth_Basic", PrivateInstance).GetValue(form);
                         var cert = (RadioButton)typeof(AddNewServerForm).GetField("rdoAuth_ClientCert", PrivateInstance).GetValue(form);
                         var none = (RadioButton)typeof(AddNewServerForm).GetField("rdoAuth_None", PrivateInstance).GetValue(form);
-                        Assert.IsFalse(wizard.NextEnabled);
+                        var page = (Gui.Wizard.WizardPage)typeof(AddNewServerForm).GetField("wizardPage1", PrivateInstance).GetValue(form);
+                        var errors = (ErrorProvider)typeof(AddNewServerForm).GetField("errors", PrivateInstance).GetValue(form);
+                        var selectCertificate = (Button)typeof(AddNewServerForm).GetField("selectCertificate", PrivateInstance).GetValue(form);
+                        Assert.IsTrue(wizard.NextEnabled);
+                        Assert.AreEqual("", errors.GetError(url));
+                        wizard.Next();
+                        Assert.IsTrue(page.Visible);
+                        Assert.AreEqual(CommonResources.GetString("Validation_ServerUrlRequired"), errors.GetError(url));
+
                         url.Text = "https://example.invalid/";
-                        Assert.IsTrue(wizard.NextEnabled);
                         Assert.AreEqual(AuthenticationTypes.None, form.SelectedAuthType());
+                        Assert.AreEqual("", errors.GetError(url));
                         basic.Checked = true;
-                        Assert.IsFalse(wizard.NextEnabled);
+                        Assert.IsTrue(wizard.NextEnabled);
+                        wizard.Next();
+                        Assert.IsTrue(page.Visible);
+                        Assert.AreEqual(CommonResources.GetString("Validation_UsernameRequired"), errors.GetError(user));
+                        Assert.AreEqual(CommonResources.GetString("Validation_PasswordRequired"), errors.GetError(password));
                         user.Text = "user";
-                        Assert.IsFalse(wizard.NextEnabled);
                         password.Text = "password";
-                        Assert.IsTrue(wizard.NextEnabled);
+                        Assert.AreEqual(1, page.OnCloseFromNext(wizard));
+                        Assert.AreEqual("", errors.GetError(user));
+                        Assert.AreEqual("", errors.GetError(password));
+
                         cert.Checked = true;
-                        Assert.IsFalse(wizard.NextEnabled, "A certificate must be selected.");
                         Assert.IsFalse(password.Visible, "The password field is hidden for certificate authentication.");
-                        user.Text = "";
-                        Assert.IsFalse(wizard.NextEnabled);
-                        none.Checked = true;
                         Assert.IsTrue(wizard.NextEnabled);
+                        wizard.Next();
+                        Assert.IsTrue(page.Visible);
+                        Assert.AreEqual(CommonResources.GetString("Validation_CertificateRequired"), errors.GetError(selectCertificate));
+
+                        none.Checked = true;
+                        Assert.AreEqual("", errors.GetError(selectCertificate));
                         url.Text = "https://user:secret@example.invalid/";
-                        Assert.IsFalse(wizard.NextEnabled);
+                        wizard.Next();
+                        Assert.IsTrue(page.Visible);
+                        Assert.AreEqual(CommonResources.GetString("Validation_ServerUrlExtraParts"), errors.GetError(url));
                         form.Close();
                     }
                     using (var form = new AddNewServerForm(new ServerDetails("https://example.invalid/", "existing", "saved")))

@@ -103,6 +103,7 @@ namespace TracExplorer.Common
             lnkFilterHelp.Location = new Point(txtName.Right - lnkFilterHelp.PreferredWidth, label2.Top);
             txtFilter.Location = new Point(inputLeft, Math.Max(label2.Bottom, lnkFilterHelp.Bottom) + gap);
             txtFilter.Width = txtName.Width;
+            errorProvider1.BlinkStyle = ErrorBlinkStyle.NeverBlink;
             errorProvider1.SetIconAlignment(txtName, ErrorIconAlignment.MiddleLeft);
             errorProvider1.SetIconAlignment(txtFilter, ErrorIconAlignment.MiddleLeft);
 
@@ -148,25 +149,15 @@ namespace TracExplorer.Common
 
         private bool IsValid()
         {
-            bool valid = true;
-
-            if (txtName.Text.Trim().Length == 0)
-            {
-                errorProvider1.SetError(txtName, TracExplorer.Common.CommonResources.GetString("Validation_InvalidQueryName"));
-                valid = false;
-            }
-            else
-                errorProvider1.SetError(txtName, "");
-
-            if (txtFilter.Text.Trim().Length == 0)
-            {
-                errorProvider1.SetError(txtFilter, TracExplorer.Common.CommonResources.GetString("Validation_InvalidQueryFilter"));
-                valid = false;
-            }
-            else
-                errorProvider1.SetError(txtFilter, "");
-
-            return valid;
+            bool missingName = String.IsNullOrWhiteSpace(txtName.Text);
+            bool missingFilter = String.IsNullOrWhiteSpace(txtFilter.Text);
+            FieldValidation.SetError(errorProvider1, txtName, label1,
+                missingName ? CommonResources.GetString("Validation_InvalidQueryName") : "", CommonResources.GetString("Label_QueryName"));
+            FieldValidation.SetError(errorProvider1, txtFilter, label2,
+                missingFilter ? CommonResources.GetString("Validation_InvalidQueryFilter") : "", CommonResources.GetString("Label_QueryFilter"));
+            if (missingName || missingFilter)
+                (missingName ? txtName : txtFilter).Select();
+            return !missingName && !missingFilter;
         }
     }
 }

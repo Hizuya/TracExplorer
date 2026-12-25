@@ -45,9 +45,14 @@ namespace TracExplorer.Common
         private Button selectCertificate;
         private Label certificateExpiry;
         private X509Certificate2 selectedCertificate;
+        private ErrorProvider errors;
 
         private void InitializeCertificateControls()
         {
+            components = new Container();
+            errors = new ErrorProvider(components) { ContainerControl = this, BlinkStyle = ErrorBlinkStyle.NeverBlink };
+            foreach (Control field in new Control[] { txtServer, txtUsername, txtPassword })
+                errors.SetIconAlignment(field, ErrorIconAlignment.MiddleLeft);
             certificateName = new TextBox { ReadOnly = true, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
             selectCertificate = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Select"), AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right };
             certificateExpiry = new Label { AutoSize = true };
@@ -175,8 +180,6 @@ namespace TracExplorer.Common
         /// <param name="e"></param>
         private void ControlChangedEvent(object sender, EventArgs e)
         {
-            bool canMoveNext = true;
-
             grpBoxAuth.Enabled = rdoAuth_Basic.Checked || rdoAuth_ClientCert.Checked;
             txtPassword.Enabled = rdoAuth_Basic.Checked;
             bool certMode = rdoAuth_ClientCert.Checked;
@@ -184,27 +187,41 @@ namespace TracExplorer.Common
             txtPassword.Visible = label3.Visible = !certMode;
             certificateName.Visible = selectCertificate.Visible = certificateExpiry.Visible = certMode;
 
-            Uri uri;
+            if (errors == null) return;
+
+            ShowAuthenticationErrors(
+                rdoAuth_Basic.Checked && String.IsNullOrWhiteSpace(txtUsername.Text) ? errors.GetError(txtUsername) : "",
+                rdoAuth_Basic.Checked && txtPassword.Text.Length == 0 ? errors.GetError(txtPassword) : "",
+                certMode && selectedCertificate == null ? errors.GetError(selectCertificate) : "");
+            if (errors.GetError(txtServer).Length != 0)
+                FieldValidation.SetError(errors, txtServer, label1, ServerUrlError(), CommonResources.GetString("Label_TracURL"));
+        }
+
+        private void ShowAuthenticationErrors(string username, string password, string certificate)
+        {
+            FieldValidation.SetError(errors, txtUsername, label2, username, CommonResources.GetString("Label_Username"));
+            FieldValidation.SetError(errors, txtPassword, label3, password, CommonResources.GetString("Label_Password"));
+            if (rdoAuth_ClientCert.Checked)
+                FieldValidation.SetError(errors, selectCertificate, label2, certificate, CommonResources.GetString("Label_Certificate"));
+            else
+            {
+                errors.SetError(selectCertificate, "");
+                selectCertificate.AccessibleDescription = "";
+            }
+        }
+
+        private string ServerUrlError()
+        {
             string serverText = txtServer.Text.Trim();
+            if (serverText.Length == 0) return CommonResources.GetString("Validation_ServerUrlRequired");
             if (!serverText.Contains("://")) serverText = "http://" + serverText;
+            Uri uri;
             if (!Uri.TryCreate(serverText, UriKind.Absolute, out uri) ||
-                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
-                !String.IsNullOrEmpty(uri.UserInfo) || !String.IsNullOrEmpty(uri.Query) ||
-                !String.IsNullOrEmpty(uri.Fragment))
-                canMoveNext = false;
-
-            label2.Text = rdoAuth_ClientCert.Checked ? TracExplorer.Common.CommonResources.GetString("Label_Certificate") : TracExplorer.Common.CommonResources.GetString("Label_Username");
-
-            if (rdoAuth_Basic.Checked && txtUsername.Text.Trim().Length == 0)
-                canMoveNext = false;
-
-            if (rdoAuth_Basic.Checked && txtPassword.Text.Length == 0)
-                canMoveNext = false;
-
-            if (rdoAuth_ClientCert.Checked && selectedCertificate == null)
-                canMoveNext = false;
-
-            wizard1.NextEnabled = canMoveNext;
+                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                return CommonResources.GetString("Validation_ServerUrlInvalid");
+            if (uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
+                return CommonResources.GetString("Validation_ServerUrlExtraParts");
+            return "";
         }
 
         private void wizardPage1_ShowFromBack(object sender, EventArgs e)
@@ -214,8 +231,24 @@ namespace TracExplorer.Common
 
         private void wizardPage1_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
         {
-            ControlChangedEvent(sender, EventArgs.Empty);
-            if (!wizard1.NextEnabled) e.Page = wizardPage1;
+            string urlError = ServerUrlError();
+            bool missingUsername = rdoAuth_Basic.Checked && String.IsNullOrWhiteSpace(txtUsername.Text);
+            bool missingPassword = rdoAuth_Basic.Checked && txtPassword.Text.Length == 0;
+            bool missingCertificate = rdoAuth_ClientCert.Checked && selectedCertificate == null;
+            FieldValidation.SetError(errors, txtServer, label1, urlError, CommonResources.GetString("Label_TracURL"));
+            ShowAuthenticationErrors(
+                missingUsername ? CommonResources.GetString("Validation_UsernameRequired") : "",
+                missingPassword ? CommonResources.GetString("Validation_PasswordRequired") : "",
+                missingCertificate ? CommonResources.GetString("Validation_CertificateRequired") : "");
+
+            if (urlError.Length == 0 && !missingUsername && !missingPassword && !missingCertificate) return;
+            e.Page = wizardPage1;
+            foreach (Control field in new Control[] { txtServer, txtUsername, txtPassword, selectCertificate })
+            {
+                if (errors.GetError(field).Length == 0) continue;
+                field.Select();
+                break;
+            }
         }
 
         private void wizard1_CloseFromCancel(object sender, CancelEventArgs e)
@@ -305,12 +338,12 @@ namespace TracExplorer.Common
             grpBoxAuth.Top = rdoAuth_ClientCert.Bottom + gap * 2;
 
             label2.Top = Font.Height + gap;
-            txtUsername.Top = label2.Bottom + gap;
+            txtUsername.SetBounds(inputLeft, label2.Bottom + gap, grpBoxAuth.ClientSize.Width - edge - inputLeft, txtUsername.Height);
             label3.Top = txtUsername.Bottom + gap * 2;
-            txtPassword.Top = label3.Bottom + gap;
+            txtPassword.SetBounds(inputLeft, label3.Bottom + gap, txtUsername.Width, txtPassword.Height);
             grpBoxAuth.Height = txtPassword.Bottom + gap * 2;
             selectCertificate.Size = new Size(Math.Max(selectCertificate.PreferredSize.Width + gap, Font.Height * 5), Math.Max(txtUsername.Height, Font.Height + 8));
-            selectCertificate.Location = new Point(grpBoxAuth.ClientSize.Width - selectCertificate.Width - gap * 2, txtUsername.Top);
+            selectCertificate.Location = new Point(grpBoxAuth.ClientSize.Width - selectCertificate.Width - edge, txtUsername.Top);
             certificateName.SetBounds(txtUsername.Left, txtUsername.Top, selectCertificate.Left - txtUsername.Left - gap, txtUsername.Height);
             certificateExpiry.Location = new Point(label3.Left, label3.Top);
             UpdateCertificateDisplay();

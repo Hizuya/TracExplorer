@@ -469,6 +469,15 @@ namespace TracExplorer.Common
         public delegate void TicketQueryClickEvent(object sender, TicketQueryArgs e);
         public event TicketQueryClickEvent TicketQueryClick;
 
+        public TicketQueryArgs SelectedTicketQuery
+        {
+            get
+            {
+                var node = treeTrac.SelectedNode as TicketNode;
+                return node == null ? null : new TicketQueryArgs(node.ServerDetails, node.TicketDefinition);
+            }
+        }
+
 
         #region ctor
         public TracExplorerControl()

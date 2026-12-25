@@ -336,10 +336,10 @@
     <value>サーバーを保存できません</value>
   </data>
   <data name="Validation_InvalidQueryName" xml:space="preserve">
-    <value>有効な名前を入力してください。</value>
+    <value>名前を入力してください。</value>
   </data>
   <data name="Validation_InvalidQueryFilter" xml:space="preserve">
-    <value>有効なフィルタークエリを入力してください。</value>
+    <value>フィルターを入力してください。</value>
   </data>
   <data name="Message_NoValidCertificate" xml:space="preserve">
     <value>個人用証明書ストアに有効な秘密キー付き証明書が見つかりません。</value>
@@ -549,5 +549,29 @@
   </data>
   <data name="TicketFieldList_Version" xml:space="preserve">
     <value>バージョン</value>
+  </data>
+  <data name="Validation_ServerUrlRequired" xml:space="preserve">
+    <value>Trac URL を入力してください。</value>
+  </data>
+  <data name="Validation_ServerUrlInvalid" xml:space="preserve">
+    <value>有効な HTTP または HTTPS の URL を入力してください。</value>
+  </data>
+  <data name="Validation_ServerUrlExtraParts" xml:space="preserve">
+    <value>URL に認証情報、クエリ、フラグメントを含めないでください。</value>
+  </data>
+  <data name="Validation_UsernameRequired" xml:space="preserve">
+    <value>ユーザー名を入力してください。</value>
+  </data>
+  <data name="Validation_PasswordRequired" xml:space="preserve">
+    <value>パスワードを入力してください。</value>
+  </data>
+  <data name="Validation_CertificateRequired" xml:space="preserve">
+    <value>クライアント証明書を選択してください。</value>
+  </data>
+  <data name="Validation_FormatRequired" xml:space="preserve">
+    <value>書式を入力してください。</value>
+  </data>
+  <data name="Validation_SelectionRequired" xml:space="preserve">
+    <value>選択肢を1つ以上選んでください。</value>
   </data>
 </root>

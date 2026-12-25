@@ -237,6 +237,7 @@ namespace TracExplorer.Desktop
         private readonly TextBox format;
         private readonly Label itemsLabel;
         private readonly Label formatLabel;
+        private readonly Label formatErrorLabel;
         private readonly Button ok;
         private readonly Button cancel;
         private readonly ErrorProvider errorProvider;
@@ -262,14 +263,15 @@ namespace TracExplorer.Desktop
                 Lines = current.Items.ToArray(), AcceptsReturn = true };
             formatLabel = new Label { Text = Resources.Label_SelectionFormatHelp, AutoSize = true };
             format = new TextBox { Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Text = current.Format };
+            formatErrorLabel = new Label { AutoSize = true };
             ok = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm"), FlatStyle = FlatStyle.System, Anchor = AnchorStyles.Top | AnchorStyles.Right };
             cancel = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right };
-            errorProvider = new ErrorProvider { ContainerControl = this };
+            errorProvider = new ErrorProvider { ContainerControl = this, BlinkStyle = ErrorBlinkStyle.NeverBlink };
             errorProvider.SetIconAlignment(items, ErrorIconAlignment.MiddleLeft);
             errorProvider.SetIconAlignment(format, ErrorIconAlignment.MiddleLeft);
             ok.Click += SaveSettings;
-            Controls.AddRange(new Control[] { itemsLabel, items, formatLabel, format, ok, cancel });
+            Controls.AddRange(new Control[] { itemsLabel, items, formatLabel, format, formatErrorLabel, ok, cancel });
             AcceptButton = ok;
             CancelButton = cancel;
         }
@@ -293,7 +295,8 @@ namespace TracExplorer.Desktop
             format.Location = new Point(inputLeft, formatLabel.Bottom + gap);
             format.Width = items.Width;
             ok.Size = cancel.Size = buttonSize;
-            cancel.Location = new Point(ClientSize.Width - edge - buttonSize.Width, format.Bottom + gap * 2);
+            formatErrorLabel.Location = new Point(inputLeft, format.Bottom + gap);
+            cancel.Location = new Point(ClientSize.Width - edge - buttonSize.Width, formatErrorLabel.Top + Font.Height + gap);
             ok.Location = new Point(cancel.Left - buttonGap - buttonSize.Width, cancel.Top);
             ClientSize = new Size(ClientSize.Width, cancel.Bottom + edge);
             ResumeLayout(false);
@@ -318,10 +321,16 @@ namespace TracExplorer.Desktop
                 else result.Items.Add(item);
             }
             bool missingItems = result.Items.Count == 0;
-            bool missingFormat = string.IsNullOrEmpty(result.Format);
-            errorProvider.SetError(items, missingItems ? Resources.Validation_SelectionOptionRequired : "");
-            errorProvider.SetError(format, missingFormat ? Resources.Validation_FormatRequired : "");
-            if (missingItems || missingFormat) return;
+            bool missingFormat = string.IsNullOrWhiteSpace(result.Format);
+            TracExplorer.Common.FieldValidation.SetError(errorProvider, items, itemsLabel,
+                missingItems ? Resources.Validation_SelectionOptionRequired : "", Resources.Label_SelectionOptions);
+            TracExplorer.Common.FieldValidation.SetError(errorProvider, format, formatErrorLabel,
+                missingFormat ? Resources.Validation_FormatRequired : "");
+            if (missingItems || missingFormat)
+            {
+                (missingItems ? items : format).Select();
+                return;
+            }
             if (duplicate)
             {
                 MessageBox.Show(this, Resources.Message_DuplicateSelectionOptions);

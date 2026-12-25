@@ -319,7 +319,7 @@ namespace TracExplorer.CommonTest
                         var format = (TextBox)type.GetField("format", PrivateInstance).GetValue(dialog);
                         var errors = (ErrorProvider)type.GetField("errorProvider", PrivateInstance).GetValue(dialog);
                         items.Text = "  \r\n";
-                        format.Text = "";
+                        format.Text = "  ";
                         type.GetMethod("SaveSettings", PrivateInstance).Invoke(dialog, new object[] { dialog, EventArgs.Empty });
                         Assert.AreNotEqual("", errors.GetError(items));
                         Assert.AreNotEqual("", errors.GetError(format));
@@ -664,6 +664,102 @@ namespace TracExplorer.CommonTest
                 Assert.AreEqual(0, Directory.GetFiles(directory).Length);
             }
             finally { field.SetValue(null, null); Directory.Delete(directory, true); }
+        }
+
+        [TestMethod]
+        public void TortoiseProviderValidatesRequiredFieldsWhenAdvancing()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            var paths = typeof(UiSettingsPaths).GetField("settingsDirectoryOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            var servers = typeof(CommonRoot).GetField("configPathOverride", BindingFlags.Static | BindingFlags.NonPublic);
+            paths.SetValue(null, directory);
+            servers.SetValue(null, Path.Combine(directory, "servers.xml"));
+            Exception failure = null;
+            try
+            {
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        using (var form = new TracExplorer.TSVNTrac.AddNewProviderForm(null))
+                        {
+                            var wizard = Field<Gui.Wizard.Wizard>(form, "wizard1");
+                            var next = wizard.Controls.Find("btnNext", true);
+                            var errors = Field<ErrorProvider>(form, "errors");
+                            var explorer = Field<TracExplorerControl>(form, "tracExplorerControl");
+                            var tree = Field<TreeView>(explorer, "treeTrac");
+                            var items = Field<CheckedListBox>(form, "lstSelectionStatus");
+                            var format = Field<TextBox>(form, "textFormat");
+                            form.ShowInTaskbar = false;
+                            form.Shown += delegate
+                            {
+                                form.BeginInvoke(new Action(delegate
+                                {
+                                    try
+                                    {
+                                        var button = (Button)next[0];
+                                        Assert.IsTrue(button.Enabled);
+                                        Assert.AreEqual("", errors.GetError(explorer));
+                                        button.PerformClick();
+                                        Assert.IsTrue(explorer.Visible);
+                                        Assert.AreNotEqual("", errors.GetError(explorer));
+
+                                        var query = new TicketQueryDefinition("Open", "status=new");
+                                        var nodeType = typeof(TracExplorerControl).GetNestedType("TicketNode", BindingFlags.NonPublic);
+                                        var node = (TreeNode)Activator.CreateInstance(nodeType, new object[] { new ServerDetails("https://example.invalid/"), query });
+                                        tree.Nodes.Add(node);
+                                        tree.SelectedNode = node;
+                                        button.PerformClick();
+                                        Assert.IsTrue(items.Visible);
+                                        Assert.AreEqual("", errors.GetError(explorer));
+                                        Assert.IsTrue(button.Enabled);
+
+                                        format.Clear();
+                                        button.PerformClick();
+                                        Assert.AreEqual(DialogResult.None, form.DialogResult);
+                                        Assert.IsTrue(items.Visible);
+                                        Assert.AreNotEqual("", errors.GetError(items));
+                                        Assert.AreNotEqual("", errors.GetError(format));
+
+                                        items.SetItemChecked(0, true);
+                                        format.Text = "  ";
+                                        button.PerformClick();
+                                        Assert.AreEqual(DialogResult.None, form.DialogResult);
+                                        Assert.AreEqual("", errors.GetError(items));
+                                        Assert.AreNotEqual("", errors.GetError(format));
+
+                                        format.Text = "{0} #{1}\\n";
+                                        button.PerformClick();
+                                        Assert.AreEqual(DialogResult.OK, form.DialogResult);
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        failure = ex;
+                                        form.Close();
+                                    }
+                                }));
+                            };
+                            var result = form.ShowDialog();
+                            if (failure != null) return;
+                            Assert.AreEqual(DialogResult.OK, result);
+                            Assert.AreEqual("{0} #{1}\\n", form.Selection.Format);
+                            CollectionAssert.AreEqual(new[] { "closed" }, form.Selection.Items);
+                        }
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally
+            {
+                paths.SetValue(null, null);
+                servers.SetValue(null, null);
+                Directory.Delete(directory, true);
+            }
         }
 
         [TestMethod]

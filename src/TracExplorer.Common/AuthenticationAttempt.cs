@@ -182,6 +182,7 @@ namespace TracExplorer.Common
             }
             if (Server.RequiredAuthentication != AuthenticationTypes.BasicAuthentication) return false;
             using (var dialog = new Form())
+            using (var errors = new ErrorProvider(dialog) { BlinkStyle = ErrorBlinkStyle.NeverBlink })
             using (var user = new TextBox())
             using (var password = new TextBox())
             using (var ok = new Button())
@@ -211,13 +212,29 @@ namespace TracExplorer.Common
                 ok.FlatStyle = cancel.FlatStyle = FlatStyle.System;
                 cancel.Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"); cancel.DialogResult = DialogResult.Cancel;
                 cancel.SetBounds(width - edge - buttonSize.Width, buttonTop, buttonSize.Width, buttonSize.Height);
-                ok.Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm"); ok.DialogResult = DialogResult.OK;
+                ok.Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm");
                 ok.SetBounds(cancel.Left - buttonGap - buttonSize.Width, buttonTop, buttonSize.Width, buttonSize.Height);
                 dialog.ClientSize = new Size(width, cancel.Bottom + edge);
                 dialog.Controls.AddRange(new Control[] { caption, userLabel, user, passwordLabel, password, ok, cancel });
                 dialog.AcceptButton = ok; dialog.CancelButton = cancel;
-                EventHandler validate = delegate { ok.Enabled = !String.IsNullOrWhiteSpace(user.Text) && password.Text.Length > 0; };
-                user.TextChanged += validate; password.TextChanged += validate; validate(null, EventArgs.Empty);
+                errors.SetIconAlignment(user, ErrorIconAlignment.MiddleLeft);
+                errors.SetIconAlignment(password, ErrorIconAlignment.MiddleLeft);
+                ok.Click += delegate
+                {
+                    bool missingUsername = String.IsNullOrWhiteSpace(user.Text);
+                    bool missingPassword = password.Text.Length == 0;
+                    FieldValidation.SetError(errors, user, userLabel,
+                        missingUsername ? CommonResources.GetString("Validation_UsernameRequired") : "", CommonResources.GetString("Label_Username"));
+                    FieldValidation.SetError(errors, password, passwordLabel,
+                        missingPassword ? CommonResources.GetString("Validation_PasswordRequired") : "", CommonResources.GetString("Label_Password"));
+                    if (missingUsername || missingPassword)
+                    {
+                        (missingUsername ? user : password).Select();
+                        return;
+                    }
+
+                    dialog.DialogResult = DialogResult.OK;
+                };
                 if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
                 Server.Username = user.Text;
                 Server.Password = password.Text;

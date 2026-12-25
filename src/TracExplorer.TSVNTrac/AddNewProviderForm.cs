@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 using TracExplorer.Common;
 
@@ -12,6 +9,7 @@ namespace TracExplorer.TSVNTrac
     public partial class AddNewProviderForm : Form
     {
         private string _parameters;
+        private readonly ErrorProvider errors;
 
         public string Parameters
         {
@@ -32,12 +30,27 @@ namespace TracExplorer.TSVNTrac
             Icon = TracExplorer.Common.TracExplorerIcon.Value;
 
             tracExplorerControl.TracConnect = tracConnect;
+            errors = new ErrorProvider(components) { ContainerControl = this, BlinkStyle = ErrorBlinkStyle.NeverBlink };
+            errors.SetIconAlignment(tracExplorerControl, ErrorIconAlignment.MiddleLeft);
+            errors.SetIconAlignment(lstSelectionStatus, ErrorIconAlignment.MiddleLeft);
+            wizardPage1.CloseFromNext += wizardPage1_CloseFromNext;
         }
 
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             WindowPlacement.Restore(this, UiSettingsPaths.ServerListWindowPath);
+            int gap = Math.Max(6, Font.Height / 2);
+            int left = errors.Icon.Width + gap;
+            foreach (Control field in new Control[] { tracExplorerControl, lstSelectionStatus })
+                field.SetBounds(left, field.Top, field.Right - left, field.Height);
+            label1.Left = left;
+            label4.SetBounds(left, label4.Top, label4.Right - left, label4.Height);
+            textFormat.SetBounds(left, textFormat.Top, wizardPage2.ClientSize.Width - left * 2, textFormat.Height);
+            textFormat.Anchor |= AnchorStyles.Right;
+            lblFormat.Location = new Point(left, textFormat.Top - lblFormat.Height - gap);
+            chkSelectAll.Top = lblFormat.Top - chkSelectAll.Height - gap;
+            lstSelectionStatus.Height = chkSelectAll.Top - gap - lstSelectionStatus.Top;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -54,7 +67,6 @@ namespace TracExplorer.TSVNTrac
                 {
                     lstSelectionStatus.SetItemChecked(i, true);
                 }
-                wizard1.NextEnabled = true;
             }
             else if (chkSelectAll.CheckState == CheckState.Unchecked)
             {
@@ -62,7 +74,6 @@ namespace TracExplorer.TSVNTrac
                 {
                     lstSelectionStatus.SetItemChecked(i, false);
                 }
-                wizard1.NextEnabled = false;
             }
         }
 
@@ -79,23 +90,50 @@ namespace TracExplorer.TSVNTrac
             }
             if (count == 0)
             {
-                wizard1.NextEnabled = false;
                 chkSelectAll.CheckState = CheckState.Unchecked;
             }
             else if (count == lstSelectionStatus.Items.Count)
             {
-                wizard1.NextEnabled = true;
                 chkSelectAll.CheckState = CheckState.Checked;
             }
             else
             {
-                wizard1.NextEnabled = true;
                 chkSelectAll.CheckState = CheckState.Indeterminate;
             }
         }
 
+        private void wizardPage1_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
+        {
+            TicketQueryArgs selectedQuery = tracExplorerControl.SelectedTicketQuery;
+            FieldValidation.SetError(errors, tracExplorerControl, label1,
+                selectedQuery == null ? Resources.Label_PleaseSelectTicketQuery : "",
+                selectedQuery == null ? "" : Resources.Label_PleaseSelectTicketQuery);
+            if (selectedQuery == null)
+            {
+                e.Page = wizardPage1;
+                tracExplorerControl.Select();
+                return;
+            }
+
+            Parameters = string.Format("<TSVNTrac server=\"{0}\" ticketquery=\"{1}\"/>", selectedQuery.ServerDetails.Server, selectedQuery.TicketQuery.Name);
+        }
+
         private void wizardPage2_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
         {
+            bool missingSelections = lstSelectionStatus.CheckedItems.Count == 0;
+            bool missingFormat = String.IsNullOrWhiteSpace(textFormat.Text);
+            FieldValidation.SetError(errors, lstSelectionStatus, label4,
+                missingSelections ? CommonResources.GetString("Validation_SelectionRequired") : "",
+                missingSelections ? "" : Resources.Label_ProviderSelectionHelp);
+            FieldValidation.SetError(errors, textFormat, lblFormat,
+                missingFormat ? CommonResources.GetString("Validation_FormatRequired") : "", Resources.Label_Format);
+            if (missingSelections || missingFormat)
+            {
+                e.Page = wizardPage2;
+                (missingSelections ? (Control)lstSelectionStatus : textFormat).Select();
+                return;
+            }
+
             // Add selected status selection
             _selection.Format = textFormat.Text;
 
@@ -106,17 +144,8 @@ namespace TracExplorer.TSVNTrac
             }
         }
 
-        private void tracExplorerControl_TicketQueryClick(object sender, TicketQueryArgs e)
-        {
-            Parameters = string.Format("<TSVNTrac server=\"{0}\" ticketquery=\"{1}\"/>", e.ServerDetails.Server, e.TicketQuery.Name);
-                        
-            wizard1.NextEnabled = true;
-        }
-
         private void wizard1_Load(object sender, EventArgs e)
         {
-            wizard1.NextEnabled = false;
-
             List<String> selectionList = new List<String>();
 
             textFormat.Text = "{0} #{1}: {2}\\n";
@@ -138,12 +167,5 @@ namespace TracExplorer.TSVNTrac
             lstSelectionStatus.EndUpdate();
         }
 
-        private void wizardPage2_ShowFromNext(object sender, EventArgs e)
-        {
-            if (chkSelectAll.CheckState == CheckState.Unchecked)
-            {
-                wizard1.NextEnabled = false;
-            }
-        }
     }
 }
