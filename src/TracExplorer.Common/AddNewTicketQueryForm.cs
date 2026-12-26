@@ -26,12 +26,15 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using System.Windows.Forms.VisualStyles;
 using TracExplorer.Common;
 
 namespace TracExplorer.Common
 {
     public partial class AddNewTicketQueryForm : Form
     {
+        public const int MinimumClientWidth = 320;
+
         private ITracConnect _tracConnect;
         private TicketQueryDefinition _ticketDefinition;
 
@@ -86,6 +89,31 @@ namespace TracExplorer.Common
             LayoutForSystemFont();
         }
 
+        protected override void WndProc(ref Message m)
+        {
+            const int wmNcHitTest = 0x0084;
+            const int htBorder = 18;
+
+            base.WndProc(ref m);
+            if (m.Msg != wmNcHitTest) return;
+
+            switch ((HitTestCode)m.Result.ToInt32())
+            {
+                case HitTestCode.Top:
+                case HitTestCode.Bottom:
+                    m.Result = new IntPtr(htBorder);
+                    break;
+                case HitTestCode.TopLeft:
+                case HitTestCode.BottomLeft:
+                    m.Result = new IntPtr((int)HitTestCode.Left);
+                    break;
+                case HitTestCode.TopRight:
+                case HitTestCode.BottomRight:
+                    m.Result = new IntPtr((int)HitTestCode.Right);
+                    break;
+            }
+        }
+
         private void LayoutForSystemFont()
         {
             int gap = DialogLayout.Scale(this, 8);
@@ -113,7 +141,7 @@ namespace TracExplorer.Common
             ClientSize = new Size(ClientSize.Width, btnCancel.Bottom + edge);
             ResumeLayout(false);
 
-            int minimumClientWidth = Math.Max(DialogLayout.Scale(this, 320), edge * 2 + buttonSize.Width * 2 + buttonGap);
+            int minimumClientWidth = Math.Max(DialogLayout.Scale(this, MinimumClientWidth), edge * 2 + buttonSize.Width * 2 + buttonGap);
             Size frameSize = new Size(Width - ClientSize.Width, Height - ClientSize.Height);
             MaximumSize = new Size(SystemInformation.MaxWindowTrackSize.Width, Height);
             MinimumSize = new Size(minimumClientWidth + frameSize.Width, Height);

@@ -113,6 +113,8 @@ namespace TracExplorer.Common
             wizardPage2.Controls.Add(connectionStatusIcon);
             wizardPage2.SizeChanged += delegate { LayoutConnectionCheckPage(); };
             wizardPage2.DpiChangedAfterParent += delegate { LayoutConnectionCheckPage(); };
+            wizardPage3.SizeChanged += delegate { LayoutInitialQueriesPage(); };
+            wizardPage3.DpiChangedAfterParent += delegate { LayoutInitialQueriesPage(); };
             lblError.AutoEllipsis = true;
             if (_editMode)
             {
@@ -121,7 +123,7 @@ namespace TracExplorer.Common
             }
             Icon = TracExplorer.Common.TracExplorerIcon.Value;
             InitializeCertificateControls();
-            if (!environment.UsesServerAuthentication) rdoAuth_ClientCert.Enabled = false;
+            rdoAuth_ClientCert.Enabled = environment.UsesClientCertificateStore;
         }
 
         public ServerDetails Result 
@@ -299,7 +301,7 @@ namespace TracExplorer.Common
             {
                 UpdateServerDetails();
                 var server = AuthenticationAttempt.Copy(_server);
-                await Task.Run(() => environment.Operations.CheckConnection(server));
+                await Task.Run(() => environment.CheckConnection(server, addingServer: !_editMode));
                 if (IsDisposed) return;
                 connectionState = ConnectionCheckState.Succeeded;
                 lblStatus.Text = Properties.Resources.Status_ServerCheckSuccess;
@@ -446,6 +448,7 @@ namespace TracExplorer.Common
         private void LayoutForSystemFont()
         {
             int gap = DialogLayout.Scale(this, 8);
+            int radioGap = DialogLayout.Scale(this, 4);
             int edge = DialogLayout.Scale(this, 12);
             int inputLeft = edge;
             wizard1.SizeNavigationButtons();
@@ -457,9 +460,9 @@ namespace TracExplorer.Common
             grpBoxAuth.Left = inputLeft;
             grpBoxAuth.Width = wizardPage1.ClientSize.Width - edge - inputLeft;
             rdoAuth_None.Top = txtServer.Bottom + gap * 2;
-            rdoAuth_Integrated.Top = rdoAuth_None.Bottom + gap;
-            rdoAuth_Basic.Top = rdoAuth_Integrated.Bottom + gap;
-            rdoAuth_ClientCert.Top = rdoAuth_Basic.Bottom + gap;
+            rdoAuth_Integrated.Top = rdoAuth_None.Bottom + radioGap;
+            rdoAuth_Basic.Top = rdoAuth_Integrated.Bottom + radioGap;
+            rdoAuth_ClientCert.Top = rdoAuth_Basic.Bottom + radioGap;
             grpBoxAuth.Top = rdoAuth_ClientCert.Bottom + gap * 2;
 
             label2.Location = new Point(edge, Font.Height + edge);
@@ -475,18 +478,20 @@ namespace TracExplorer.Common
             UpdateCertificateDisplay();
 
             int requiredHeight = grpBoxAuth.Bottom + edge + wizard1.pnlButtons.Height;
-            if (ClientSize.Height < requiredHeight)
+            if (ClientSize.Height != requiredHeight)
                 ClientSize = new Size(ClientSize.Width, requiredHeight);
+        }
 
-            label4.Location = new Point(edge, edge);
-            label4.Width = wizardPage3.ClientSize.Width - edge * 2;
-            label4.Height = label4.GetPreferredSize(new Size(label4.Width, 0)).Height;
-            lstTicketQueries.Location = new Point(inputLeft, label4.Bottom + gap);
-            lstTicketQueries.Width = wizardPage3.ClientSize.Width - edge - inputLeft;
-            chkSelectAll.Left = inputLeft;
-            chkSelectAll.Top = wizardPage3.ClientSize.Height - chkSelectAll.Height - edge;
-            lstTicketQueries.Height = Math.Max(Font.Height * 4, chkSelectAll.Top - gap - lstTicketQueries.Top);
+        private void LayoutInitialQueriesPage()
+        {
+            if (!wizardPage3.Visible) return;
 
+            int edge = DialogLayout.Scale(wizardPage3, 12);
+            int width = Math.Max(0, wizardPage3.ClientSize.Width - edge * 2);
+            label4.SetBounds(edge, edge, width, label4.GetPreferredSize(new Size(width, 0)).Height);
+            chkSelectAll.Location = new Point(edge, label4.Bottom + DialogLayout.Scale(wizardPage3, 8));
+            int listTop = chkSelectAll.Bottom + DialogLayout.Scale(wizardPage3, 4);
+            lstTicketQueries.SetBounds(edge, listTop, width, Math.Max(0, wizardPage3.ClientSize.Height - edge - listTop));
         }
 
         private void AddNewServerForm_Load(object sender, EventArgs e)
@@ -502,7 +507,7 @@ namespace TracExplorer.Common
                 if (_editMode) this.Text = Properties.Resources.Title_EditServer;
                 txtServer.Text = _server.Server; 
                 txtUsername.Text = _server.Username;
-                if (environment.UsesServerAuthentication && _server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
+                if (environment.UsesClientCertificateStore && _server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
                 {
                     try { selectedCertificate = AuthenticationAttempt.FindCertificate(_server); }
                     catch (Exception ex) { MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_Certificate"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
@@ -577,6 +582,7 @@ namespace TracExplorer.Common
             }
             lstTicketQueries.Items.AddRange(queries.ToArray());
             lstTicketQueries.EndUpdate();
+            LayoutInitialQueriesPage();
         }
 
         private void AddOnlyNewQuery(List<TicketQueryDefinition> queries, TicketQueryDefinition newQuery)

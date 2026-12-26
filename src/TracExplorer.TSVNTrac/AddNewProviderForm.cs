@@ -10,6 +10,7 @@ namespace TracExplorer.TSVNTrac
     {
         private string _parameters;
         private readonly ErrorProvider errors;
+        private readonly string placementPath;
         private readonly Label formatNote;
         private bool updatingChecks;
 
@@ -26,8 +27,12 @@ namespace TracExplorer.TSVNTrac
             get { return _selection; }
         }
 
-        public AddNewProviderForm(ITracConnect tracConnect)
+        public AddNewProviderForm(ITracConnect tracConnect) : this(tracConnect, TracEnvironment.Default) { }
+
+        internal AddNewProviderForm(ITracConnect tracConnect, TracEnvironment environment)
         {
+            placementPath = environment.SettingsPath(UiSettingsPaths.ServerListWindowPath);
+            tracExplorerControl = new TracExplorerControl(environment);
             InitializeComponent();
             Icon = TracExplorer.Common.TracExplorerIcon.Value;
 
@@ -61,7 +66,7 @@ namespace TracExplorer.TSVNTrac
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            WindowPlacement.Restore(this, UiSettingsPaths.ServerListWindowPath);
+            WindowPlacement.Restore(this, placementPath);
             wizard1.SizeNavigationButtons();
             LayoutQueryPage();
             LayoutSelectionPage();
@@ -71,7 +76,7 @@ namespace TracExplorer.TSVNTrac
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             base.OnFormClosing(e);
-            if (!e.Cancel) WindowPlacement.Save(this, UiSettingsPaths.ServerListWindowPath);
+            if (!e.Cancel) WindowPlacement.Save(this, placementPath);
         }
 
         private void LayoutQueryPage()
@@ -99,8 +104,8 @@ namespace TracExplorer.TSVNTrac
             int listTop = chkSelectAll.Bottom + DialogLayout.Scale(this, 4);
             lblFormat.Location = new Point(edge, 0);
             int formatRowHeight = DialogLayout.PlaceNote(lblFormat, formatNote, right);
-            int buttonTop = wizard1.NavigationButtonTop - wizardPage2.Top;
-            int formatTop = buttonTop - DialogLayout.Scale(this, 16) - textFormat.Height;
+            int bottomGap = DialogLayout.Scale(wizardPage2, 16);
+            int formatTop = wizardPage2.ClientSize.Height - bottomGap - textFormat.Height;
             int labelTop = formatTop - gap - formatRowHeight;
             lblFormat.Top = labelTop;
             formatNote.Top += labelTop;

@@ -273,7 +273,7 @@ namespace TracExplorer.Desktop
             Font = SystemFonts.MessageBoxFont;
             Text = Resources.Title_SelectionSettings;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(420, 300);
+            ClientSize = new Size(AddNewTicketQueryForm.MinimumClientWidth, 300);
             MinimizeBox = false;
             MaximizeBox = false;
             FormBorderStyle = FormBorderStyle.FixedDialog;

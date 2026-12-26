@@ -17,22 +17,22 @@
     <value>書式が無効です</value>
   </data>
   <data name="Title_UnableToLoadSelectionSettings" xml:space="preserve">
-    <value>選択設定を読み込めません</value>
+    <value>選択肢設定を読み込めません</value>
   </data>
   <data name="Status_CopiedTickets" xml:space="preserve">
     <value>チケットを {0} 件コピーしました。</value>
   </data>
   <data name="Title_UnableToSaveSelectionSettings" xml:space="preserve">
-    <value>選択設定を保存できません</value>
+    <value>選択肢設定を保存できません</value>
   </data>
   <data name="Label_SelectionFormat" xml:space="preserve">
     <value>書式:</value>
   </data>
   <data name="Title_SelectionSettings" xml:space="preserve">
-    <value>選択設定</value>
+    <value>選択肢設定</value>
   </data>
   <data name="Button_SelectionSettings" xml:space="preserve">
-    <value>選択設定...</value>
+    <value>選択肢設定...</value>
   </data>
   <data name="Validation_FormatRequired" xml:space="preserve">
     <value>書式を入力してください。</value>
@@ -41,7 +41,7 @@
     <value>選択肢:</value>
   </data>
   <data name="ToolTip_SelectionSettings" xml:space="preserve">
-    <value>選択設定</value>
+    <value>選択肢設定</value>
   </data>
   <data name="Validation_SelectionOptionRequired" xml:space="preserve">
     <value>選択肢を１つ以上入力してください。</value>

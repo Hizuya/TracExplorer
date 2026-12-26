@@ -1,7 +1,10 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('Desktop', 'TSVNTrac', 'VSTrac', 'AutomatedTests', 'Packages')]
-    [string] $Task
+    [string] $Task,
+
+    [ValidateSet('SelectTickets', 'ProviderOptions')]
+    [string] $TSVNMode = 'SelectTickets'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,11 +45,13 @@ function Invoke-Build([string] $project, [string] $configuration, [string[]] $op
     ) + $options)
 }
 
-function Start-ManualCheck([string] $name) {
+function Start-ManualCheck([string] $name, [string[]] $arguments = @()) {
     $project = Get-ProjectFile $name
     Invoke-Build $project 'Debug' @('-p:DeployExtension=false')
     $output = Get-ProjectProperties $project 'Debug' @('TargetPath')
-    Start-Process -FilePath $output.TargetPath
+    $launch = @{ FilePath = $output.TargetPath }
+    if ($arguments.Count -gt 0) { $launch.ArgumentList = $arguments }
+    Start-Process @launch
 }
 
 try {
@@ -95,7 +100,8 @@ try {
             Start-ManualCheck 'TracExplorer.DesktopTest'
         }
         'TSVNTrac' {
-            Start-ManualCheck 'TracExplorer.TSVNTracTest'
+            $argument = if ($TSVNMode -eq 'ProviderOptions') { '--provider-options' } else { '--select-tickets' }
+            Start-ManualCheck 'TracExplorer.TSVNTracTest' @($argument)
         }
         'VSTrac' {
             $project = Get-ProjectFile 'TracExplorer.VSTracTest'

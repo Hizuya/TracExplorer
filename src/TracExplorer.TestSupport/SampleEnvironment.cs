@@ -8,6 +8,11 @@ namespace TracExplorer.TestSupport
     {
         public static TracEnvironment Create(string host)
         {
+            return Create(host, useClientCertificateStore: false);
+        }
+
+        public static TracEnvironment Create(string host, bool useClientCertificateStore)
+        {
             if (string.IsNullOrWhiteSpace(host) || host == "." || host == ".." ||
                 host.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                 throw new ArgumentException(nameof(host));
@@ -17,7 +22,10 @@ namespace TracExplorer.TestSupport
             var credentials = new InMemoryCredentialStore();
             var configuration = new XmlTracConfigurationStore(Path.Combine(directory, "Servers.config"),
                 credentials, SampleCatalog.CreateConfiguration);
-            return new TracEnvironment(new SampleTracOperations(), configuration, credentials, directory, false);
+            var operations = new SampleTracOperations();
+            return new TracEnvironment(operations, configuration, credentials, directory,
+                usesServerAuthentication: false, usesClientCertificateStore: useClientCertificateStore,
+                checkNewServerConnection: operations.CheckNewServerConnection);
         }
     }
 }

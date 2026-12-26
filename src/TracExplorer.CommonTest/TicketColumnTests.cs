@@ -801,6 +801,7 @@ namespace TracExplorer.CommonTest
                                         tree.SelectedNode = node;
                                         button.PerformClick();
                                         Assert.IsTrue(items.Visible);
+                                        Assert.AreEqual(DialogLayout.Scale(format.Parent, 16), format.Parent.ClientSize.Height - format.Bottom);
                                         Assert.IsFalse(button.Enabled);
                                         Assert.AreEqual("", FieldValidation.GetError(items));
                                         items.SetItemChecked(0, true);

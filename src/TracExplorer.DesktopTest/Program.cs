@@ -12,7 +12,7 @@ namespace TracExplorer.DesktopTest
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new ExplorerForm(SampleEnvironment.Create("DesktopTest")));
+            Application.Run(new ExplorerForm(SampleEnvironment.Create("DesktopTest", useClientCertificateStore: true)));
         }
     }
 }

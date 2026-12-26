@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Resources;
 using TracExplorer.Common;
 
 namespace TracExplorer.TestSupport
 {
     internal sealed class SampleTracOperations : ITracOperations
     {
+        private static readonly ResourceManager Resources =
+            new ResourceManager("TracExplorer.TestSupport.Resources", typeof(SampleTracOperations).Assembly);
+
         private static readonly Dictionary<string, Func<Ticket, string>> Fields =
             new Dictionary<string, Func<Ticket, string>>(StringComparer.OrdinalIgnoreCase)
             {
@@ -23,6 +27,14 @@ namespace TracExplorer.TestSupport
             };
 
         public void CheckConnection(ServerDetails server) { }
+
+        internal void CheckNewServerConnection(ServerDetails server)
+        {
+            if (server.RequiredAuthentication == AuthenticationTypes.IntegratedAuthentication)
+                throw new InvalidOperationException(Resources.GetString("InvalidOperationException_IntegratedAuthenticationFailed"));
+
+            CheckConnection(server);
+        }
 
         public SortableBindingList<Ticket> QueryTickets(ServerDetails server, TicketQueryDefinition definition, Action<int> reportProgress)
         {

@@ -40,7 +40,6 @@ namespace TracExplorer.TSVNTrac
             this.label4 = new System.Windows.Forms.Label();
             this.wizardPage1 = new Gui.Wizard.WizardPage();
             this.label1 = new System.Windows.Forms.Label();
-            this.tracExplorerControl = new TracExplorer.Common.TracExplorerControl();
             this.wizard1.SuspendLayout();
             this.wizardPage2.SuspendLayout();
             this.wizardPage1.SuspendLayout();

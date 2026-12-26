@@ -120,7 +120,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(500, 180);
+            this.ClientSize = new System.Drawing.Size(MinimumClientWidth, 180);
             this.Controls.Add(this.lnkFilterHelp);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnOk);

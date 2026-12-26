@@ -72,7 +72,7 @@ namespace TracExplorer.Common
             this.wizardPage1,
             this.wizardPage2,
             this.wizardPage3});
-            this.wizard1.Size = new System.Drawing.Size(540, 400);
+            this.wizard1.Size = new System.Drawing.Size(480, 388);
             this.wizard1.TabIndex = 0;
             this.wizard1.CloseFromCancel += new System.ComponentModel.CancelEventHandler(this.wizard1_CloseFromCancel);
             // 
@@ -89,7 +89,7 @@ namespace TracExplorer.Common
             this.wizardPage1.IsFinishPage = false;
             this.wizardPage1.Location = new System.Drawing.Point(0, 0);
             this.wizardPage1.Name = "wizardPage1";
-            this.wizardPage1.Size = new System.Drawing.Size(540, 352);
+            this.wizardPage1.Size = new System.Drawing.Size(480, 340);
             this.wizardPage1.TabIndex = 1;
             this.wizardPage1.ShowFromBack += new System.EventHandler(this.wizardPage1_ShowFromBack);
             this.wizardPage1.CloseFromNext += new Gui.Wizard.PageEventHandler(this.wizardPage1_CloseFromNext);
@@ -151,7 +151,7 @@ namespace TracExplorer.Common
             this.grpBoxAuth.Enabled = false;
             this.grpBoxAuth.Location = new System.Drawing.Point(16, 184);
             this.grpBoxAuth.Name = "grpBoxAuth";
-            this.grpBoxAuth.Size = new System.Drawing.Size(508, 140);
+            this.grpBoxAuth.Size = new System.Drawing.Size(448, 140);
             this.grpBoxAuth.TabIndex = 3;
             this.grpBoxAuth.TabStop = false;
             this.grpBoxAuth.Text = TracExplorer.Common.CommonResources.GetString("Label_Authentication");
@@ -162,7 +162,7 @@ namespace TracExplorer.Common
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.txtPassword.Location = new System.Drawing.Point(12, 98);
             this.txtPassword.Name = "txtPassword";
-            this.txtPassword.Size = new System.Drawing.Size(484, 21);
+            this.txtPassword.Size = new System.Drawing.Size(424, 21);
             this.txtPassword.TabIndex = 3;
             this.txtPassword.UseSystemPasswordChar = true;
             this.txtPassword.TextChanged += new System.EventHandler(this.ControlChangedEvent);
@@ -182,7 +182,7 @@ namespace TracExplorer.Common
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.txtUsername.Location = new System.Drawing.Point(12, 42);
             this.txtUsername.Name = "txtUsername";
-            this.txtUsername.Size = new System.Drawing.Size(484, 21);
+            this.txtUsername.Size = new System.Drawing.Size(424, 21);
             this.txtUsername.TabIndex = 1;
             this.txtUsername.TextChanged += new System.EventHandler(this.ControlChangedEvent);
             // 
@@ -201,7 +201,7 @@ namespace TracExplorer.Common
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.txtServer.Location = new System.Drawing.Point(12, 25);
             this.txtServer.Name = "txtServer";
-            this.txtServer.Size = new System.Drawing.Size(512, 21);
+            this.txtServer.Size = new System.Drawing.Size(452, 21);
             this.txtServer.TabIndex = 1;
             this.txtServer.TextChanged += new System.EventHandler(this.ControlChangedEvent);
             // 
@@ -223,7 +223,7 @@ namespace TracExplorer.Common
             this.wizardPage3.IsFinishPage = true;
             this.wizardPage3.Location = new System.Drawing.Point(0, 0);
             this.wizardPage3.Name = "wizardPage3";
-            this.wizardPage3.Size = new System.Drawing.Size(540, 352);
+            this.wizardPage3.Size = new System.Drawing.Size(480, 340);
             this.wizardPage3.TabIndex = 3;
             this.wizardPage3.CloseFromNext += new Gui.Wizard.PageEventHandler(this.wizardPage3_CloseFromNext);
             this.wizardPage3.ShowFromNext += new System.EventHandler(this.wizardPage3_ShowFromNext);
@@ -231,10 +231,10 @@ namespace TracExplorer.Common
             // chkSelectAll
             // 
             this.chkSelectAll.AutoSize = true;
-            this.chkSelectAll.Location = new System.Drawing.Point(16, 320);
+            this.chkSelectAll.Location = new System.Drawing.Point(12, 35);
             this.chkSelectAll.Name = "chkSelectAll";
             this.chkSelectAll.Size = new System.Drawing.Size(118, 17);
-            this.chkSelectAll.TabIndex = 2;
+            this.chkSelectAll.TabIndex = 0;
             this.chkSelectAll.Text = TracExplorer.Common.CommonResources.GetString("Label_SelectAll");
             this.chkSelectAll.UseVisualStyleBackColor = true;
             this.chkSelectAll.CheckedChanged += new System.EventHandler(this.chkSelectAll_CheckedChanged);
@@ -243,18 +243,19 @@ namespace TracExplorer.Common
             // 
             this.lstTicketQueries.CheckOnClick = true;
             this.lstTicketQueries.FormattingEnabled = true;
-            this.lstTicketQueries.Location = new System.Drawing.Point(12, 69);
+            this.lstTicketQueries.IntegralHeight = false;
+            this.lstTicketQueries.Location = new System.Drawing.Point(12, 58);
             this.lstTicketQueries.Name = "lstTicketQueries";
-            this.lstTicketQueries.Size = new System.Drawing.Size(512, 228);
-            this.lstTicketQueries.TabIndex = 0;
+            this.lstTicketQueries.Size = new System.Drawing.Size(456, 270);
+            this.lstTicketQueries.TabIndex = 1;
             this.lstTicketQueries.SelectedValueChanged += new System.EventHandler(this.lstTicketQueries_SelectedValueChanged);
             // 
             // label4
             // 
-            this.label4.Location = new System.Drawing.Point(13, 13);
+            this.label4.Location = new System.Drawing.Point(12, 12);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(512, 48);
-            this.label4.TabIndex = 1;
+            this.label4.Size = new System.Drawing.Size(456, 15);
+            this.label4.TabIndex = 2;
             this.label4.Text = TracExplorer.Common.CommonResources.GetString("Label_InitialQueriesHelp");
             // 
             // wizardPage2
@@ -266,7 +267,7 @@ namespace TracExplorer.Common
             this.wizardPage2.IsFinishPage = false;
             this.wizardPage2.Location = new System.Drawing.Point(0, 0);
             this.wizardPage2.Name = "wizardPage2";
-            this.wizardPage2.Size = new System.Drawing.Size(540, 352);
+            this.wizardPage2.Size = new System.Drawing.Size(480, 340);
             this.wizardPage2.TabIndex = 2;
             this.wizardPage2.ShowFromNext += new System.EventHandler(this.wizardPage2_ShowFromNext);
             // 
@@ -284,7 +285,7 @@ namespace TracExplorer.Common
             // 
             this.lblError.Location = new System.Drawing.Point(12, 34);
             this.lblError.Name = "lblError";
-            this.lblError.Size = new System.Drawing.Size(512, 300);
+            this.lblError.Size = new System.Drawing.Size(452, 300);
             this.lblError.TabIndex = 1;
             this.lblError.Text = "";
             // 
@@ -301,7 +302,7 @@ namespace TracExplorer.Common
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(540, 400);
+            this.ClientSize = new System.Drawing.Size(480, 388);
             this.ControlBox = false;
             this.Controls.Add(this.wizard1);
             this.Font = System.Drawing.SystemFonts.MessageBoxFont;

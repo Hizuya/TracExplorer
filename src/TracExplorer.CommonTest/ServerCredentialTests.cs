@@ -295,6 +295,13 @@ namespace TracExplorer.CommonTest
                 Assert.IsTrue(label.Bottom < input.Top, pair[0] + " overlaps its input");
                 Assert.AreEqual(SystemFonts.MessageBoxFont.FontFamily.Name, input.Font.FontFamily.Name);
             }
+            var authenticationOptions = new[] { "rdoAuth_None", "rdoAuth_Integrated", "rdoAuth_Basic", "rdoAuth_ClientCert" };
+            for (int i = 1; i < authenticationOptions.Length; i++)
+            {
+                var above = (Control)type.GetField(authenticationOptions[i - 1], PrivateInstance).GetValue(form);
+                var below = (Control)type.GetField(authenticationOptions[i], PrivateInstance).GetValue(form);
+                Assert.AreEqual(DialogLayout.Scale(form, 4), below.Top - above.Bottom);
+            }
             var page = (Control)type.GetField("wizardPage1", PrivateInstance).GetValue(form);
             var url = (TextBox)type.GetField("txtServer", PrivateInstance).GetValue(form);
             var urlLabel = (Label)type.GetField("label1", PrivateInstance).GetValue(form);

@@ -348,7 +348,7 @@
     <value>クライアント証明書の選択</value>
   </data>
   <data name="Message_SelectClientCertificate" xml:space="preserve">
-    <value>この Trac サーバーの証明書を選択してください。</value>
+    <value>この Trac サーバーへの接続に使用するクライアント証明書を選択してください。</value>
   </data>
   <data name="Message_InvalidClientCertificate" xml:space="preserve">
     <value>設定されたクライアント証明書がないか、無効か、秘密キーがありません。続行するには証明書を選択してください。</value>
@@ -413,7 +413,7 @@
     <value>サーバーを削除できません</value>
   </data>
   <data name="Label_InitialQueriesHelp" xml:space="preserve">
-    <value>このサーバーに自動追加するチケットクエリを選択してください。サーバー追加後にもクエリを追加できます。</value>
+    <value>このサーバーで使用するチケットクエリを選択してください。クエリは後から追加できます。</value>
   </data>
   <data name="Menu_Icon" xml:space="preserve">
     <value>アイコン</value>

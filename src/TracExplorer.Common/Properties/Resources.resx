@@ -418,7 +418,7 @@
     <value>Select client certificate</value>
   </data>
   <data name="Message_SelectClientCertificate" xml:space="preserve">
-    <value>Select the certificate for this Trac server.</value>
+    <value>Select the client certificate to use when connecting to this Trac server.</value>
   </data>
   <data name="Message_InvalidClientCertificate" xml:space="preserve">
     <value>The configured client certificate is missing, invalid, or has no private key. Select a certificate to continue.</value>
@@ -483,7 +483,7 @@ Would you like to change the authentication information and retry.</value>
     <value>Unable to remove server</value>
   </data>
   <data name="Label_InitialQueriesHelp" xml:space="preserve">
-    <value>Please select which ticket queries you would like automatically added for this server. You can add more yourself once the server has been added to Trac Explorer.</value>
+    <value>Select the ticket queries to use with this server. You can add more queries later.</value>
   </data>
   <data name="Menu_Icon" xml:space="preserve">
     <value>Icon</value>

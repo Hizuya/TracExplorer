@@ -55,8 +55,9 @@ versioned MSI to `dist/` with the desktop application and both integrations.
 
 The following files are in `src/`, next to `TracExplorer2026.sln`:
 
-- `ManualCheck-Desktop.cmd` and `ManualCheck-TSVNTrac.cmd` build and open the
-  offline test applications.
+- `ManualCheck-Desktop.cmd` builds and opens the offline Desktop test app.
+- `ManualCheck-TSVNTrac-SelectTickets.cmd` builds and opens the offline ticket selector.
+- `ManualCheck-TSVNTrac-ProviderOptions.cmd` builds and opens the offline provider options wizard.
 - `ManualCheck-VSTrac.cmd` builds and deploys the offline VSIX, then opens its
   experimental Visual Studio instance. It uses the effective
   `VSSDKTargetPlatformRegRootSuffix` for both deployment and launch, including
@@ -103,6 +104,8 @@ the process only.
 For offline TortoiseSVN testing, set `TracExplorer.TSVNTracTest` as the startup
 project in the same solution and press F5. The ticket selector opens with the
 shared sample tickets and shows the resulting commit message when it closes.
+Pass `--select-tickets` to select that mode explicitly, or `--provider-options`
+to open the provider options wizard with the same sample data.
 Its settings are saved under `%LOCALAPPDATA%\TracExplorer\Test\TSVNTracTest`.
 
 ## Licence and credits
