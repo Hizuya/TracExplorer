@@ -649,6 +649,100 @@ namespace TracExplorer.CommonTest
         }
 
         [TestMethod]
+        public void WindowPlacementKeepsSavedPixelsAndDpiUntilResized()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Directory.CreateDirectory(directory);
+            Exception failure = null;
+            try
+            {
+                var thread = new Thread(delegate()
+                {
+                    try
+                    {
+                        VerifyPlacementDpi(Path.Combine(directory, "servers.xml"), WindowPlacement.Restore, WindowPlacement.Save, false);
+                        VerifyPlacementDpi(Path.Combine(directory, "tickets.xml"), TicketListPlacement.Restore, TicketListPlacement.Save, true);
+                    }
+                    catch (Exception ex) { failure = ex; }
+                });
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+                if (failure != null) Assert.Fail(failure.ToString());
+            }
+            finally { Directory.Delete(directory, true); }
+        }
+
+        private static void VerifyPlacementDpi(string path, Action<Form, string> restore, Action<Form, string> save, bool ticketList)
+        {
+            var area = Screen.PrimaryScreen.WorkingArea;
+            var original = new System.Drawing.Size(601, 501);
+            using (var form = new Form { Opacity = 0, ShowInTaskbar = false, StartPosition = FormStartPosition.Manual,
+                Bounds = new System.Drawing.Rectangle(area.Left + 40, area.Top + 40, original.Width, original.Height) })
+            {
+                form.Show();
+                save(form, path);
+            }
+
+            var xml = new System.Xml.XmlDocument();
+            xml.Load(path);
+            var dpiElement = xml.DocumentElement["Dpi"];
+            int dpi = Int32.Parse(dpiElement.InnerText, System.Globalization.CultureInfo.InvariantCulture);
+            Assert.IsTrue(dpi > 0);
+            xml.DocumentElement.RemoveChild(dpiElement);
+            xml.Save(path);
+            string legacy = File.ReadAllText(path);
+            using (var form = new Form { Opacity = 0, ShowInTaskbar = false })
+            {
+                form.Show();
+                restore(form, path);
+                Assert.AreEqual(original, form.Size, "A legacy screen size must be restored verbatim.");
+                save(form, path);
+            }
+            Assert.AreEqual(legacy, File.ReadAllText(path), "Opening a legacy setting must not migrate it.");
+
+            dpiElement.InnerText = (dpi * 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            xml.DocumentElement.AppendChild(dpiElement);
+            xml.Save(path);
+            string differentDpi = File.ReadAllText(path);
+            using (var form = new Form { Opacity = 0, ShowInTaskbar = false })
+            {
+                form.Show();
+                restore(form, path);
+                Assert.AreEqual(new System.Drawing.Size(301, 251), form.Size);
+                save(form, path);
+                Assert.AreEqual(differentDpi, File.ReadAllText(path), "Restoring a rounded size must not overwrite the reference size.");
+
+                form.Left += 20;
+                save(form, path);
+                AssertSavedSize(path, ticketList, original, dpi * 2);
+
+                form.Size = new System.Drawing.Size(503, 403);
+                save(form, path);
+                AssertSavedSize(path, ticketList, form.Size, dpi);
+            }
+            using (var form = new Form { Opacity = 0, ShowInTaskbar = false })
+            {
+                form.Show();
+                restore(form, path);
+                Assert.AreEqual(new System.Drawing.Size(503, 403), form.Size, "The same DPI must restore the exact resized dimensions.");
+            }
+        }
+
+        private static void AssertSavedSize(string path, bool ticketList, System.Drawing.Size expected, int dpi)
+        {
+            var xml = new System.Xml.XmlDocument();
+            xml.Load(path);
+            var root = xml.DocumentElement;
+            Func<string, int> value = key => Int32.Parse(root[key].InnerText, System.Globalization.CultureInfo.InvariantCulture);
+            var size = ticketList
+                ? new System.Drawing.Size(value("Right") - value("Left"), value("Bottom") - value("Top"))
+                : new System.Drawing.Size(value("Width"), value("Height"));
+            Assert.AreEqual(expected, size);
+            Assert.AreEqual(dpi, value("Dpi"));
+        }
+
+        [TestMethod]
         public void SharedUiSettingsUseCommonFileNames()
         {
             string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
@@ -1120,6 +1214,7 @@ namespace TracExplorer.CommonTest
                 try
                 {
                     int expectedOrder = -1;
+                    int savedDpi = 0;
                     using (var form = new Form { Opacity = 0, ShowInTaskbar = false })
                     using (var view = new TicketView { Dock = DockStyle.Fill })
                     {
@@ -1144,12 +1239,11 @@ namespace TracExplorer.CommonTest
                         Assert.AreEqual(DataGridViewTriState.True, grid.Columns["colIcon"].Resizable);
                         MenuItem(view, CommonResources.GetString("TicketField_Keywords")).PerformClick();
                         Application.DoEvents();
-                        var finalized = Field<System.Collections.Generic.HashSet<string>>(view, "finalizedColumnWidths");
-                        Assert.IsTrue(finalized.Contains("colKeywords"));
+                        savedDpi = grid.DeviceDpi;
                         grid.Columns["colIcon"].Width = 42;
                         MenuItem(view, CommonResources.GetString("TicketField_Status")).PerformClick();
                         Assert.IsFalse(grid.Columns["colStatus"].Visible);
-                        grid.Columns["colSummary"].Width = 240;
+                        grid.Columns["colSummary"].Width = 301;
                         grid.Columns["colSummary"].DisplayIndex = 3;
                         grid.Sort(grid.Columns["colCreated"], ListSortDirection.Ascending);
                         Assert.AreEqual(1, ((Ticket)grid.Rows[0].DataBoundItem).Id);
@@ -1163,7 +1257,7 @@ namespace TracExplorer.CommonTest
                         Assert.AreEqual(3, grid.Rows.Count);
                         Assert.AreEqual(2, ((Ticket)grid.Rows[0].DataBoundItem).Id);
                         Application.DoEvents();
-                        Assert.AreEqual(240, grid.Columns["colSummary"].Width);
+                        Assert.AreEqual(301, grid.Columns["colSummary"].Width);
                         expectedOrder = grid.Columns["colSummary"].DisplayIndex;
                         Assert.AreEqual(3, expectedOrder);
                         view.SaveColumnSettings();
@@ -1176,6 +1270,16 @@ namespace TracExplorer.CommonTest
                     var serializer = new System.Xml.Serialization.XmlSerializer(typeof(TicketColumnSettings));
                     using (var file = File.OpenRead(path)) oldSettings = (TicketColumnSettings)serializer.Deserialize(file);
                     var moved = oldSettings.Columns.Find(c => c.Name == "colSummary");
+                    Assert.AreEqual(301, moved.Width);
+                    Assert.AreEqual(savedDpi, moved.Dpi);
+                    Assert.IsTrue(oldSettings.Columns.Find(c => c.Name == "colKeywords").Width > 0);
+
+                    var icon = oldSettings.Columns.Find(c => c.Name == "colIcon");
+                    icon.Width = 84;
+                    icon.Dpi = savedDpi * 2;
+                    var id = oldSettings.Columns.Find(c => c.Name == "colId");
+                    id.Width = 123;
+                    id.Dpi = 0;
                     oldSettings.Columns.Remove(moved);
                     oldSettings.Columns.Insert(0, moved);
                     using (var file = new FileStream(path, FileMode.Create, FileAccess.Write)) serializer.Serialize(file, oldSettings);
@@ -1189,8 +1293,9 @@ namespace TracExplorer.CommonTest
                         var grid = Field<DataGridView>(view, "dataGridView1");
                         grid.AutoGenerateColumns = false;
                         Assert.IsFalse(grid.Columns["colStatus"].Visible);
-                        Assert.AreEqual(240, grid.Columns["colSummary"].Width);
+                        Assert.AreEqual(301, grid.Columns["colSummary"].Width);
                         Assert.AreEqual(42, grid.Columns["colIcon"].Width);
+                        Assert.AreEqual((int)Math.Round(123.0 * savedDpi / 96), grid.Columns["colId"].Width);
                         Assert.IsTrue(grid.Columns["colKeywords"].Visible);
                         Assert.AreEqual(0, grid.Columns["colSelection"].DisplayIndex);
                         Assert.AreEqual(1, grid.Columns["colIcon"].DisplayIndex);
@@ -1209,17 +1314,26 @@ namespace TracExplorer.CommonTest
                         reloaded.Add(new Ticket { Id = 6, Summary = "newer", Created = new DateTime(2025, 1, 1) });
                         Bind(view, reloaded);
                         Application.DoEvents();
-                        Assert.AreEqual(240, grid.Columns["colSummary"].Width);
+                        Assert.AreEqual(301, grid.Columns["colSummary"].Width);
                         Assert.AreEqual(42, grid.Columns["colIcon"].Width);
+                        Assert.AreEqual((int)Math.Round(123.0 * savedDpi / 96), grid.Columns["colId"].Width);
                         Assert.AreEqual(6, ((Ticket)grid.Rows[0].DataBoundItem).Id);
                         grid.Columns["colCreated"].Visible = false;
                         Bind(view, reloaded);
                         Assert.AreEqual(6, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        view.SaveColumnSettings();
+                        using (var file = File.OpenRead(path)) oldSettings = (TicketColumnSettings)serializer.Deserialize(file);
+                        icon = oldSettings.Columns.Find(c => c.Name == "colIcon");
+                        Assert.AreEqual(84, icon.Width, "A non-width change must preserve the original pixel width.");
+                        Assert.AreEqual(savedDpi * 2, icon.Dpi);
+                        id = oldSettings.Columns.Find(c => c.Name == "colId");
+                        Assert.AreEqual(123, id.Width, "A non-width change must preserve the legacy width.");
+                        Assert.AreEqual(0, id.Dpi);
                         MenuItem(view, CommonResources.GetString("Menu_ResetColumns")).PerformClick();
                         Application.DoEvents();
                         Assert.IsTrue(grid.Columns["colStatus"].Visible);
                         Assert.IsFalse(grid.Columns["colKeywords"].Visible);
-                        Assert.AreNotEqual(240, grid.Columns["colSummary"].Width);
+                        Assert.AreNotEqual(301, grid.Columns["colSummary"].Width);
                         Assert.AreEqual(6, ((Ticket)grid.Rows[0].DataBoundItem).Id);
                         form.Close();
                     }

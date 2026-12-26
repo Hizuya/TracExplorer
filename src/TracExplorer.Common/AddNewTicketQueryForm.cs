@@ -113,7 +113,7 @@ namespace TracExplorer.Common
             ClientSize = new Size(ClientSize.Width, btnCancel.Bottom + edge);
             ResumeLayout(false);
 
-            int minimumClientWidth = Math.Max(320, edge * 2 + buttonSize.Width * 2 + buttonGap);
+            int minimumClientWidth = Math.Max(DialogLayout.Scale(this, 320), edge * 2 + buttonSize.Width * 2 + buttonGap);
             Size frameSize = new Size(Width - ClientSize.Width, Height - ClientSize.Height);
             MaximumSize = new Size(SystemInformation.MaxWindowTrackSize.Width, Height);
             MinimumSize = new Size(minimumClientWidth + frameSize.Width, Height);

@@ -43,7 +43,12 @@ namespace Gui.Wizard
 			InitializeComponent();
 		}
 
-        // Used by the server dialog after its system font and DPI scaling are applied.
+        public int NavigationButtonTop
+        {
+            get { return ClientSize.Height - pnlButtons.Height + btnCancel.Top; }
+        }
+
+        // Called after the system font and DPI scaling are applied.
         public void SizeNavigationButtons()
         {
             int edge = TracExplorer.Common.DialogLayout.Scale(this, 12);

@@ -195,10 +195,11 @@ namespace TracExplorer.Common
                     return;
                 }
                 using (var dialog = new Form { Text = TracExplorer.Common.CommonResources.GetString("Title_ManageQueries"), Icon = TracExplorerIcon.Value, Font = Font, StartPosition = FormStartPosition.CenterParent,
-                    AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F),
-                    Width = 420, Height = 400, MinimizeBox = false, MaximizeBox = false })
+                    MinimizeBox = false, MaximizeBox = false })
                 using (var control = new TracExplorerControl(environment) { Dock = DockStyle.Fill, Font = Font, TracConnect = TracConnect })
                 {
+                    dialog.SuspendLayout();
+                    dialog.ClientSize = new System.Drawing.Size(404, 361);
                     TicketQueryDefinition opened = null;
                     control.ShowTicketsRoot(server);
                     control.ManagedQueryOpen += delegate(object eventSender, TicketQueryArgs args)
@@ -207,14 +208,26 @@ namespace TracExplorer.Common
                         dialog.DialogResult = DialogResult.OK;
                         dialog.Close();
                     };
-                    var close = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Close"), AutoSize = true, Anchor = AnchorStyles.Right };
-                    var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40,
-                        FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(6) };
+                    var close = new Button { Text = CommonResources.GetString("Button_Close"),
+                        FlatStyle = FlatStyle.System, Margin = Padding.Empty };
+                    var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true,
+                        AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
+                    EventHandler layoutFooter = delegate
+                    {
+                        int edge = DialogLayout.Scale(footer, 12);
+                        footer.Padding = new Padding(0, edge, edge, edge);
+                        close.Size = DialogLayout.ButtonSize(footer);
+                    };
+                    dialog.Load += layoutFooter;
+                    footer.DpiChangedAfterParent += layoutFooter;
                     close.Click += delegate { dialog.Close(); };
                     footer.Controls.Add(close);
                     dialog.Controls.Add(control);
                     dialog.Controls.Add(footer);
                     dialog.CancelButton = close;
+                    dialog.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+                    dialog.AutoScaleMode = AutoScaleMode.Dpi;
+                    dialog.ResumeLayout(true);
                     DialogResult result = dialog.ShowDialog(this);
                     if (result == DialogResult.Abort || control.ServerMissing) return;
                     ServerDetails.TicketQueries = control.ManagedServer.TicketQueries;

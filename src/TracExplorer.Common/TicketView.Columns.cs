@@ -22,6 +22,8 @@ namespace TracExplorer.Common
         public string Name { get; set; }
         public bool Visible { get; set; }
         public int Width { get; set; }
+        [DefaultValue(0)]
+        public int Dpi { get; set; }
     }
 
     public partial class TicketView
@@ -34,7 +36,8 @@ namespace TracExplorer.Common
         private bool rebindingTickets;
         private bool columnsDirty;
         private bool widthSizingScheduled;
-        private readonly HashSet<string> finalizedColumnWidths = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, TicketColumnSetting> columnWidths = new Dictionary<string, TicketColumnSetting>(StringComparer.Ordinal);
+        private int columnDpi;
         private Timer columnSaveTimer;
         private ContextMenuStrip columnMenu;
 
@@ -51,6 +54,8 @@ namespace TracExplorer.Common
             dataGridView1.ColumnHeaderMouseClick += Grid_ColumnHeaderMouseClick;
             dataGridView1.ColumnDisplayIndexChanged += Column_Changed;
             dataGridView1.ColumnWidthChanged += Column_WidthChanged;
+            dataGridView1.HandleCreated += ColumnDpiChanged;
+            dataGridView1.DpiChangedAfterParent += ColumnDpiChanged;
             dataGridView1.VisibleChanged += delegate { ScheduleDefaultWidths(); };
             dataGridView1.ColumnStateChanged += Column_StateChanged;
             dataGridView1.Sorted += Grid_Sorted;
@@ -64,6 +69,7 @@ namespace TracExplorer.Common
             if (columnSettingsPath != null)
                 throw new InvalidOperationException(TracExplorer.Common.CommonResources.GetString("InvalidOperationException_ColumnSettingsAlreadyConfigured"));
             columnSettingsPath = path;
+            columnDpi = dataGridView1.DeviceDpi;
             defaultColumns = CaptureColumns();
             TicketColumnSettings settings = ReadColumnSettings(path);
             if (settings != null)
@@ -77,10 +83,12 @@ namespace TracExplorer.Common
             foreach (DataGridViewColumn column in dataGridView1.Columns)
                 ordered.Add(column);
             ordered.Sort(delegate(DataGridViewColumn a, DataGridViewColumn b) { return a.DisplayIndex.CompareTo(b.DisplayIndex); });
-            int dpi = Math.Max(1, dataGridView1.DeviceDpi);
             foreach (DataGridViewColumn column in ordered)
+            {
+                columnWidths.TryGetValue(column.Name, out TicketColumnSetting saved);
                 settings.Columns.Add(new TicketColumnSetting { Name = column.Name, Visible = column.Visible,
-                    Width = finalizedColumnWidths.Contains(column.Name) ? (int)Math.Round(column.Width * 96.0 / dpi) : 0 });
+                    Width = saved?.Width ?? 0, Dpi = saved?.Dpi ?? 0 });
+            }
             settings.SortColumn = sortColumnName;
             settings.SortDescending = sortDirection == ListSortDirection.Descending;
             return settings;
@@ -102,10 +110,10 @@ namespace TracExplorer.Common
                         continue;
                     DataGridViewColumn column = dataGridView1.Columns[saved.Name];
                     if (!column.Frozen) ordered.Add(column);
-                    if (saved.Width >= 4 && saved.Width <= 4096)
+                    if (saved.Width >= 4 && saved.Width <= (saved.Dpi > 0 ? 65536 : 4096))
                     {
-                        column.Width = Math.Max(column.MinimumWidth, (int)Math.Round(saved.Width * dataGridView1.DeviceDpi / 96.0));
-                        finalizedColumnWidths.Add(column.Name);
+                        columnWidths[column.Name] = saved;
+                        ApplyColumnWidth(column, saved);
                     }
                     if (column != colSelection)
                         column.Visible = saved.Visible;
@@ -167,7 +175,7 @@ namespace TracExplorer.Common
             columnMenu.Items.Add(new ToolStripSeparator());
             var reset = new ToolStripMenuItem(TracExplorer.Common.CommonResources.GetString("Menu_ResetColumns"));
             reset.Click += delegate {
-                finalizedColumnWidths.Clear();
+                columnWidths.Clear();
                 defaultColumns.SortColumn = sortColumnName;
                 defaultColumns.SortDescending = sortDirection == ListSortDirection.Descending;
                 ApplyColumnSettings(defaultColumns);
@@ -180,10 +188,38 @@ namespace TracExplorer.Common
         private void Column_Changed(object sender, DataGridViewColumnEventArgs e) { MarkColumnsDirty(); }
         private void Column_WidthChanged(object sender, DataGridViewColumnEventArgs e)
         {
-            if (!updatingColumns && columnSettingsPath != null)
-                finalizedColumnWidths.Add(e.Column.Name);
+            if (updatingColumns || columnSettingsPath == null || dataGridView1.DeviceDpi != columnDpi) return;
+            RememberColumnWidth(e.Column);
             MarkColumnsDirty();
         }
+        private void RememberColumnWidth(DataGridViewColumn column)
+        {
+            columnWidths[column.Name] = new TicketColumnSetting { Width = column.Width, Dpi = columnDpi };
+        }
+
+        private void ApplyColumnWidth(DataGridViewColumn column, TicketColumnSetting saved)
+        {
+            int dpi = saved.Dpi > 0 ? saved.Dpi : 96;
+            int width = (int)Math.Min(65536, Math.Round((double)saved.Width * columnDpi / dpi));
+            column.Width = Math.Max(column.MinimumWidth, width);
+        }
+
+        private void ColumnDpiChanged(object sender, EventArgs e)
+        {
+            if (columnSettingsPath == null || dataGridView1.DeviceDpi == columnDpi) return;
+
+            columnDpi = dataGridView1.DeviceDpi;
+            bool wasUpdating = updatingColumns;
+            updatingColumns = true;
+            try
+            {
+                foreach (DataGridViewColumn column in dataGridView1.Columns)
+                    if (columnWidths.TryGetValue(column.Name, out TicketColumnSetting saved))
+                        ApplyColumnWidth(column, saved);
+            }
+            finally { updatingColumns = wasUpdating; }
+        }
+
         private void Column_StateChanged(object sender, DataGridViewColumnStateChangedEventArgs e)
         {
             if ((e.StateChanged & DataGridViewElementStates.Visible) != 0)
@@ -235,11 +271,11 @@ namespace TracExplorer.Common
                     int maxWidth = (int)Math.Round(400.0 * dataGridView1.DeviceDpi / 96.0);
                     foreach (DataGridViewColumn column in dataGridView1.Columns)
                     {
-                        if (!column.Visible || finalizedColumnWidths.Contains(column.Name))
+                        if (!column.Visible || columnWidths.ContainsKey(column.Name))
                             continue;
                         dataGridView1.AutoResizeColumn(column.Index, DataGridViewAutoSizeColumnMode.DisplayedCells);
                         column.Width = Math.Max(column.MinimumWidth, Math.Min(column.Width, maxWidth));
-                        finalizedColumnWidths.Add(column.Name);
+                        RememberColumnWidth(column);
                     }
                 }
                 finally { updatingColumns = false; }

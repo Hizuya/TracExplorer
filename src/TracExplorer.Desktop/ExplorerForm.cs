@@ -48,16 +48,14 @@ namespace TracExplorer.Desktop
 
         private ExplorerForm(TracEnvironment environment, string settingsFile, string windowFile)
         {
+            SuspendLayout();
             this.environment = environment;
             settingsPath = settingsFile;
             placementPath = windowFile;
             Icon = TracExplorerIcon.Value;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96F, 96F);
             Font = SystemFonts.MessageBoxFont;
             Text = environment.UsesServerAuthentication ? "Trac Explorer" : "Trac Explorer - Sample Data";
-            Width = 420;
-            Height = 640;
+            ClientSize = new Size(404, 601);
             StartPosition = FormStartPosition.CenterScreen;
             try
             {
@@ -88,6 +86,9 @@ namespace TracExplorer.Desktop
             explorer.DpiChangedAfterParent += updateSettingsIcon;
             explorer.SystemColorsChanged += updateSettingsIcon;
             Controls.Add(explorer);
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ResumeLayout(true);
         }
 
         protected override void OnLoad(EventArgs e)
@@ -148,15 +149,13 @@ namespace TracExplorer.Desktop
         internal TicketForm(ITracConnect connection, ServerDetails server, TicketQueryDefinition query, DesktopSettings settings,
             TracEnvironment environment)
         {
+            SuspendLayout();
             this.settings = settings;
             placementPath = environment.SettingsPath(UiSettingsPaths.TicketListWindowPath);
             Font = SystemFonts.MessageBoxFont;
             Icon = TracExplorerIcon.Value;
-            AutoScaleMode = AutoScaleMode.Font;
-            AutoScaleDimensions = new SizeF(6F, 13F);
             Text = query.Name;
-            Width = 1000;
-            Height = 650;
+            ClientSize = new Size(984, 611);
             StartPosition = FormStartPosition.CenterParent;
             var choices = new SortableBindingList<string>();
             choices.Add("");
@@ -175,6 +174,9 @@ namespace TracExplorer.Desktop
             Controls.Add(view);
             Controls.Add(buttonPanel);
             Shown += delegate { view.RunQuery(); };
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ResumeLayout(true);
         }
 
         protected override void OnFontChanged(EventArgs e)
@@ -266,10 +268,9 @@ namespace TracExplorer.Desktop
 
         public SelectionSettingsForm(DesktopSettings current)
         {
+            SuspendLayout();
             Icon = TracExplorerIcon.Value;
             Font = SystemFonts.MessageBoxFont;
-            AutoScaleMode = AutoScaleMode.Font;
-            AutoScaleDimensions = new SizeF(6F, 13F);
             Text = Resources.Title_SelectionSettings;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(420, 300);
@@ -304,6 +305,9 @@ namespace TracExplorer.Desktop
             Controls.AddRange(new Control[] { itemsLabel, itemsNote, items, formatLabel, formatNote, format, ok, cancel });
             AcceptButton = ok;
             CancelButton = cancel;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ResumeLayout(true);
         }
 
         protected override void OnLoad(EventArgs e)

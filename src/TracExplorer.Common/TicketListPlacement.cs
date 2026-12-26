@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -18,6 +19,8 @@ namespace TracExplorer.Common
         public int ScreenTop { get; set; }
         public int ScreenRight { get; set; }
         public int ScreenBottom { get; set; }
+        [DefaultValue(0)]
+        public int Dpi { get; set; }
     }
 
     public static class TicketListPlacement
@@ -81,11 +84,7 @@ namespace TracExplorer.Common
             try
             {
                 string settingsPath = path ?? SettingsPath;
-                if (!File.Exists(settingsPath))
-                    return;
-                TicketListPlacementData saved;
-                using (var file = new FileStream(settingsPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                    saved = (TicketListPlacementData)new XmlSerializer(typeof(TicketListPlacementData)).Deserialize(file);
+                TicketListPlacementData saved = Read(settingsPath);
                 if (saved == null || !ValidSize(saved.Left, saved.Top, saved.Right, saved.Bottom) ||
                     !ValidSize(saved.ScreenLeft, saved.ScreenTop, saved.ScreenRight, saved.ScreenBottom))
                     return;
@@ -96,8 +95,9 @@ namespace TracExplorer.Common
                 {
                     // Keep the previous size where possible, and let Windows Forms center the window.
                     Rectangle workArea = Screen.PrimaryScreen.WorkingArea;
-                    form.Size = new Size(Math.Max(form.MinimumSize.Width, Math.Min(saved.Right - saved.Left, workArea.Width)),
-                        Math.Max(form.MinimumSize.Height, Math.Min(saved.Bottom - saved.Top, workArea.Height)));
+                    Size size = WindowPlacementSession.ScaleSize(SavedSize(saved), saved.Dpi, WindowPlacementSession.GetDpi(form));
+                    form.Size = WindowPlacementSession.FitSize(size, workArea.Size, form.MinimumSize);
+                    WindowPlacementSession.Track(form, () => NormalBounds(form));
                     return;
                 }
 
@@ -109,6 +109,9 @@ namespace TracExplorer.Common
                 form.StartPosition = FormStartPosition.Manual;
                 if (!SetWindowPlacement(form.Handle, ref placement))
                     form.StartPosition = FormStartPosition.CenterParent;
+                else
+                    ResizeForDpi(form, saved, placement);
+                WindowPlacementSession.Track(form, () => NormalBounds(form));
             }
             catch (Exception ex)
             {
@@ -127,23 +130,38 @@ namespace TracExplorer.Common
             Rect screenBounds;
             if (!GetWindowPlacement(form.Handle, ref placement) || !GetWindowRect(form.Handle, out screenBounds))
                 return;
+            Rectangle bounds = ToRectangle(placement.NormalPosition);
+            if (!ValidSize(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom)) return;
+            WindowPlacementSession session = WindowPlacementSession.For(form);
+            bool resized = session == null || session.SizeChanged(bounds.Size);
+            if (!resized && !session.PositionChanged(bounds.Location, form.WindowState == FormWindowState.Maximized)) return;
             var saved = new TicketListPlacementData {
                 Left = placement.NormalPosition.Left, Top = placement.NormalPosition.Top,
                 Right = placement.NormalPosition.Right, Bottom = placement.NormalPosition.Bottom,
                 ScreenLeft = screenBounds.Left, ScreenTop = screenBounds.Top,
-                ScreenRight = screenBounds.Right, ScreenBottom = screenBounds.Bottom };
+                ScreenRight = screenBounds.Right, ScreenBottom = screenBounds.Bottom, Dpi = WindowPlacementSession.GetDpi(form) };
             string temporary = null;
             try
             {
                 path = path ?? SettingsPath;
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                    new XmlSerializer(typeof(TicketListPlacementData)).Serialize(file, saved);
-                if (File.Exists(path))
-                    File.Replace(temporary, path, null);
-                else
-                    File.Move(temporary, path);
+                using (WindowPlacementSession.LockWrites())
+                {
+                    if (!resized)
+                    {
+                        TicketListPlacementData previous = Read(path);
+                        if (previous == null || !ValidSize(previous.Left, previous.Top, previous.Right, previous.Bottom)) return;
+                        saved.Right = saved.Left + (previous.Right - previous.Left);
+                        saved.Bottom = saved.Top + (previous.Bottom - previous.Top);
+                        saved.Dpi = previous.Dpi;
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        new XmlSerializer(typeof(TicketListPlacementData)).Serialize(file, saved);
+                    if (File.Exists(path)) File.Replace(temporary, path, null);
+                    else File.Move(temporary, path);
+                    session?.Update(form, bounds);
+                }
             }
             catch (Exception ex)
             {
@@ -157,6 +175,49 @@ namespace TracExplorer.Common
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
+        }
+
+        private static TicketListPlacementData Read(string path)
+        {
+            if (!File.Exists(path)) return null;
+            using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                return (TicketListPlacementData)new XmlSerializer(typeof(TicketListPlacementData)).Deserialize(file);
+        }
+
+        private static Size SavedSize(TicketListPlacementData saved)
+        {
+            return new Size(saved.Right - saved.Left, saved.Bottom - saved.Top);
+        }
+
+        private static Rectangle ToRectangle(Rect bounds)
+        {
+            return Rectangle.FromLTRB(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom);
+        }
+
+        private static Rectangle NormalBounds(Form form)
+        {
+            var placement = new WindowPlacement { Length = Marshal.SizeOf(typeof(WindowPlacement)) };
+            return GetWindowPlacement(form.Handle, ref placement) ? ToRectangle(placement.NormalPosition) : Rectangle.Empty;
+        }
+
+        private static void ResizeForDpi(Form form, TicketListPlacementData saved, WindowPlacement placement)
+        {
+            int dpi = WindowPlacementSession.GetDpi(form);
+            if (saved.Dpi <= 0 || saved.Dpi == dpi) return;
+
+            Rectangle area = Screen.FromControl(form).WorkingArea;
+            Size size = WindowPlacementSession.ScaleSize(SavedSize(saved), saved.Dpi, dpi);
+            size = WindowPlacementSession.FitSize(size, area.Size, form.MinimumSize);
+            if (GetWindowRect(form.Handle, out Rect screenBounds))
+            {
+                Point location = WindowPlacementSession.FitLocation(new Point(screenBounds.Left, screenBounds.Top), size, area);
+                // NormalPosition is in workspace coordinates, so apply only the screen-coordinate delta.
+                placement.NormalPosition.Left += location.X - screenBounds.Left;
+                placement.NormalPosition.Top += location.Y - screenBounds.Top;
+            }
+            placement.NormalPosition.Right = placement.NormalPosition.Left + size.Width;
+            placement.NormalPosition.Bottom = placement.NormalPosition.Top + size.Height;
+            SetWindowPlacement(form.Handle, ref placement);
         }
     }
 }

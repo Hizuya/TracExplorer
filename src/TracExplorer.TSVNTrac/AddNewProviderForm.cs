@@ -48,6 +48,7 @@ namespace TracExplorer.TSVNTrac
             wizardPage2.ShowFromNext += delegate { LayoutSelectionPage(); UpdateNavigation(); };
             wizardPage1.SizeChanged += delegate { LayoutQueryPage(); };
             wizardPage2.SizeChanged += delegate { LayoutSelectionPage(); };
+            wizardPage2.DpiChangedAfterParent += delegate { LayoutSelectionPage(); };
             tracExplorerControl.SelectionChanged += delegate { UpdateNavigation(); };
             lstSelectionStatus.ItemCheck += SelectionItemCheck;
             textFormat.TextChanged += delegate
@@ -98,9 +99,8 @@ namespace TracExplorer.TSVNTrac
             int listTop = chkSelectAll.Bottom + DialogLayout.Scale(this, 4);
             lblFormat.Location = new Point(edge, 0);
             int formatRowHeight = DialogLayout.PlaceNote(lblFormat, formatNote, right);
-            // The button row starts below the panel border and its top padding.
-            int buttonInset = edge + 2;
-            int formatTop = wizardPage2.ClientSize.Height - (gap * 2 - buttonInset) - textFormat.Height;
+            int buttonTop = wizard1.NavigationButtonTop - wizardPage2.Top;
+            int formatTop = buttonTop - DialogLayout.Scale(this, 16) - textFormat.Height;
             int labelTop = formatTop - gap - formatRowHeight;
             lblFormat.Top = labelTop;
             formatNote.Top += labelTop;

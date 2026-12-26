@@ -191,35 +191,51 @@ namespace TracExplorer.Common
             using (var ok = new Button())
             using (var cancel = new Button())
             {
+                dialog.SuspendLayout();
                 dialog.Icon = TracExplorerIcon.Value;
-                dialog.Text = TracExplorer.Common.CommonResources.GetString("Title_TracAuthentication");
+                dialog.Text = CommonResources.GetString("Title_TracAuthentication");
                 dialog.Font = SystemFonts.MessageBoxFont;
-                user.Font = password.Font = ok.Font = cancel.Font = dialog.Font;
                 dialog.StartPosition = FormStartPosition.CenterParent;
                 dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
                 dialog.MaximizeBox = dialog.MinimizeBox = false;
-                int gap = DialogLayout.Scale(dialog, 8);
-                int edge = DialogLayout.Scale(dialog, 12);
-                int inputLeft = edge;
-                int buttonGap = gap;
-                int width = Math.Max(420, dialog.Font.Height * 25);
-                var caption = new Label { Font = dialog.Font, Text = Server.Server, AutoEllipsis = true, Left = edge, Top = edge, Width = width - edge * 2, Height = dialog.Font.Height * 2 };
-                var userLabel = new Label { Font = dialog.Font, Text = TracExplorer.Common.CommonResources.GetString("Label_Username"), AutoSize = true, Left = edge, Top = caption.Bottom + gap * 2 };
-                user.SetBounds(inputLeft, userLabel.Bottom + gap, width - edge - inputLeft, user.PreferredHeight);
+                dialog.ClientSize = new Size(420, dialog.ClientSize.Height);
+
+                var caption = new Label { Text = Server.Server, AutoEllipsis = true };
+                var userLabel = new Label { Text = CommonResources.GetString("Label_Username"), AutoSize = true };
+                var passwordLabel = new Label { Text = CommonResources.GetString("Label_Password"), AutoSize = true };
                 user.Text = Server.Username ?? "";
-                var passwordLabel = new Label { Font = dialog.Font, Text = TracExplorer.Common.CommonResources.GetString("Label_Password"), AutoSize = true, Left = edge, Top = user.Bottom + gap * 2 };
-                password.SetBounds(inputLeft, passwordLabel.Bottom + gap, width - edge - inputLeft, password.PreferredHeight);
                 password.UseSystemPasswordChar = true;
-                Size buttonSize = DialogLayout.ButtonSize(dialog);
-                int buttonTop = password.Bottom + gap * 2;
                 ok.FlatStyle = cancel.FlatStyle = FlatStyle.System;
-                cancel.Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"); cancel.DialogResult = DialogResult.Cancel;
-                cancel.SetBounds(width - edge - buttonSize.Width, buttonTop, buttonSize.Width, buttonSize.Height);
-                ok.Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm");
-                ok.SetBounds(cancel.Left - buttonGap - buttonSize.Width, buttonTop, buttonSize.Width, buttonSize.Height);
-                dialog.ClientSize = new Size(width, cancel.Bottom + edge);
+                ok.Text = CommonResources.GetString("Button_Confirm");
+                cancel.Text = CommonResources.GetString("Button_Cancel");
+                cancel.DialogResult = DialogResult.Cancel;
                 dialog.Controls.AddRange(new Control[] { caption, userLabel, user, passwordLabel, password, ok, cancel });
-                dialog.AcceptButton = ok; dialog.CancelButton = cancel;
+                dialog.AcceptButton = ok;
+                dialog.CancelButton = cancel;
+
+                dialog.Load += delegate
+                {
+                    int gap = DialogLayout.Scale(dialog, 8);
+                    int edge = DialogLayout.Scale(dialog, 12);
+                    int width = dialog.ClientSize.Width;
+                    dialog.SuspendLayout();
+                    caption.SetBounds(edge, edge, width - edge * 2, dialog.Font.Height * 2);
+                    userLabel.Location = new Point(edge, caption.Bottom + gap * 2);
+                    user.SetBounds(edge, userLabel.Bottom + gap, width - edge * 2, user.PreferredHeight);
+                    passwordLabel.Location = new Point(edge, user.Bottom + gap * 2);
+                    password.SetBounds(edge, passwordLabel.Bottom + gap, width - edge * 2, password.PreferredHeight);
+                    Size buttonSize = DialogLayout.ButtonSize(dialog);
+                    int buttonTop = password.Bottom + gap * 2;
+                    cancel.SetBounds(width - edge - buttonSize.Width, buttonTop, buttonSize.Width, buttonSize.Height);
+                    ok.SetBounds(cancel.Left - gap - buttonSize.Width, buttonTop, buttonSize.Width, buttonSize.Height);
+                    dialog.ClientSize = new Size(width, cancel.Bottom + edge);
+                    dialog.ResumeLayout(true);
+                };
+
+                dialog.AutoScaleDimensions = new SizeF(96F, 96F);
+                dialog.AutoScaleMode = AutoScaleMode.Dpi;
+                dialog.ResumeLayout(true);
+
                 user.TextChanged += delegate
                 {
                     if (!String.IsNullOrWhiteSpace(user.Text)) FieldValidation.SetError(errors, user, "");
