@@ -58,11 +58,6 @@ namespace Gui.Wizard
             }
         }
 
-        internal static int GetDialogEdge(Font font)
-        {
-            using (var errors = new ErrorProvider())
-                return Math.Max(errors.Icon.Width + Math.Max(6, font.Height / 2), Math.Max(12, font.Height));
-        }
         public static Size GetNavigationButtonSize(Font font)
         {
             using (var back = new Button { Font = font, Text = TracExplorer.Common.CommonResources.GetString("Button_Back"), FlatStyle = FlatStyle.System })

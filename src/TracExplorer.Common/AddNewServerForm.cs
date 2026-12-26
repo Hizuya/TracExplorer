@@ -47,6 +47,9 @@ namespace TracExplorer.Common
         private Label certificateExpiry;
         private X509Certificate2 selectedCertificate;
         private ErrorProvider errors;
+        private readonly PictureBox connectionErrorIcon;
+        private bool checkingConnection;
+        private bool connectionFailed;
 
         private void InitializeCertificateControls()
         {
@@ -96,6 +99,16 @@ namespace TracExplorer.Common
             }
             _server.Credentials = environment.Credentials;
             InitializeComponent();
+            var errorImage = SystemIcons.Error.ToBitmap();
+            connectionErrorIcon = new PictureBox
+            {
+                Image = errorImage, SizeMode = PictureBoxSizeMode.StretchImage, Visible = false
+            };
+            connectionErrorIcon.Disposed += delegate { errorImage.Dispose(); };
+            wizardPage2.Controls.Add(connectionErrorIcon);
+            wizardPage2.SizeChanged += delegate { LayoutConnectionCheckPage(); };
+            wizardPage2.DpiChangedAfterParent += delegate { LayoutConnectionCheckPage(); };
+            lblError.AutoEllipsis = true;
             if (_editMode)
             {
                 wizardPage2.IsFinishPage = true;
@@ -272,10 +285,11 @@ namespace TracExplorer.Common
         {
             this.Cursor = Cursors.WaitCursor;
             wizard1.NextEnabled = wizard1.BackEnabled = wizard1.CancelEnabled = false;
-            pictureBox1.Visible = true;
-
+            checkingConnection = true;
+            connectionFailed = false;
             lblStatus.Text = Properties.Resources.Status_ServerChecking;
             lblError.Text = string.Empty;
+            LayoutConnectionCheckPage();
 
             try
             {
@@ -288,16 +302,48 @@ namespace TracExplorer.Common
             catch (Exception ex)
             {
                 if (IsDisposed) return;
+                connectionFailed = true;
                 lblStatus.Text = Properties.Resources.Status_ServerCheckFailure;
                 lblError.Text = ex.Message;
             }
 
+            checkingConnection = false;
+            LayoutConnectionCheckPage();
             wizard1.BackEnabled = wizard1.CancelEnabled = true;
-            wizard1.NextEnabled = ( lblError.Text == string.Empty );
-
-            pictureBox1.Visible = false;
+            wizard1.NextEnabled = !connectionFailed;
             this.Cursor = Cursors.Default;
+        }
 
+        private void LayoutConnectionCheckPage()
+        {
+            Size page = wizardPage2.ClientSize;
+            int edge = DialogLayout.Scale(wizardPage2, 12);
+            int gap = DialogLayout.Scale(wizardPage2, 8);
+            pictureBox1.Visible = checkingConnection;
+            connectionErrorIcon.Visible = lblError.Visible = connectionFailed;
+
+            if (connectionFailed)
+            {
+                int iconSize = DialogLayout.Scale(wizardPage2, 32);
+                int columnWidth = Math.Max(1, page.Width - edge * 3 - iconSize);
+                lblStatus.MaximumSize = new Size(columnWidth, 0);
+                Size detail = lblError.GetPreferredSize(new Size(columnWidth, 0));
+                int textWidth = Math.Max(lblStatus.Width, Math.Min(columnWidth, detail.Width));
+                int detailHeight = Math.Min(detail.Height, Math.Max(0, page.Height - edge * 2 - lblStatus.Height - gap));
+                int height = Math.Max(iconSize, lblStatus.Height + gap + detailHeight);
+                int left = Math.Max(edge, (page.Width - iconSize - edge - textWidth) / 2);
+                int top = Math.Max(edge, (page.Height - height) / 2);
+                connectionErrorIcon.SetBounds(left, top, iconSize, iconSize);
+                lblStatus.Location = new Point(connectionErrorIcon.Right + edge, top);
+                lblError.SetBounds(lblStatus.Left, lblStatus.Bottom + gap, textWidth, detailHeight);
+                return;
+            }
+
+            lblStatus.MaximumSize = new Size(Math.Max(1, page.Width - edge * 2), 0);
+            int animationHeight = checkingConnection ? pictureBox1.Height + gap : 0;
+            int contentTop = Math.Max(edge, (page.Height - animationHeight - lblStatus.Height) / 2);
+            pictureBox1.Location = new Point((page.Width - pictureBox1.Width) / 2, contentTop);
+            lblStatus.Location = new Point((page.Width - lblStatus.Width) / 2, contentTop + animationHeight);
         }
 
         private void wizardPage2_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
@@ -362,12 +408,6 @@ namespace TracExplorer.Common
             chkSelectAll.Top = wizardPage3.ClientSize.Height - chkSelectAll.Height - edge;
             lstTicketQueries.Height = Math.Max(Font.Height * 4, chkSelectAll.Top - gap - lstTicketQueries.Top);
 
-            int connectionGap = Math.Max(6, Font.Height / 2);
-            int connectionEdge = Gui.Wizard.Wizard.GetDialogEdge(Font);
-            lblStatus.Location = new Point(connectionEdge, connectionEdge);
-            lblError.SetBounds(connectionEdge, lblStatus.Bottom + connectionGap, wizardPage2.ClientSize.Width - connectionEdge * 2,
-                wizardPage2.ClientSize.Height - lblStatus.Bottom - connectionGap - connectionEdge);
-            pictureBox1.Location = new Point(connectionEdge, lblStatus.Bottom + connectionGap);
         }
 
         private void AddNewServerForm_Load(object sender, EventArgs e)
