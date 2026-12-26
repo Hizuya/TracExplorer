@@ -28,6 +28,7 @@ using System.Text;
 using System.Windows.Forms;
 using System.Threading.Tasks;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using TracExplorer.Common;
 using System.Xml.Serialization;
@@ -47,9 +48,17 @@ namespace TracExplorer.Common
         private Label certificateExpiry;
         private X509Certificate2 selectedCertificate;
         private ErrorProvider errors;
-        private readonly PictureBox connectionErrorIcon;
-        private bool checkingConnection;
-        private bool connectionFailed;
+        private readonly PictureBox connectionStatusIcon;
+        private ConnectionCheckState connectionState;
+        private ConnectionCheckState iconState;
+
+        private enum ConnectionCheckState
+        {
+            NotStarted,
+            Checking,
+            Succeeded,
+            Failed
+        }
 
         private void InitializeCertificateControls()
         {
@@ -99,13 +108,9 @@ namespace TracExplorer.Common
             }
             _server.Credentials = environment.Credentials;
             InitializeComponent();
-            var errorImage = SystemIcons.Error.ToBitmap();
-            connectionErrorIcon = new PictureBox
-            {
-                Image = errorImage, SizeMode = PictureBoxSizeMode.StretchImage, Visible = false
-            };
-            connectionErrorIcon.Disposed += delegate { errorImage.Dispose(); };
-            wizardPage2.Controls.Add(connectionErrorIcon);
+            connectionStatusIcon = new PictureBox { SizeMode = PictureBoxSizeMode.Normal, Visible = false };
+            connectionStatusIcon.Disposed += delegate { connectionStatusIcon.Image?.Dispose(); };
+            wizardPage2.Controls.Add(connectionStatusIcon);
             wizardPage2.SizeChanged += delegate { LayoutConnectionCheckPage(); };
             wizardPage2.DpiChangedAfterParent += delegate { LayoutConnectionCheckPage(); };
             lblError.AutoEllipsis = true;
@@ -285,8 +290,7 @@ namespace TracExplorer.Common
         {
             this.Cursor = Cursors.WaitCursor;
             wizard1.NextEnabled = wizard1.BackEnabled = wizard1.CancelEnabled = false;
-            checkingConnection = true;
-            connectionFailed = false;
+            connectionState = ConnectionCheckState.Checking;
             lblStatus.Text = Properties.Resources.Status_ServerChecking;
             lblError.Text = string.Empty;
             LayoutConnectionCheckPage();
@@ -297,20 +301,20 @@ namespace TracExplorer.Common
                 var server = AuthenticationAttempt.Copy(_server);
                 await Task.Run(() => environment.Operations.CheckConnection(server));
                 if (IsDisposed) return;
+                connectionState = ConnectionCheckState.Succeeded;
                 lblStatus.Text = Properties.Resources.Status_ServerCheckSuccess;
             }
             catch (Exception ex)
             {
                 if (IsDisposed) return;
-                connectionFailed = true;
+                connectionState = ConnectionCheckState.Failed;
                 lblStatus.Text = Properties.Resources.Status_ServerCheckFailure;
                 lblError.Text = ex.Message;
             }
 
-            checkingConnection = false;
             LayoutConnectionCheckPage();
             wizard1.BackEnabled = wizard1.CancelEnabled = true;
-            wizard1.NextEnabled = !connectionFailed;
+            wizard1.NextEnabled = connectionState == ConnectionCheckState.Succeeded;
             this.Cursor = Cursors.Default;
         }
 
@@ -319,31 +323,106 @@ namespace TracExplorer.Common
             Size page = wizardPage2.ClientSize;
             int edge = DialogLayout.Scale(wizardPage2, 12);
             int gap = DialogLayout.Scale(wizardPage2, 8);
-            pictureBox1.Visible = checkingConnection;
-            connectionErrorIcon.Visible = lblError.Visible = connectionFailed;
+            bool checking = connectionState == ConnectionCheckState.Checking;
+            bool failed = connectionState == ConnectionCheckState.Failed;
+            pictureBox1.Visible = checking;
+            lblError.Visible = failed;
 
-            if (connectionFailed)
+            if (failed || connectionState == ConnectionCheckState.Succeeded)
             {
                 int iconSize = DialogLayout.Scale(wizardPage2, 32);
-                int columnWidth = Math.Max(1, page.Width - edge * 3 - iconSize);
+                UpdateConnectionStatusIcon(iconSize);
+                bool hasIcon = connectionStatusIcon.Image != null;
+                int iconWidth = hasIcon ? iconSize + edge : 0;
+                int columnWidth = Math.Max(1, page.Width - edge * 2 - iconWidth);
                 lblStatus.MaximumSize = new Size(columnWidth, 0);
-                Size detail = lblError.GetPreferredSize(new Size(columnWidth, 0));
-                int textWidth = Math.Max(lblStatus.Width, Math.Min(columnWidth, detail.Width));
-                int detailHeight = Math.Min(detail.Height, Math.Max(0, page.Height - edge * 2 - lblStatus.Height - gap));
-                int height = Math.Max(iconSize, lblStatus.Height + gap + detailHeight);
-                int left = Math.Max(edge, (page.Width - iconSize - edge - textWidth) / 2);
+                int textWidth = lblStatus.Width;
+                int textHeight = lblStatus.Height;
+                int detailHeight = 0;
+                if (failed)
+                {
+                    Size detail = lblError.GetPreferredSize(new Size(columnWidth, 0));
+                    textWidth = Math.Max(textWidth, Math.Min(columnWidth, detail.Width));
+                    detailHeight = Math.Min(detail.Height, Math.Max(0, page.Height - edge * 2 - textHeight - gap));
+                    textHeight += gap + detailHeight;
+                }
+
+                int height = Math.Max(hasIcon ? iconSize : 0, textHeight);
+                int left = Math.Max(edge, (page.Width - iconWidth - textWidth) / 2);
                 int top = Math.Max(edge, (page.Height - height) / 2);
-                connectionErrorIcon.SetBounds(left, top, iconSize, iconSize);
-                lblStatus.Location = new Point(connectionErrorIcon.Right + edge, top);
-                lblError.SetBounds(lblStatus.Left, lblStatus.Bottom + gap, textWidth, detailHeight);
+                if (hasIcon)
+                    connectionStatusIcon.SetBounds(left, failed ? top : top + (height - iconSize) / 2, iconSize, iconSize);
+                connectionStatusIcon.Visible = hasIcon;
+                lblStatus.Location = new Point(left + iconWidth, failed ? top : top + (height - textHeight) / 2);
+                if (failed)
+                    lblError.SetBounds(lblStatus.Left, lblStatus.Bottom + gap, textWidth, detailHeight);
                 return;
             }
 
+            connectionStatusIcon.Visible = false;
             lblStatus.MaximumSize = new Size(Math.Max(1, page.Width - edge * 2), 0);
-            int animationHeight = checkingConnection ? pictureBox1.Height + gap : 0;
+            int animationHeight = checking ? pictureBox1.Height + gap : 0;
             int contentTop = Math.Max(edge, (page.Height - animationHeight - lblStatus.Height) / 2);
             pictureBox1.Location = new Point((page.Width - pictureBox1.Width) / 2, contentTop);
             lblStatus.Location = new Point((page.Width - lblStatus.Width) / 2, contentTop + animationHeight);
+        }
+
+        private void UpdateConnectionStatusIcon(int size)
+        {
+            var previous = connectionStatusIcon.Image;
+            if (iconState == connectionState && previous?.Width == size) return;
+
+            StockIconId icon = connectionState == ConnectionCheckState.Failed
+                ? StockIconId.Error : StockIconId.Information;
+            connectionStatusIcon.Image = LoadStockIcon(icon, size);
+            iconState = connectionState;
+            previous?.Dispose();
+        }
+
+        private enum StockIconId
+        {
+            Information = 79,
+            Error = 80
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct StockIconInfo
+        {
+            public int Size;
+            public IntPtr Icon;
+            public int SystemImageIndex;
+            public int ResourceIndex;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
+            public string Path;
+        }
+
+        [DllImport("shell32.dll", ExactSpelling = true)]
+        private static extern int SHGetStockIconInfo(StockIconId icon, uint flags, ref StockIconInfo info);
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern int SHDefExtractIconW(string path, int index, uint flags, out IntPtr largeIcon,
+            IntPtr smallIcon, uint sizes);
+
+        [DllImport("user32.dll", ExactSpelling = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DestroyIcon(IntPtr icon);
+
+        private static Bitmap LoadStockIcon(StockIconId icon, int size)
+        {
+            const uint iconLocation = 0;
+            var info = new StockIconInfo { Size = Marshal.SizeOf(typeof(StockIconInfo)) };
+            if (SHGetStockIconInfo(icon, iconLocation, ref info) != 0) return null;
+
+            // Request only the large icon, with the target pixel size in the low word.
+            int result = SHDefExtractIconW(info.Path, info.ResourceIndex, 0, out IntPtr handle, IntPtr.Zero, (uint)size);
+            if (handle == IntPtr.Zero) return null;
+            try
+            {
+                if (result != 0) return null;
+                using (var image = Icon.FromHandle(handle))
+                    return image.ToBitmap();
+            }
+            finally { DestroyIcon(handle); }
         }
 
         private void wizardPage2_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
