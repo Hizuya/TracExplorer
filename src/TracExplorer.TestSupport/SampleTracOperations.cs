@@ -45,7 +45,16 @@ namespace TracExplorer.TestSupport
             reportProgress(1);
             var result = new SortableBindingList<Ticket>();
             foreach (Ticket ticket in SampleCatalog.CreateTickets().Where(ticket => conditions.All(match => match(ticket))))
+            {
+                ticket.Attributes = new System.Collections.Hashtable
+                {
+                    ["reviewed"] = ticket.Id % 2 == 0,
+                    ["reviewdate"] = ticket.LastModified,
+                    ["reference"] = "REF-" + ticket.Id,
+                    ["reviewstage"] = ticket.Id % 2 == 0 ? "Ready" : "Pending"
+                };
                 result.Add(ticket);
+            }
             return result;
         }
 
@@ -65,6 +74,17 @@ namespace TracExplorer.TestSupport
         public string[] GetWikiPages(ServerDetails server)
         {
             return new[] { "WikiStart", "SampleReleaseNotes" };
+        }
+
+        public IReadOnlyList<TicketField> GetCustomTicketFields(ServerDetails server)
+        {
+            return new[]
+            {
+                new TicketField("reference", "Reference", "text", 1),
+                new TicketField("reviewed", "Reviewed", "checkbox", 2),
+                new TicketField("reviewdate", "Review date", "time", 3),
+                new TicketField("reviewstage", "Review stage", "select", 4, new[] { "Pending", "Ready" })
+            };
         }
 
         public IReadOnlyDictionary<string, string[]> GetTicketAttributes(ServerDetails server)

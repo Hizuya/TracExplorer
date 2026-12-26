@@ -42,7 +42,8 @@
             this.toolStripContainer1 = new System.Windows.Forms.ToolStripContainer();
             this.toolStrip1 = new System.Windows.Forms.ToolStrip();
             this.btnNewTracServer = new System.Windows.Forms.ToolStripButton();
-            this.btnDelTracServer = new System.Windows.Forms.ToolStripButton();
+            this.btnRefreshTree = new System.Windows.Forms.ToolStripButton();
+            this.btnAddTicketQuery = new System.Windows.Forms.ToolStripButton();
             this.ctmTickets = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.btnNewTicketQuery = new System.Windows.Forms.ToolStripMenuItem();
             this.ctmTicket = new System.Windows.Forms.ContextMenuStrip(this.components);
@@ -159,8 +160,10 @@
             this.toolStrip1.Dock = System.Windows.Forms.DockStyle.None;
             this.toolStrip1.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
             this.toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.btnRefreshTree,
+            new System.Windows.Forms.ToolStripSeparator(),
             this.btnNewTracServer,
-            this.btnDelTracServer});
+            this.btnAddTicketQuery});
             this.toolStrip1.Location = new System.Drawing.Point(0, 0);
             this.toolStrip1.Name = "toolStrip1";
             this.toolStrip1.Size = new System.Drawing.Size(263, 25);
@@ -177,17 +180,21 @@
             this.btnNewTracServer.Text = TracExplorer.Common.CommonResources.GetString("Button_AddServerTooltip");
             this.btnNewTracServer.Click += new System.EventHandler(this.btnNewTracServer_Click);
             // 
-            // btnDelTracServer
-            // 
-            this.btnDelTracServer.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
-            this.btnDelTracServer.Enabled = false;
-
-            this.btnDelTracServer.ImageTransparentColor = System.Drawing.Color.Magenta;
-            this.btnDelTracServer.Name = "btnDelTracServer";
-            this.btnDelTracServer.Size = new System.Drawing.Size(23, 22);
-            this.btnDelTracServer.Text = TracExplorer.Common.CommonResources.GetString("Button_RemoveTracServer");
-            this.btnDelTracServer.Click += new System.EventHandler(this.btnDelTracServer_Click);
-            // 
+            // btnRefreshTree
+            //
+            this.btnRefreshTree.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnRefreshTree.Name = "btnRefreshTree";
+            this.btnRefreshTree.Text = CommonResources.GetString("Button_Refresh");
+            this.btnRefreshTree.Click += new System.EventHandler(this.btnServerRefresh_Click);
+            //
+            // btnAddTicketQuery
+            //
+            this.btnAddTicketQuery.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnAddTicketQuery.Name = "btnAddTicketQuery";
+            this.btnAddTicketQuery.Text = CommonResources.GetString("Menu_NewTicketQuery");
+            this.btnAddTicketQuery.Enabled = false;
+            this.btnAddTicketQuery.Click += new System.EventHandler(this.btnNewTicketQuery_Click);
+            //
             // ctmTickets
             // 
             this.ctmTickets.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -267,7 +274,8 @@
         private System.Windows.Forms.ContextMenuStrip ctmServer;
         private System.Windows.Forms.ToolStripMenuItem btnServerRefresh;
         private System.Windows.Forms.ToolStripMenuItem btnServerDelete;
-        private System.Windows.Forms.ToolStripButton btnDelTracServer;
+        private System.Windows.Forms.ToolStripButton btnRefreshTree;
+        private System.Windows.Forms.ToolStripButton btnAddTicketQuery;
         private System.Windows.Forms.ContextMenuStrip ctmServers;
         private System.Windows.Forms.ToolStripMenuItem btnNewServer;
         private System.Windows.Forms.ContextMenuStrip ctmTickets;

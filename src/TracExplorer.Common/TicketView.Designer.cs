@@ -368,7 +368,6 @@ namespace TracExplorer.Common
             // 
             // panel3
             // 
-            this.panel3.AutoSize = true;
             this.panel3.BackColor = System.Drawing.SystemColors.Info;
             this.panel3.Controls.Add(this.lblResults);
             this.panel3.Dock = System.Windows.Forms.DockStyle.Top;

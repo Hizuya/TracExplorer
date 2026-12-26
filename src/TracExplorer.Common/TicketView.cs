@@ -41,6 +41,7 @@ namespace TracExplorer.Common
         private ITracConnect _tracConnect;
         private ServerDetails serverDetails;
         private AuthenticationAttempt ticketAttempt;
+        private bool refreshFields;
         private TicketQueryDefinition ticketDefinition;
         private SortableBindingList<string> selectionItems;
         private object parentWindow;
@@ -135,7 +136,7 @@ namespace TracExplorer.Common
 
         private void btnRefresh_Click(object sender, EventArgs e)
         {
-            RunQuery();
+            RunQuery(true);
         }
 
         private void InitSelection()
@@ -247,9 +248,12 @@ namespace TracExplorer.Common
             }
         }
 
-        public void RunQuery()
+        public void RunQuery() { RunQuery(false); }
+
+        private void RunQuery(bool refreshFields)
         {
             if (bgwTickets.IsBusy) return;
+            this.refreshFields = refreshFields;
             try
             {
                 var latest = environment.Configuration.ReadLatest().Servers.Find(x => x.Server == serverDetails.Server) ?? serverDetails;
@@ -277,7 +281,7 @@ namespace TracExplorer.Common
             btnRefresh.Enabled = false;
             if (!bgwTickets.IsBusy) 
  	        {
-                bgwTickets.RunWorkerAsync();
+                bgwTickets.RunWorkerAsync(refreshFields);
             }
         }
 
@@ -338,8 +342,26 @@ namespace TracExplorer.Common
 
         private void bgwTickets_DoWork(object sender, DoWorkEventArgs e)
         {
-            e.Result = environment.Operations.QueryTickets(ticketAttempt.Server, TicketDefinition,
+            var server = ticketAttempt.Server;
+            IReadOnlyList<TicketField> fields;
+            try { fields = environment.LoadCustomFields(server, (bool)e.Argument); }
+            catch (Exception) { fields = Array.Empty<TicketField>(); }
+
+            var tickets = environment.Operations.QueryTickets(server, TicketDefinition,
                 ((BackgroundWorker)sender).ReportProgress);
+            e.Result = new TicketQueryResult(fields, tickets);
+        }
+
+        private sealed class TicketQueryResult
+        {
+            internal TicketQueryResult(IReadOnlyList<TicketField> fields, SortableBindingList<Ticket> tickets)
+            {
+                Fields = fields;
+                Tickets = tickets;
+            }
+
+            internal IReadOnlyList<TicketField> Fields { get; }
+            internal SortableBindingList<Ticket> Tickets { get; }
         }
 
         private void bgwTickets_ProgressChanged(object sender, ProgressChangedEventArgs e)
@@ -359,7 +381,7 @@ namespace TracExplorer.Common
                     {
                         if (ticketAttempt.OfferRetry(this, e.Error))
                         {
-                            bgwTickets.RunWorkerAsync();
+                            bgwTickets.RunWorkerAsync(refreshFields);
                             return;
                         }
                     }
@@ -391,8 +413,9 @@ namespace TracExplorer.Common
                     MessageBox.Show(this, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToSaveAuthentication"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 dataGridView1.EndEdit();
-                ReplaceTickets(e.Result as SortableBindingList<Ticket>);
-                dataGridView1.AutoGenerateColumns = false;
+                var result = (TicketQueryResult)e.Result;
+                SetCustomColumns(result.Fields);
+                ReplaceTickets(new TicketBindingList(result.Tickets, customProperties));
                 ApplySearch();
                 lblResults.Text = "";
             }
@@ -436,6 +459,13 @@ namespace TracExplorer.Common
 
         private void dataGridView1_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
+            if (e.RowIndex >= 0 && dataGridView1.Columns[e.ColumnIndex].Tag is TicketField field)
+            {
+                e.Value = field.DisplayValue(e.Value);
+                e.FormattingApplied = true;
+                return;
+            }
+
             if (e.RowIndex < 0 || e.ColumnIndex != colDescription.Index || !(e.Value is string))
                 return;
 
@@ -485,17 +515,21 @@ namespace TracExplorer.Common
             clearSearchButton.Click += delegate { searchTextBox.Clear(); searchTextBox.Focus(); };
             toolStrip1.Items.Insert(toolStrip1.Items.IndexOf(searchTextBox), clearSearchButton);
 
-            countLabel = new Label { AutoSize = true, Dock = DockStyle.Right,
+            countLabel = new Label { AutoSize = true, Dock = DockStyle.Right, TextAlign = System.Drawing.ContentAlignment.MiddleRight,
                 BackColor = panel3.BackColor, Padding = new Padding(16, 3, 4, 3) };
             panel3.Controls.Add(countLabel);
             countLabel.BringToFront();
             lblResults.AutoSize = false;
             lblResults.Dock = DockStyle.Fill;
             lblResults.AutoEllipsis = true;
+            lblResults.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             lblResults.Padding = new Padding(4, 3, 0, 3);
             lblResults.Text = "";
-            panel3.MinimumSize = new System.Drawing.Size(0, Math.Max(lblResults.PreferredHeight,
-                countLabel.Font.Height + countLabel.Padding.Vertical));
+            lblResults.FontChanged += delegate { UpdateStatusHeight(); };
+            lblResults.TextChanged += delegate { UpdateStatusHeight(); };
+            countLabel.FontChanged += delegate { UpdateStatusHeight(); };
+            DpiChangedAfterParent += delegate { UpdateStatusHeight(); };
+            UpdateStatusHeight();
             countToolTip = new ToolTip();
             countToolTip.SetToolTip(countLabel, TracExplorer.Common.CommonResources.GetString("ToolTip_TicketCounts"));
             UpdateCounts();
@@ -528,7 +562,7 @@ namespace TracExplorer.Common
                     PropertyDescriptor property = properties.Find(column.DataPropertyName, false);
                     if (property != null && property.PropertyType == typeof(string)) textProperties.Add(property);
                 }
-                var matches = new SortableBindingList<Ticket>();
+                var matches = new TicketBindingList(Array.Empty<Ticket>(), customProperties);
                 foreach (Ticket ticket in allTickets)
                 {
                     bool match = idSearch && validId && ticket.Id == id;
@@ -542,12 +576,27 @@ namespace TracExplorer.Common
                                 break;
                             }
                         }
+                    if (!idSearch && !match)
+                        foreach (var property in customProperties)
+                        {
+                            string value = property.Field.DisplayValue(property.GetValue(ticket));
+                            if (value.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                            match = true;
+                            break;
+                        }
                     if (match) matches.Add(ticket);
                 }
                 searchTickets = matches;
                 BindTickets(searchTickets);
             }
             UpdateCounts();
+        }
+
+        private void UpdateStatusHeight()
+        {
+            int messageHeight = TextRenderer.MeasureText(lblResults.Text, lblResults.Font,
+                System.Drawing.Size.Empty, TextFormatFlags.SingleLine).Height + lblResults.Padding.Vertical;
+            panel3.Height = Math.Max(messageHeight, countLabel.PreferredHeight);
         }
 
         private void UpdateCounts()
@@ -560,8 +609,7 @@ namespace TracExplorer.Common
                     if (!string.IsNullOrEmpty(ticket.Selection)) selected++;
             string tickets = string.Format(TracExplorer.Common.CommonResources.GetString("Status_TicketCount"), displayed == null ? 0 : displayed.Count, allTickets.Count);
             countLabel.Text = selected > 0 ? string.Format(TracExplorer.Common.CommonResources.GetString("Status_SelectedCount"), selected, tickets) : tickets;
-            if (panel3.MinimumSize.Height < countLabel.PreferredHeight)
-                panel3.MinimumSize = new System.Drawing.Size(0, countLabel.PreferredHeight);
+            UpdateStatusHeight();
         }
 
         private void dataGridView1_CurrentCellDirtyStateChanged(object sender, EventArgs e)

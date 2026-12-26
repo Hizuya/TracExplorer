@@ -20,12 +20,17 @@
 #endregion
 
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Drawing;
 
 namespace TracExplorer.Common
 {
     public class Ticket
     {
+        public IDictionary Attributes { get; set; }
+
         #region Private Variables
         private Bitmap icon;
         private int id;
@@ -163,5 +168,52 @@ namespace TracExplorer.Common
             set { selection = value; }
         } 
         #endregion
+    }
+    public sealed class TicketField
+    {
+        public TicketField(string name, string label, string type, int? order, string[] options = null)
+        {
+            Name = name;
+            Label = string.IsNullOrWhiteSpace(label) ? name : label;
+            Type = type;
+            Order = order;
+            Options = Array.AsReadOnly(options == null ? Array.Empty<string>() : (string[])options.Clone());
+        }
+
+        public string Name { get; }
+        public string Label { get; }
+        public string Type { get; }
+        public int? Order { get; }
+        public IReadOnlyList<string> Options { get; }
+
+        internal bool IsChoice => Type == "select" || Type == "radio";
+
+        internal Type ValueType => Type == "time" ? typeof(DateTime) :
+            Type == "checkbox" ? typeof(bool) : typeof(string);
+
+        internal object GetValue(Ticket ticket)
+        {
+            object value = ticket?.Attributes?[Name];
+            if (value == null || value is string text && text.Length == 0) return null;
+            if (Type == "checkbox")
+            {
+                if (value is bool flag) return flag;
+                string raw = Convert.ToString(value, CultureInfo.InvariantCulture);
+                if (raw == "0" || raw == "1") return raw == "1";
+                return bool.TryParse(raw, out bool parsed) ? (object)parsed : null;
+            }
+            if (Type == "time")
+            {
+                if (value is DateTime date) return date;
+                return DateTime.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture),
+                    CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out date) ? (object)date : null;
+            }
+            return Convert.ToString(value, CultureInfo.CurrentCulture);
+        }
+
+        internal string DisplayValue(object value)
+        {
+            return Convert.ToString(value, CultureInfo.CurrentCulture);
+        }
     }
 }

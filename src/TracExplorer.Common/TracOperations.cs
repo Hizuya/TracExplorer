@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using CookComputing.XmlRpc;
 
 namespace TracExplorer.Common
@@ -9,6 +11,7 @@ namespace TracExplorer.Common
         void CheckConnection(ServerDetails server);
         SortableBindingList<Ticket> QueryTickets(ServerDetails server, TicketQueryDefinition definition, Action<int> reportProgress);
         string[] GetWikiPages(ServerDetails server);
+        IReadOnlyList<TicketField> GetCustomTicketFields(ServerDetails server);
         IReadOnlyDictionary<string, string[]> GetTicketAttributes(ServerDetails server);
     }
 
@@ -41,6 +44,31 @@ namespace TracExplorer.Common
             return attributes;
         }
 
+        public IReadOnlyList<TicketField> GetCustomTicketFields(ServerDetails server)
+        {
+            return TracCommon.GetTrac(server).getTicketFields()
+                .Where(field => field["custom"] is bool custom && custom &&
+                    field["name"] is string name && !string.IsNullOrWhiteSpace(name))
+                .Select(field => new TicketField((string)field["name"], field["label"] as string,
+                    field["type"] as string, ReadOrder(field["order"]), ReadOptions(field["options"])))
+                .OrderBy(field => !field.Order.HasValue)
+                .ThenBy(field => field.Order)
+                .ThenBy(field => field.Label, StringComparer.CurrentCulture)
+                .ThenBy(field => field.Name, StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        private static string[] ReadOptions(object value)
+        {
+            return value is object[] options ? options.OfType<string>().ToArray() : Array.Empty<string>();
+        }
+
+        private static int? ReadOrder(object value)
+        {
+            return int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out int order) ? (int?)order : null;
+        }
+
         public SortableBindingList<Ticket> QueryTickets(ServerDetails server, TicketQueryDefinition definition, Action<int> reportProgress)
         {
             ITrac trac = TracCommon.GetTrac(server);
@@ -68,7 +96,7 @@ namespace TracExplorer.Common
                 object[] items = result[0] as object[];
                 XmlRpcStruct attributes = items[3] as XmlRpcStruct;
 
-                Ticket t = new Ticket();
+                Ticket t = new Ticket { Attributes = attributes };
 
                 t.Id = int.Parse(items[0].ToString());
                 t.Created = ParseDate(items[1]);

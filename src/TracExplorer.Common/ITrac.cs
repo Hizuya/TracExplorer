@@ -198,6 +198,9 @@ namespace TracExplorer.Common
 
         [XmlRpcMethod("ticket.get")]
         object[] getTicket(int id);
+
+        [XmlRpcMethod("ticket.getTicketFields")]
+        XmlRpcStruct[] getTicketFields();
         #endregion
 
         #region System

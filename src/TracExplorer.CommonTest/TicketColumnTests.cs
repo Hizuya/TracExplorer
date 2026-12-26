@@ -1,5 +1,7 @@
 using System;
 using System.ComponentModel;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -23,6 +25,289 @@ namespace TracExplorer.CommonTest
         private static void Bind(TicketView view, SortableBindingList<Ticket> tickets)
         {
             view.GetType().GetMethod("BindTickets", PrivateInstance).Invoke(view, new object[] { tickets });
+        }
+
+        private static void CompleteQuery(TicketView view, TicketField[] fields, SortableBindingList<Ticket> tickets)
+        {
+            var resultType = typeof(TicketView).GetNestedType("TicketQueryResult", BindingFlags.NonPublic);
+            var result = Activator.CreateInstance(resultType, PrivateInstance, null, new object[] { fields, tickets }, null);
+            view.GetType().GetMethod("bgwTickets_RunWorkerCompleted", PrivateInstance).Invoke(view,
+                new object[] { null, new RunWorkerCompletedEventArgs(result, null, false) });
+        }
+
+        [TestMethod]
+        public void CustomColumnsSortSearchAndRestoreAfterMissingDefinitions()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false })
+                    using (var view = new TicketView { Dock = DockStyle.Fill, ServerDetails = new ServerDetails("https://example.invalid/") })
+                    {
+                        form.Controls.Add(view);
+                        view.ConfigureColumnSettings(Path.Combine(directory, "columns.xml"));
+                        form.Show();
+                        var grid = Field<DataGridView>(view, "dataGridView1");
+                        var search = Field<ToolStripTextBox>(view, "searchTextBox");
+                        var fields = new[] { new TicketField("reviewdate", "Review date", "time", 1),
+                            new TicketField("reviewed", "Reviewed", "checkbox", 2),
+                            new TicketField("reference", "Reference", "text", 3) };
+                        var tickets = new SortableBindingList<Ticket>
+                        {
+                            new Ticket { Id = 1, Attributes = new System.Collections.Hashtable
+                                { ["reviewdate"] = new DateTime(2026, 10, 1), ["reviewed"] = "1", ["reference"] = "Alpha" } },
+                            new Ticket { Id = 2, Attributes = new System.Collections.Hashtable
+                                { ["reviewdate"] = new DateTime(2026, 2, 1), ["reviewed"] = false, ["reference"] = "Beta" } }
+                        };
+                        CompleteQuery(view, fields, tickets);
+                        var date = grid.Columns["custom:reviewdate"];
+                        grid.Sort(date, ListSortDirection.Ascending);
+                        Assert.AreEqual(2, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        Assert.AreEqual(false, grid.Rows[0].Cells["custom:reviewed"].Value);
+                        grid.Columns["custom:reference"].Visible = false;
+                        search.Text = "Alpha";
+                        Assert.AreEqual(1, grid.Rows.Count);
+                        Assert.AreEqual(1, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        search.Text = "";
+                        view.SaveColumnSettings();
+                        CompleteQuery(view, Array.Empty<TicketField>(), tickets);
+                        Assert.IsFalse(grid.Columns.Contains("custom:reviewdate"));
+                        Assert.AreEqual(2, grid.Rows.Count);
+                        CompleteQuery(view, fields, tickets);
+                        Assert.IsFalse(grid.Columns["custom:reference"].Visible);
+                        Assert.AreEqual(2, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        form.Close();
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void DirectTicketListRetriesMissingDefinitionsAndRefreshesCachedDefinitions()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    var credentials = TracEnvironment.Default.Credentials;
+                    var config = new XmlTracConfigurationStore(Path.Combine(directory, "servers.xml"), credentials, null);
+                    var operations = new RecordingTracOperations { FieldsUnavailable = true };
+                    var environment = new TracEnvironment(operations, config, credentials, directory, false);
+                    var server = new ServerDetails("https://example.invalid/");
+                    server.TicketQueries.Add(new TicketQueryDefinition("One", "status=new"));
+                    server.TicketQueries.Add(new TicketQueryDefinition("Two", "status=closed"));
+                    config.SaveServer(null, server);
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false })
+                    using (var view = new TicketView(environment) { Dock = DockStyle.Fill, ServerDetails = server,
+                        TicketDefinition = server.TicketQueries[0] })
+                    {
+                        form.Controls.Add(view);
+                        RunWithMessageLoop(form, () =>
+                        {
+                            var grid = Field<DataGridView>(view, "dataGridView1");
+                            var refresh = Field<ToolStripButton>(view, "btnRefresh");
+                            var queries = Field<ToolStripComboBox>(view, "cmbTicketQuery");
+                            view.RunQuery();
+                            WaitForTickets(refresh);
+                            Assert.AreEqual(1, operations.FieldRequests);
+                            Assert.AreEqual(1, grid.Rows.Count);
+                            Assert.IsFalse(grid.Columns.Contains("custom:reference"));
+
+                            operations.FieldsUnavailable = false;
+                            queries.SelectedIndex = 1;
+                            WaitForTickets(refresh);
+                            Assert.AreEqual(2, operations.FieldRequests);
+                            Assert.AreEqual("status=closed", operations.LastFilter);
+                            Assert.IsTrue(grid.Columns.Contains("custom:reference"));
+
+                            queries.SelectedIndex = 0;
+                            WaitForTickets(refresh);
+                            Assert.AreEqual(2, operations.FieldRequests);
+                            Assert.AreEqual("status=new", operations.LastFilter);
+
+                            operations.FieldLabel = "New reference label";
+                            refresh.PerformClick();
+                            WaitForTickets(refresh);
+                            Assert.AreEqual(3, operations.FieldRequests);
+                            Assert.AreEqual("New reference label", grid.Columns["custom:reference"].HeaderText);
+                        });
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        [TestMethod]
+        public void ServerTreeRefreshUsesSelectedSection()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "TracExplorer-tests-" + Guid.NewGuid());
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    var credentials = TracEnvironment.Default.Credentials;
+                    var config = new XmlTracConfigurationStore(Path.Combine(directory, "servers.xml"), credentials, null);
+                    var operations = new RecordingTracOperations();
+                    var environment = new TracEnvironment(operations, config, credentials, directory, false);
+                    var server = new ServerDetails("https://example.invalid/");
+                    server.TicketQueries.Add(new TicketQueryDefinition("One", "status=new"));
+                    config.SaveServer(null, server);
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false })
+                    using (var explorer = new TracExplorerControl(environment) { Dock = DockStyle.Fill })
+                    {
+                        form.Controls.Add(explorer);
+                        RunWithMessageLoop(form, () =>
+                        {
+                            var tree = Field<TreeView>(explorer, "treeTrac");
+                            var toolbar = Field<ToolStripButton>(explorer, "btnRefreshTree");
+                            var root = tree.Nodes[0];
+                            var node = root.Nodes[0];
+                            var wiki = node.Nodes[0];
+                            var tickets = node.Nodes[1];
+                            var attributes = node.Nodes[2];
+                            node.Expand();
+                            WaitUntil(() => attributes.Nodes.Count == 10 && wiki.Nodes.Count == 1);
+
+                            Assert.AreEqual("Reference (2)", attributes.Nodes[8].Text);
+                            Assert.AreEqual(2, attributes.Nodes[8].ImageIndex);
+                            Assert.AreEqual("Alpha", attributes.Nodes[8].Nodes[0].Text);
+                            Assert.AreEqual("Beta", attributes.Nodes[8].Nodes[1].Text);
+                            Assert.AreEqual("Disposition (1)", attributes.Nodes[9].Text);
+                            Assert.AreEqual("Keep", attributes.Nodes[9].Nodes[0].Text);
+                            Assert.IsFalse(attributes.Nodes.ContainsKey("commentary"));
+                            foreach (var menu in new[] { "ctmServers", "ctmServer", "ctmWikiPages", "ctmTickets", "ctmAttributes" })
+                                Assert.AreSame(toolbar.Image, Field<ContextMenuStrip>(explorer, menu).Items[0].Image);
+
+                            tree.SelectedNode = wiki.Nodes[0];
+                            toolbar.PerformClick();
+                            WaitUntil(() => wiki.Nodes.Count == 1 && wiki.Nodes[0].Text == "Wiki2");
+                            Assert.AreEqual(1, operations.FieldRequests);
+
+                            tree.SelectedNode = attributes.Nodes[8];
+                            operations.FieldLabel = "Updated reference";
+                            toolbar.PerformClick();
+                            WaitUntil(() => attributes.Nodes.Count == 10 && attributes.Nodes[8].Text == "Updated reference (2)",
+                                () => attributes.Text + " / " + attributes.Nodes.Count + " / " + operations.FieldRequests);
+                            Assert.AreEqual(2, operations.WikiRequests);
+                            Assert.AreEqual(2, operations.FieldRequests);
+
+                            tree.SelectedNode = tickets.Nodes[0];
+                            config.DeleteServer(server.Server);
+                            toolbar.PerformClick();
+                            Assert.AreEqual(0, tickets.Nodes.Count);
+                            Assert.AreEqual(2, operations.FieldRequests);
+                            Assert.AreEqual(2, operations.WikiRequests);
+
+                            config.SaveServer(null, server);
+                            tree.SelectedNode = root;
+                            Field<ContextMenuStrip>(explorer, "ctmServers").Items[0].PerformClick();
+                            Assert.AreNotSame(node, root.Nodes[0]);
+                            Assert.AreEqual(2, operations.FieldRequests);
+
+                            tree.SelectedNode = root.Nodes[0];
+                            Field<ContextMenuStrip>(explorer, "ctmServer").Items[0].PerformClick();
+                            WaitUntil(() => root.Nodes[0].Nodes[2].Nodes.Count == 10 && root.Nodes[0].Nodes[0].Nodes.Count == 1);
+                            Assert.AreEqual(3, operations.WikiRequests);
+                            Assert.AreEqual(3, operations.FieldRequests);
+                            Assert.AreEqual(1, Field<ContextMenuStrip>(explorer, "ctmWikiPages").Items.Count);
+                            Assert.AreEqual(1, Field<ContextMenuStrip>(explorer, "ctmAttributes").Items.Count);
+                        });
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
+        private static void RunWithMessageLoop(Form form, Action action)
+        {
+            Exception failure = null;
+            form.Shown += delegate
+            {
+                form.BeginInvoke(new Action(delegate
+                {
+                    try { action(); }
+                    catch (Exception ex) { failure = ex; }
+                    finally { form.Close(); }
+                }));
+            };
+            Application.Run(form);
+            if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
+        private static void WaitForTickets(ToolStripButton refresh)
+        {
+            WaitUntil(() => refresh.Enabled);
+        }
+
+        private static void WaitUntil(Func<bool> finished, Func<string> describe = null)
+        {
+            var elapsed = Stopwatch.StartNew();
+            while (!finished() && elapsed.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                Application.DoEvents();
+                Thread.Sleep(10);
+            }
+            Assert.IsTrue(finished(), "Background loading did not complete. " + describe?.Invoke());
+        }
+
+        private sealed class RecordingTracOperations : ITracOperations
+        {
+            internal bool FieldsUnavailable;
+            internal int FieldRequests;
+            internal int WikiRequests;
+            internal string LastFilter;
+            internal string FieldLabel = "Reference";
+
+            public void CheckConnection(ServerDetails server) { }
+            public string[] GetWikiPages(ServerDetails server) => new[] { "Wiki" + ++WikiRequests };
+
+            public IReadOnlyDictionary<string, string[]> GetTicketAttributes(ServerDetails server)
+            {
+                var result = new Dictionary<string, string[]>();
+                foreach (string field in new[] { "component", "milestone", "severity", "type", "priority", "status", "resolution", "version" })
+                    result.Add(field, Array.Empty<string>());
+                return result;
+            }
+
+            public IReadOnlyList<TicketField> GetCustomTicketFields(ServerDetails server)
+            {
+                FieldRequests++;
+                if (FieldsUnavailable) throw new InvalidOperationException("Field metadata unavailable.");
+                return new[]
+                {
+                    new TicketField("reference", FieldLabel, "select", 1, new[] { "Beta", "Alpha" }),
+                    new TicketField("disposition", "Disposition", "radio", 2, new[] { "Keep" }),
+                    new TicketField("commentary", "Commentary", "textarea", 3)
+                };
+            }
+
+            public SortableBindingList<Ticket> QueryTickets(ServerDetails server, TicketQueryDefinition definition, Action<int> reportProgress)
+            {
+                LastFilter = definition.Filter;
+                return new SortableBindingList<Ticket> { new Ticket { Id = 10 } };
+            }
         }
 
         private static ToolStripMenuItem MenuItem(TicketView view, string text)
@@ -373,9 +658,18 @@ namespace TracExplorer.CommonTest
                                 if (control is TracExplorerControl) explorer = (TracExplorerControl)control;
                             Assert.IsNotNull(explorer);
                             var toolbar = Field<ToolStrip>(explorer, "toolStrip1");
-                            Assert.AreEqual(4, toolbar.Items.Count);
-                            Assert.IsInstanceOfType(toolbar.Items[2], typeof(ToolStripSeparator));
-                            var button = (ToolStripButton)toolbar.Items[3];
+                            Assert.AreEqual(6, toolbar.Items.Count);
+                            Assert.AreEqual("btnRefreshTree", toolbar.Items[0].Name);
+                            Assert.IsInstanceOfType(toolbar.Items[1], typeof(ToolStripSeparator));
+                            Assert.AreEqual("btnNewTracServer", toolbar.Items[2].Name);
+                            Assert.AreEqual("btnAddTicketQuery", toolbar.Items[3].Name);
+                            var tree = Field<TreeView>(explorer, "treeTrac");
+                            tree.SelectedNode = tree.Nodes[0];
+                            Assert.IsFalse(toolbar.Items[3].Enabled);
+                            tree.SelectedNode = tree.Nodes[0].Nodes[0];
+                            Assert.IsTrue(toolbar.Items[3].Enabled);
+                            Assert.IsInstanceOfType(toolbar.Items[4], typeof(ToolStripSeparator));
+                            var button = (ToolStripButton)toolbar.Items[5];
                             Assert.AreEqual(new System.Resources.ResourceManager("TracExplorer.Desktop.Resources", type.Assembly).GetString("ToolTip_SelectionSettings"), button.ToolTipText);
                             Assert.IsNotNull(button.Image);
                             bool opened = false;
@@ -973,6 +1267,16 @@ namespace TracExplorer.CommonTest
                         var message = Field<Label>(view, "lblResults");
                         var count = Field<Label>(view, "countLabel");
                         Assert.IsTrue(count.Parent.Controls.GetChildIndex(count) < count.Parent.Controls.GetChildIndex(message));
+                        var statusBand = count.Parent;
+                        int lineHeight = count.PreferredHeight;
+                        Assert.AreEqual(lineHeight, statusBand.Height);
+                        message.Text = new string('X', 300);
+                        form.Width = 460;
+                        Application.DoEvents();
+                        Assert.AreEqual(lineHeight, statusBand.Height);
+                        message.Text = "";
+                        form.Width = 900;
+                        Application.DoEvents();
                         int ticketRight = count.PointToScreen(System.Drawing.Point.Empty).X + count.Width;
                         Assert.AreEqual(string.Format(CommonResources.GetString("Status_SelectedCount"), 1, string.Format(CommonResources.GetString("Status_TicketCount"), 1, 15)), count.Text);
                         Field<ToolStripButton>(view, "clearSearchButton").PerformClick();
@@ -1064,8 +1368,7 @@ namespace TracExplorer.CommonTest
                         var reloaded = new SortableBindingList<Ticket>();
                         reloaded.Add(new Ticket { Id = 30, Summary = "needle" });
                         reloaded.Add(new Ticket { Id = 40, Description = "NEEDLE" });
-                        view.GetType().GetMethod("bgwTickets_RunWorkerCompleted", PrivateInstance).Invoke(view,
-                            new object[] { null, new RunWorkerCompletedEventArgs(reloaded, null, false) });
+                        CompleteQuery(view, Array.Empty<TicketField>(), reloaded);
                         Assert.AreEqual("needle", search.Text);
                         Assert.AreEqual(2, grid.Rows.Count);
                         Assert.AreEqual(40, ((Ticket)grid.Rows[0].DataBoundItem).Id);

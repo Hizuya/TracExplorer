@@ -58,6 +58,12 @@ namespace TracExplorer.Common
                 set { this.serverDetails = value; }
             }
 
+            protected void ClearChildren()
+            {
+                SelectParentBeforeClearing(this);
+                Nodes.Clear();
+            }
+
             public virtual void Refresh()
             { }
         }
@@ -71,6 +77,7 @@ namespace TracExplorer.Common
             private readonly TracExplorerControl owner;
             private AuthenticationAttempt attempt;
             private bool handlingFailure;
+            private Action retryRequests;
 
             public ServerNode(ServerDetails serverDetails, TracExplorerControl owner) : base(serverDetails.Server, 1, 1)
             {
@@ -101,34 +108,62 @@ namespace TracExplorer.Common
 
             public override void Refresh()
             {
+                try { RefreshQueries(); }
+                catch (Exception ex) { MessageBox.Show(owner, ex.Message); return; }
+                StartRequests(current =>
+                {
+                    nodeWikiPages.Start(current);
+                    nodeAttributes.Start(current);
+                }, true);
+            }
+
+            public void RefreshQueries()
+            {
+                nodeTickets.LoadQueries(ReadLatest());
+            }
+
+            public void RefreshWikiPages() { StartRequests(nodeWikiPages.Start); }
+            public void RefreshAttributes() { StartRequests(nodeAttributes.Start); }
+
+            private ServerDetails ReadLatest()
+            {
+                return owner.environment.Configuration.ReadLatest().Servers.Find(x => x.Server == ServerDetails.Server);
+            }
+
+            private void StartRequests(Action<AuthenticationAttempt> start, bool loadDetails = false)
+            {
                 try
                 {
-                    var latest = owner.environment.Configuration.ReadLatest().Servers.Find(x => x.Server == ServerDetails.Server) ?? ServerDetails;
-                    if (!owner.environment.PrepareRequest(owner, latest, out attempt)) { DetailsLoaded = false; return; }
-                    nodeTickets.Refresh();
-                    StartRequests();
-                    this.Text = this.ServerDetails.Server;
-                    DetailsLoaded = true;
+                    var latest = ReadLatest();
+                    if (latest == null || !owner.environment.PrepareRequest(owner, latest, out var next))
+                    {
+                        DetailsLoaded = false;
+                        return;
+                    }
+                    attempt = next;
+                    retryRequests = () => start(next);
+                    retryRequests();
+                    if (loadDetails) DetailsLoaded = true;
                 }
                 catch (Exception ex)
                 {
                     DetailsLoaded = false;
-                    MessageBox.Show(owner, ex.Message, TracExplorer.Common.CommonResources.GetString("Title_UnableToPrepareAuthentication"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(owner, ex.Message, CommonResources.GetString("Title_UnableToPrepareAuthentication"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
-            }
-            private void StartRequests()
-            {
-                nodeWikiPages.Start(attempt);
-                nodeAttributes.Start(attempt);
             }
 
             internal ITracOperations Operations { get { return owner.environment.Operations; } }
+
+            internal IReadOnlyList<TicketField> LoadCustomFields(ServerDetails server)
+            {
+                return owner.environment.LoadCustomFields(server, true);
+            }
 
             internal void RequestSucceeded(AuthenticationAttempt completed)
             {
                 try
                 {
-                    if (completed.Changed && !completed.SaveAfterSuccess())
+                    if (TreeView != null && completed.Changed && !completed.SaveAfterSuccess())
                     {
                         completed.Changed = false;
                         MessageBox.Show(owner, TracExplorer.Common.CommonResources.GetString("Message_ServerSettingsChanged"),
@@ -140,13 +175,13 @@ namespace TracExplorer.Common
 
             internal void RequestFailed(AuthenticationAttempt failed, Exception error)
             {
-                if (handlingFailure || failed != attempt) return;
+                if (TreeView == null || handlingFailure || failed != attempt) return;
                 handlingFailure = true;
                 try
                 {
                     if (owner.environment.UsesServerAuthentication && attempt.OfferRetry(owner, error))
                     {
-                        StartRequests();
+                        retryRequests();
                     }
                     else DetailsLoaded = false;
                 }
@@ -186,7 +221,7 @@ namespace TracExplorer.Common
             void bgWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
             {
                 if (queued != null) { var next = queued; queued = null; Start(next); return; }
-                this.Nodes.Clear();
+                ClearChildren();
                 if (e.Result is Exception) owner.RequestFailed(running, (Exception)e.Result);
                 else owner.RequestSucceeded(running);
 
@@ -243,10 +278,15 @@ namespace TracExplorer.Common
 
             public override void Refresh()
             {
-                List<TicketQueryDefinition> ticketQueries = ServerDetails.TicketQueries;
+                LoadQueries(ServerDetails);
+            }
 
-                this.Nodes.Clear();
-                foreach (TicketQueryDefinition ticketQuery in ticketQueries)
+            public void LoadQueries(ServerDetails latest)
+            {
+                ClearChildren();
+                if (latest == null) return;
+                ServerDetails = latest;
+                foreach (TicketQueryDefinition ticketQuery in latest.TicketQueries)
                 {
                     TicketNode node = new TicketNode(ServerDetails, ticketQuery);
                     this.Nodes.Add(node);
@@ -314,13 +354,13 @@ namespace TracExplorer.Common
                     return;
                 }
 
-                if (e.Result is IReadOnlyDictionary<string, string[]>)
+                if (e.Result is AttributesResult result)
                 {
                     owner.RequestSucceeded(running);
-                    this.Nodes.Clear();
+                    ClearChildren();
                     this.Text = Properties.Resources.Label_Attributes;
 
-                    var results = (IReadOnlyDictionary<string, string[]>)e.Result;
+                    var results = result.Standard;
                     AddAttributes(results["component"], "nodeComponents", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Component"));
                     AddAttributes(results["milestone"], "nodeMilestones", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Milestone"));
                     AddAttributes(results["severity"], "nodeSeverities", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Severity"));
@@ -329,14 +369,21 @@ namespace TracExplorer.Common
                     AddAttributes(results["status"], "nodeStatuses", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Status"));
                     AddAttributes(results["resolution"], "nodeResolutions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Resolution"));
                     AddAttributes(results["version"], "nodeVersions", TracExplorer.Common.CommonResources.GetString("TicketFieldList_Version"));
-
-
+                    foreach (TicketField field in result.Custom)
+                        if (field.IsChoice)
+                            AddAttributes(field.Options, field.Name, field.Label);
                 }
             }
 
-            private void AddAttributes(string[] values, string nodeName, string nodeText)
+            private sealed class AttributesResult
             {
-                if (values.Length > 0)
+                public IReadOnlyDictionary<string, string[]> Standard;
+                public IReadOnlyList<TicketField> Custom;
+            }
+
+            private void AddAttributes(IReadOnlyList<string> values, string nodeName, string nodeText)
+            {
+                if (values.Count > 0)
                 {
                     List<string> items = new List<string>(values);
                     items.Sort();
@@ -356,7 +403,12 @@ namespace TracExplorer.Common
             {
                 try
                 {
-                    e.Result = owner.Operations.GetTicketAttributes((ServerDetails)e.Argument);
+                    var server = (ServerDetails)e.Argument;
+                    var standard = owner.Operations.GetTicketAttributes(server);
+                    IReadOnlyList<TicketField> custom;
+                    try { custom = owner.LoadCustomFields(server); }
+                    catch (Exception) { custom = Array.Empty<TicketField>(); }
+                    e.Result = new AttributesResult { Standard = standard, Custom = custom };
                 }
                 catch (Exception ex)
                 {
@@ -371,6 +423,8 @@ namespace TracExplorer.Common
         private Dictionary<Type, TreeNodeMouseClickEventHandler> doubleClickHandlers = new Dictionary<Type, TreeNodeMouseClickEventHandler>();
         private ITracConnect _tracConnect;
         private bool ticketsRootMode;
+        private readonly ContextMenuStrip ctmWikiPages;
+        private readonly ContextMenuStrip ctmAttributes;
         private string ticketsServerName;
         public bool ServerMissing { get; private set; }
         public ServerDetails ManagedServer { get; private set; }
@@ -392,10 +446,11 @@ namespace TracExplorer.Common
         {
             TreeNode servers = treeTrac.Nodes["nodeServers"];
             if (servers == null) return;
+            SelectParentBeforeClearing(servers);
             servers.Nodes.Clear();
             foreach (ServerDetails server in root.Servers) servers.Nodes.Add(new ServerNode(server, this));
             servers.Expand();
-            SelectionChanged?.Invoke(this, EventArgs.Empty);
+            NotifySelectionChanged();
         }
 
         private void ApplyQueryChange(ServerDetails server, string oldName, TicketQueryDefinition query)
@@ -460,7 +515,14 @@ namespace TracExplorer.Common
         {
             this.environment = environment ?? throw new ArgumentNullException(nameof(environment));
             InitializeComponent();
-            treeTrac.AfterSelect += delegate { SelectionChanged?.Invoke(this, EventArgs.Empty); };
+            treeTrac.AfterSelect += delegate { NotifySelectionChanged(); };
+            AddRefreshMenuItem(ctmServers);
+            AddRefreshMenuItem(ctmTickets);
+            ctmServer.Items.Insert(1, new ToolStripSeparator());
+            ctmWikiPages = new ContextMenuStrip(components);
+            ctmAttributes = new ContextMenuStrip(components);
+            AddRefreshMenuItem(ctmWikiPages);
+            AddRefreshMenuItem(ctmAttributes);
             UpdateActionIcons();
             HandleCreated += delegate { UpdateActionIcons(); };
             DpiChangedAfterParent += delegate { UpdateActionIcons(); };
@@ -488,7 +550,6 @@ namespace TracExplorer.Common
 
             // captions
             btnServerDelete.Text = Properties.Resources.Menu_Delete;
-            btnDelTracServer.Text = btnDelTracServer.ToolTipText = CommonResources.GetString("Button_Remove");
             btnNewServer.Text = Properties.Resources.Menu_NewServer;
             btnNewTracServer.Text = btnNewTracServer.ToolTipText = CommonResources.GetString("Button_AddNewTracServer");
             btnServerRefresh.Text = btnServerRefresh.ToolTipText = Properties.Resources.Menu_Refresh;
@@ -501,16 +562,19 @@ namespace TracExplorer.Common
             int size = LucideIcons.DisplaySize(dpi);
             var imageSize = new System.Drawing.Size(size, size);
             toolStrip1.ImageScalingSize = imageSize;
-            ctmServers.ImageScalingSize = imageSize;
-            ctmServer.ImageScalingSize = imageSize;
-            ctmTickets.ImageScalingSize = imageSize;
+            var refreshIcon = LucideIcons.Get("refresh-cw", dpi);
+            foreach (var menu in new[] { ctmServers, ctmServer, ctmWikiPages, ctmTickets, ctmAttributes })
+            {
+                menu.ImageScalingSize = imageSize;
+                menu.Items[0].Image = refreshIcon;
+            }
             ctmTicket.ImageScalingSize = imageSize;
             btnNewServer.Image = btnNewTracServer.Image = LucideIcons.Get("server-plus", dpi);
-            btnServerDelete.Image = btnDelTracServer.Image = btnDelQuery.Image = LucideIcons.Get("trash-2", dpi);
-            btnServerRefresh.Image = LucideIcons.Get("refresh-cw", dpi);
+            btnServerDelete.Image = btnDelQuery.Image = LucideIcons.Get("trash-2", dpi);
+            btnRefreshTree.Image = refreshIcon;
             editToolStripMenuItem.Image = editToolStripMenuItem1.Image = LucideIcons.Get("pencil", dpi);
             btnQueryOpen.Image = LucideIcons.Get("list", dpi);
-            btnNewTicketQuery.Image = LucideIcons.Get("list-plus", dpi);
+            btnAddTicketQuery.Image = btnNewTicketQuery.Image = LucideIcons.Get("list-plus", dpi);
         }
 
         #region Public Properties
@@ -556,8 +620,6 @@ namespace TracExplorer.Common
 
         private void treeTrac_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
         {
-            btnDelTracServer.Enabled = (e.Node is ServerNode);
-
             if (e.Button == MouseButtons.Right)
             {
                 treeTrac.SelectedNode = e.Node;
@@ -565,6 +627,18 @@ namespace TracExplorer.Common
                 if (e.Node is ServerNode)
                 {
                     ctmServer.Show(treeTrac, e.X, e.Y);
+                    return;
+                }
+
+                if (e.Node is WikiPagesNode)
+                {
+                    ctmWikiPages.Show(treeTrac, e.X, e.Y);
+                    return;
+                }
+
+                if (e.Node is AttributesNode)
+                {
+                    ctmAttributes.Show(treeTrac, e.X, e.Y);
                     return;
                 }
 
@@ -606,25 +680,86 @@ namespace TracExplorer.Common
             }
         }
 
+        private void AddRefreshMenuItem(ContextMenuStrip menu)
+        {
+            if (menu.Items.Count > 0) menu.Items.Insert(0, new ToolStripSeparator());
+            menu.Items.Insert(0, new ToolStripMenuItem(Properties.Resources.Menu_Refresh, null, btnServerRefresh_Click));
+        }
+
+        private void NotifySelectionChanged()
+        {
+            btnAddTicketQuery.Enabled = FindServer(treeTrac.SelectedNode) != null;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        private static void SelectParentBeforeClearing(TreeNode parent)
+        {
+            var tree = parent.TreeView;
+            for (var node = tree?.SelectedNode?.Parent; node != null; node = node.Parent)
+            {
+                if (node != parent) continue;
+                tree.SelectedNode = parent;
+                return;
+            }
+        }
+
+        private static ServerNode FindServer(TreeNode node)
+        {
+            for (; node != null; node = node.Parent)
+                if (node is ServerNode server) return server;
+            return null;
+        }
+
         private void btnServerRefresh_Click(object sender, EventArgs e)
         {
-            ServerNode node = treeTrac.SelectedNode as ServerNode;
+            try
+            {
+                TreeNode selected = treeTrac.SelectedNode;
+                if (ticketsRootMode)
+                {
+                    var latest = environment.Configuration.ReadLatest().Servers.Find(x => x.Server == ticketsServerName);
+                    var root = (TicketsNode)treeTrac.Nodes[0];
+                    root.LoadQueries(latest);
+                    ManagedServer = latest;
+                    ServerMissing = latest == null;
+                    return;
+                }
 
-            try { RefreshServers(environment.Configuration.ReadLatest()); }
+                ServerNode server = FindServer(selected);
+                if (server == null)
+                {
+                    var latest = environment.Configuration.ReadLatest();
+                    environment.ClearCustomFields();
+                    RefreshServers(latest);
+                    return;
+                }
+
+                TreeNode section = selected;
+                while (section != server && section.Parent != server) section = section.Parent;
+                switch (section)
+                {
+                    case TicketsNode _: server.RefreshQueries(); break;
+                    case WikiPagesNode _: server.RefreshWikiPages(); break;
+                    case AttributesNode _: server.RefreshAttributes(); break;
+                    default: server.Refresh(); break;
+                }
+            }
             catch (Exception ex) { MessageBox.Show(this, ex.Message); }
         }
 
         private void btnNewTicketQuery_Click(object sender, EventArgs e)
         {
-            TicketsNode node = treeTrac.SelectedNode as TicketsNode;
+            ServerDetails server = FindServer(treeTrac.SelectedNode)?.ServerDetails;
+            if (ticketsRootMode) server = ManagedServer;
+            if (server == null) return;
 
-            AddNewTicketQueryForm form = new AddNewTicketQueryForm(this._tracConnect);
-
-            if (form.ShowDialog() == DialogResult.OK)
+            using (var form = new AddNewTicketQueryForm(this._tracConnect))
             {
-                ApplyQueryChange(node.ServerDetails, null, form.TicketDefinition);
+                if (form.ShowDialog() == DialogResult.OK)
+                    ApplyQueryChange(server, null, form.TicketDefinition);
             }
         }
+
 
         private void btnDelQuery_Click(object sender, EventArgs e)
         {

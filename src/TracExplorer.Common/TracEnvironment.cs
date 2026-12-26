@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace TracExplorer.Common
@@ -10,6 +11,36 @@ namespace TracExplorer.Common
             new XmlRpcTracOperations(), CommonRoot.DefaultStore, WindowsCredentialStore.Instance, null, true);
 
         private readonly Action<ServerDetails> checkNewServerConnection;
+        private readonly object fieldCacheLock = new object();
+        private readonly Dictionary<string, FieldCacheEntry> fieldCache =
+            new Dictionary<string, FieldCacheEntry>(StringComparer.Ordinal);
+
+        private sealed class FieldCacheEntry
+        {
+            internal IReadOnlyList<TicketField> Fields;
+        }
+
+        internal IReadOnlyList<TicketField> LoadCustomFields(ServerDetails server, bool refresh)
+        {
+            FieldCacheEntry entry;
+            lock (fieldCacheLock)
+            {
+                if (!refresh && fieldCache.TryGetValue(server.Server, out entry) && entry.Fields != null)
+                    return entry.Fields;
+                entry = new FieldCacheEntry();
+                fieldCache[server.Server] = entry;
+            }
+
+            var fields = Operations.GetCustomTicketFields(server);
+            lock (fieldCacheLock)
+                entry.Fields = fields;
+            return fields;
+        }
+
+        internal void ClearCustomFields()
+        {
+            lock (fieldCacheLock) fieldCache.Clear();
+        }
 
         public ITracOperations Operations { get; }
         public ITracConfigurationStore Configuration { get; }

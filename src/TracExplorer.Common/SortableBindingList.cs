@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Reflection;
 
 public class SortableBindingList<T> : BindingList<T>
 {
@@ -42,9 +41,8 @@ public class SortableBindingList<T> : BindingList<T>
         {
             int reverse = direction == ListSortDirection.Ascending ? 1 : -1;
 
-            PropertyInfo propertyInfo = typeof(T).GetProperty(prop.Name);
-            object value1 = propertyInfo.GetValue(t1, null);
-            object value2 = propertyInfo.GetValue(t2, null);
+            object value1 = prop.GetValue(t1);
+            object value2 = prop.GetValue(t2);
 
             IComparable comparable = value1 as IComparable;
             if (comparable != null)
