@@ -56,18 +56,16 @@ namespace TracExplorer.TSVNTrac
             // 
             // wizard1
             // 
-            this.wizard1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
-                        | System.Windows.Forms.AnchorStyles.Left)
-                        | System.Windows.Forms.AnchorStyles.Right)));
             this.wizard1.Controls.Add(this.wizardPage2);
             this.wizard1.Controls.Add(this.wizardPage1);
+            this.wizard1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.wizard1.Font = System.Drawing.SystemFonts.MessageBoxFont;
-            this.wizard1.Location = new System.Drawing.Point(0, -1);
+            this.wizard1.Location = new System.Drawing.Point(0, 0);
             this.wizard1.Name = "wizard1";
             this.wizard1.Pages.AddRange(new Gui.Wizard.WizardPage[] {
             this.wizardPage1,
             this.wizardPage2});
-            this.wizard1.Size = new System.Drawing.Size(411, 328);
+            this.wizard1.Size = new System.Drawing.Size(411, 327);
             this.wizard1.TabIndex = 1;
             this.wizard1.Load += new System.EventHandler(this.wizard1_Load);
             // 
