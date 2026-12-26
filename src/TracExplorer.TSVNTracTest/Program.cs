@@ -29,7 +29,7 @@ namespace TracExplorer.TSVNTracTest
             selection.Items.Add("related");
 
             const string originalMessage = "Sample commit message.";
-            string message = TicketSelectionWorkflow.Run(environment, server, server.TicketQueries[0], selection, originalMessage);
+            string message = TicketSelectionWorkflow.Run(environment, server, server.TicketQueries[0], selection, originalMessage, showInTaskbar: true);
             MessageBox.Show(message, "TSVNTracTest - Commit message");
         }
     }

@@ -29,7 +29,7 @@
     <value>Format:</value>
   </data>
   <data name="Label_ProviderSelectionHelp" xml:space="preserve">
-    <value>Please choose selection status which you want to be able to select in the ticket list.</value>
+    <value>Choose the options to display in the ticket list.</value>
   </data>
   <data name="Confirm_SelectQueryForInvalidParameters" xml:space="preserve">
     <value>Parameters are invalid. Open TracExplorer to select query.</value>

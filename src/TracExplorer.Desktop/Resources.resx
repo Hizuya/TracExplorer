@@ -25,8 +25,8 @@
   <data name="Title_UnableToSaveSelectionSettings" xml:space="preserve">
     <value>Unable to save selection settings</value>
   </data>
-  <data name="Label_SelectionFormatHelp" xml:space="preserve">
-    <value>Format: {0} Selection, {1} ID, {2} summary; \n for newline. Applies to newly opened lists.</value>
+  <data name="Label_SelectionFormat" xml:space="preserve">
+    <value>Format:</value>
   </data>
   <data name="Title_SelectionSettings" xml:space="preserve">
     <value>Selection settings</value>
@@ -38,7 +38,7 @@
     <value>Enter a format.</value>
   </data>
   <data name="Label_SelectionOptions" xml:space="preserve">
-    <value>Selection options (one per line):</value>
+    <value>Selection options:</value>
   </data>
   <data name="ToolTip_SelectionSettings" xml:space="preserve">
     <value>Selection settings</value>

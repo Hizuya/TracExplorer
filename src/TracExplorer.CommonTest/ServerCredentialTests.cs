@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Drawing;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -297,21 +298,18 @@ namespace TracExplorer.CommonTest
             var page = (Control)type.GetField("wizardPage1", PrivateInstance).GetValue(form);
             var url = (TextBox)type.GetField("txtServer", PrivateInstance).GetValue(form);
             var urlLabel = (Label)type.GetField("label1", PrivateInstance).GetValue(form);
-            int gap = Math.Max(6, form.Font.Height / 2);
-            int edge;
-            using (var errors = new ErrorProvider())
-                edge = Math.Max(errors.Icon.Width + gap, Math.Max(12, form.Font.Height));
+            int edge = DialogLayout.Scale(form, 12);
             Assert.IsTrue(url.Visible, "The server URL input must be visible.");
             Assert.AreEqual(edge, urlLabel.Left);
             Assert.AreEqual(edge, urlLabel.Top);
-            Assert.AreEqual(edge + Math.Max(1, form.Font.Height / 6), url.Left);
+            Assert.AreEqual(edge, url.Left);
             Assert.AreEqual(edge, page.ClientSize.Width - url.Right);
             Assert.IsTrue(url.Width > 0, "The server URL input must have a positive width.");
             var buttons = wizard.Controls.Find("pnlButtons", false)[0];
             foreach (Control button in buttons.Controls)
             {
                 if (!(button is Button)) continue;
-                Assert.IsTrue(button.Height >= button.Font.Height + 8);
+                Assert.AreEqual(new Size(DialogLayout.Scale(form, 80), DialogLayout.Scale(form, 24)), button.Size);
                 Assert.IsTrue(button.Bottom <= buttons.ClientSize.Height);
             }
         }
@@ -337,42 +335,48 @@ namespace TracExplorer.CommonTest
                         var cert = (RadioButton)typeof(AddNewServerForm).GetField("rdoAuth_ClientCert", PrivateInstance).GetValue(form);
                         var none = (RadioButton)typeof(AddNewServerForm).GetField("rdoAuth_None", PrivateInstance).GetValue(form);
                         var page = (Gui.Wizard.WizardPage)typeof(AddNewServerForm).GetField("wizardPage1", PrivateInstance).GetValue(form);
-                        var errors = (ErrorProvider)typeof(AddNewServerForm).GetField("errors", PrivateInstance).GetValue(form);
                         var selectCertificate = (Button)typeof(AddNewServerForm).GetField("selectCertificate", PrivateInstance).GetValue(form);
                         Assert.IsTrue(wizard.NextEnabled);
-                        Assert.AreEqual("", errors.GetError(url));
+                        Assert.AreEqual("", FieldValidation.GetError(url));
                         wizard.Next();
                         Assert.IsTrue(page.Visible);
-                        Assert.AreEqual(CommonResources.GetString("Validation_ServerUrlRequired"), errors.GetError(url));
+                        Assert.AreEqual(CommonResources.GetString("Validation_ServerUrlRequired"), FieldValidation.GetError(url));
 
                         url.Text = "https://example.invalid/";
                         Assert.AreEqual(AuthenticationTypes.None, form.SelectedAuthType());
-                        Assert.AreEqual("", errors.GetError(url));
+                        Assert.AreEqual("", FieldValidation.GetError(url));
                         basic.Checked = true;
                         Assert.IsTrue(wizard.NextEnabled);
                         wizard.Next();
                         Assert.IsTrue(page.Visible);
-                        Assert.AreEqual(CommonResources.GetString("Validation_UsernameRequired"), errors.GetError(user));
-                        Assert.AreEqual(CommonResources.GetString("Validation_PasswordRequired"), errors.GetError(password));
+                        Assert.AreEqual(CommonResources.GetString("Validation_UsernameRequired"), FieldValidation.GetError(user));
+                        Assert.AreEqual(CommonResources.GetString("Validation_PasswordRequired"), FieldValidation.GetError(password));
                         user.Text = "user";
                         password.Text = "password";
                         Assert.AreEqual(1, page.OnCloseFromNext(wizard));
-                        Assert.AreEqual("", errors.GetError(user));
-                        Assert.AreEqual("", errors.GetError(password));
+                        Assert.AreEqual("", FieldValidation.GetError(user));
+                        Assert.AreEqual("", FieldValidation.GetError(password));
 
                         cert.Checked = true;
                         Assert.IsFalse(password.Visible, "The password field is hidden for certificate authentication.");
                         Assert.IsTrue(wizard.NextEnabled);
                         wizard.Next();
                         Assert.IsTrue(page.Visible);
-                        Assert.AreEqual(CommonResources.GetString("Validation_CertificateRequired"), errors.GetError(selectCertificate));
+                        Assert.AreEqual(CommonResources.GetString("Validation_CertificateRequired"), FieldValidation.GetError(selectCertificate));
 
                         none.Checked = true;
-                        Assert.AreEqual("", errors.GetError(selectCertificate));
+                        Assert.AreEqual("", FieldValidation.GetError(selectCertificate));
                         url.Text = "https://user:secret@example.invalid/";
                         wizard.Next();
                         Assert.IsTrue(page.Visible);
-                        Assert.AreEqual(CommonResources.GetString("Validation_ServerUrlExtraParts"), errors.GetError(url));
+                        Assert.AreEqual(CommonResources.GetString("Validation_ServerUrlExtraParts"), FieldValidation.GetError(url));
+                        url.Text = "https://example.invalid/trac/login/xmlrpc";
+                        wizard.Next();
+                        Assert.IsTrue(page.Visible, "An XML-RPC endpoint must not reach the connection check.");
+                        Assert.AreEqual(CommonResources.GetString("Message_ServerUrlPath"), FieldValidation.GetError(url));
+                        var icon = page.Controls.OfType<PictureBox>().Single(control => control.Visible);
+                        Assert.AreEqual(url.Right, icon.Left + icon.Width / 2);
+                        Assert.AreEqual(url.Top, icon.Top + icon.Height / 2);
                         form.Close();
                     }
                     using (var form = new AddNewServerForm(new ServerDetails("https://example.invalid/", "existing", "saved")))

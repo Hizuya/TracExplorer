@@ -44,20 +44,17 @@ namespace Gui.Wizard
 		}
 
         // Used by the server dialog after its system font and DPI scaling are applied.
-        internal void SizeNavigationButtons()
+        public void SizeNavigationButtons()
         {
-            int gap = Math.Max(8, Font.Height / 2);
-            int edge = GetDialogEdge(Font);
-            Size size = GetNavigationButtonSize(Font, btnBack, btnNext, btnCancel);
-            int height = size.Height;
-            int width = size.Width;
+            int edge = TracExplorer.Common.DialogLayout.Scale(this, 12);
+            int width = TracExplorer.Common.DialogLayout.Scale(this, 80);
+            int height = TracExplorer.Common.DialogLayout.Scale(this, 24);
             pnlButtons.Height = height + edge * 2 + 2;
             int right = pnlButtons.ClientSize.Width - edge;
             foreach (Button button in new[] { btnCancel, btnNext, btnBack })
             {
-                button.Size = new Size(width, height);
-                button.Location = new Point(right - width, edge + 2);
-                right = button.Left - gap;
+                button.SetBounds(right - width, edge + 2, width, height);
+                right = button.Left - TracExplorer.Common.DialogLayout.Scale(this, button == btnCancel ? 8 : 2);
             }
         }
 

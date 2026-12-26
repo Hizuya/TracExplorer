@@ -62,7 +62,7 @@ namespace TracExplorer.TSVNTrac
                         | System.Windows.Forms.AnchorStyles.Right)));
             this.wizard1.Controls.Add(this.wizardPage2);
             this.wizard1.Controls.Add(this.wizardPage1);
-            this.wizard1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.wizard1.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.wizard1.Location = new System.Drawing.Point(0, -1);
             this.wizard1.Name = "wizard1";
             this.wizard1.Pages.AddRange(new Gui.Wizard.WizardPage[] {
@@ -120,7 +120,7 @@ namespace TracExplorer.TSVNTrac
             this.lstSelectionStatus.Name = "lstSelectionStatus";
             this.lstSelectionStatus.Size = new System.Drawing.Size(387, 180);
             this.lstSelectionStatus.TabIndex = 3;
-            this.lstSelectionStatus.SelectedValueChanged += new System.EventHandler(this.lstSelectionStatus_SelectedValueChanged);
+
             // 
             // label4
             // 
@@ -168,6 +168,7 @@ namespace TracExplorer.TSVNTrac
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.Font = System.Drawing.SystemFonts.MessageBoxFont;
             this.ClientSize = new System.Drawing.Size(411, 327);
             this.Controls.Add(this.wizard1);
 

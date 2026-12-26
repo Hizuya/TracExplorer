@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -10,6 +10,8 @@ namespace TracExplorer.TSVNTrac
     {
         private string _parameters;
         private readonly ErrorProvider errors;
+        private readonly Label formatNote;
+        private bool updatingChecks;
 
         public string Parameters
         {
@@ -31,26 +33,38 @@ namespace TracExplorer.TSVNTrac
 
             tracExplorerControl.TracConnect = tracConnect;
             errors = new ErrorProvider(components) { ContainerControl = this, BlinkStyle = ErrorBlinkStyle.NeverBlink };
-            errors.SetIconAlignment(tracExplorerControl, ErrorIconAlignment.MiddleLeft);
-            errors.SetIconAlignment(lstSelectionStatus, ErrorIconAlignment.MiddleLeft);
+            formatNote = DialogLayout.CreateNote(CommonResources.GetString("Note_SelectionFormat"));
+            wizardPage2.Controls.Add(formatNote);
+            foreach (Control control in wizardPage2.Controls)
+                control.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            lstSelectionStatus.IntegralHeight = false;
+            label4.AutoSize = true;
+            chkSelectAll.TabIndex = 0;
+            lstSelectionStatus.TabIndex = 1;
+            textFormat.TabIndex = 2;
+            chkSelectAll.BringToFront();
             wizardPage1.CloseFromNext += wizardPage1_CloseFromNext;
+            wizardPage1.ShowFromBack += delegate { UpdateNavigation(); };
+            wizardPage2.ShowFromNext += delegate { LayoutSelectionPage(); UpdateNavigation(); };
+            wizardPage1.SizeChanged += delegate { LayoutQueryPage(); };
+            wizardPage2.SizeChanged += delegate { LayoutSelectionPage(); };
+            tracExplorerControl.SelectionChanged += delegate { UpdateNavigation(); };
+            lstSelectionStatus.ItemCheck += SelectionItemCheck;
+            textFormat.TextChanged += delegate
+            {
+                if (FieldValidation.GetError(textFormat).Length != 0)
+                    FieldValidation.SetError(errors, textFormat, FormatError());
+            };
         }
 
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             WindowPlacement.Restore(this, UiSettingsPaths.ServerListWindowPath);
-            int gap = Math.Max(6, Font.Height / 2);
-            int left = errors.Icon.Width + gap;
-            foreach (Control field in new Control[] { tracExplorerControl, lstSelectionStatus })
-                field.SetBounds(left, field.Top, field.Right - left, field.Height);
-            label1.Left = left;
-            label4.SetBounds(left, label4.Top, label4.Right - left, label4.Height);
-            textFormat.SetBounds(left, textFormat.Top, wizardPage2.ClientSize.Width - left * 2, textFormat.Height);
-            textFormat.Anchor |= AnchorStyles.Right;
-            lblFormat.Location = new Point(left, textFormat.Top - lblFormat.Height - gap);
-            chkSelectAll.Top = lblFormat.Top - chkSelectAll.Height - gap;
-            lstSelectionStatus.Height = chkSelectAll.Top - gap - lstSelectionStatus.Top;
+            wizard1.SizeNavigationButtons();
+            LayoutQueryPage();
+            LayoutSelectionPage();
+            UpdateNavigation();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -59,55 +73,88 @@ namespace TracExplorer.TSVNTrac
             if (!e.Cancel) WindowPlacement.Save(this, UiSettingsPaths.ServerListWindowPath);
         }
 
-        private void chkSelectAll_CheckedChanged(object sender, EventArgs e)
+        private void LayoutQueryPage()
         {
-            if (chkSelectAll.CheckState == CheckState.Checked)
-            {
-                for (int i = 0; i < lstSelectionStatus.Items.Count; i++)
-                {
-                    lstSelectionStatus.SetItemChecked(i, true);
-                }
-            }
-            else if (chkSelectAll.CheckState == CheckState.Unchecked)
-            {
-                for (int i = 0; i < lstSelectionStatus.Items.Count; i++)
-                {
-                    lstSelectionStatus.SetItemChecked(i, false);
-                }
-            }
+            int edge = DialogLayout.Scale(this, 12);
+            int gap = DialogLayout.Scale(this, 8);
+            label1.Location = new Point(edge, edge);
+            label1.MaximumSize = new Size(Math.Max(1, wizardPage1.ClientSize.Width - edge * 2), 0);
+            int top = label1.Bottom + gap;
+            tracExplorerControl.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            tracExplorerControl.SetBounds(0, top, wizardPage1.ClientSize.Width,
+                Math.Max(0, wizardPage1.ClientSize.Height - top));
         }
 
-        private void lstSelectionStatus_SelectedValueChanged(object sender, EventArgs e)
+        private void LayoutSelectionPage()
         {
-            int count = 0;
+            if (formatNote == null) return;
+            int edge = DialogLayout.Scale(this, 12);
+            int gap = DialogLayout.Scale(this, 8);
+            int right = wizardPage2.ClientSize.Width - edge;
+            int width = Math.Max(1, right - edge);
+            label4.MaximumSize = new Size(width, 0);
+            label4.Location = new Point(edge, edge);
+            chkSelectAll.Location = new Point(edge, label4.Bottom + gap);
+            int listTop = chkSelectAll.Bottom + DialogLayout.Scale(this, 4);
+            lblFormat.Location = new Point(edge, 0);
+            int formatRowHeight = DialogLayout.PlaceNote(lblFormat, formatNote, right);
+            // The button row starts below the panel border and its top padding.
+            int buttonInset = edge + 2;
+            int formatTop = wizardPage2.ClientSize.Height - (gap * 2 - buttonInset) - textFormat.Height;
+            int labelTop = formatTop - gap - formatRowHeight;
+            lblFormat.Top = labelTop;
+            formatNote.Top += labelTop;
+            textFormat.SetBounds(edge, formatTop, width, textFormat.Height);
+            lstSelectionStatus.SetBounds(edge, listTop, width, Math.Max(0, labelTop - gap * 2 - listTop));
+        }
 
-            for (int i = 0; i < lstSelectionStatus.Items.Count; i++)
+        private void UpdateNavigation(int? checkedCount = null)
+        {
+            if (wizard1.Page == wizardPage1)
+                wizard1.NextEnabled = tracExplorerControl.SelectedTicketQuery != null;
+            else if (wizard1.Page == wizardPage2)
+                wizard1.NextEnabled = (checkedCount ?? lstSelectionStatus.CheckedItems.Count) != 0;
+        }
+
+        private void chkSelectAll_CheckedChanged(object sender, EventArgs e)
+        {
+            if (updatingChecks) return;
+            bool check = chkSelectAll.CheckState != CheckState.Unchecked;
+            updatingChecks = true;
+            try
             {
-                if (lstSelectionStatus.GetItemChecked(i))
-                {
-                    count++;
-                }
+                for (int i = 0; i < lstSelectionStatus.Items.Count; i++)
+                    lstSelectionStatus.SetItemChecked(i, check);
+                chkSelectAll.CheckState = check ? CheckState.Checked : CheckState.Unchecked;
             }
-            if (count == 0)
+            finally { updatingChecks = false; }
+            UpdateNavigation();
+        }
+
+        private void SelectionItemCheck(object sender, ItemCheckEventArgs e)
+        {
+            if (updatingChecks) return;
+            int count = lstSelectionStatus.CheckedItems.Count;
+            if (e.CurrentValue == CheckState.Checked) count--;
+            if (e.NewValue == CheckState.Checked) count++;
+            updatingChecks = true;
+            try
             {
-                chkSelectAll.CheckState = CheckState.Unchecked;
+                chkSelectAll.CheckState = count == 0 ? CheckState.Unchecked :
+                    count == lstSelectionStatus.Items.Count ? CheckState.Checked : CheckState.Indeterminate;
             }
-            else if (count == lstSelectionStatus.Items.Count)
-            {
-                chkSelectAll.CheckState = CheckState.Checked;
-            }
-            else
-            {
-                chkSelectAll.CheckState = CheckState.Indeterminate;
-            }
+            finally { updatingChecks = false; }
+            UpdateNavigation(count);
+        }
+
+        private string FormatError()
+        {
+            return DialogLayout.FormatError(textFormat.Text, CommonResources.GetString("Validation_FormatRequired"));
         }
 
         private void wizardPage1_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
         {
             TicketQueryArgs selectedQuery = tracExplorerControl.SelectedTicketQuery;
-            FieldValidation.SetError(errors, tracExplorerControl, label1,
-                selectedQuery == null ? Resources.Label_PleaseSelectTicketQuery : "",
-                selectedQuery == null ? "" : Resources.Label_PleaseSelectTicketQuery);
             if (selectedQuery == null)
             {
                 e.Page = wizardPage1;
@@ -120,17 +167,17 @@ namespace TracExplorer.TSVNTrac
 
         private void wizardPage2_CloseFromNext(object sender, Gui.Wizard.PageEventArgs e)
         {
-            bool missingSelections = lstSelectionStatus.CheckedItems.Count == 0;
-            bool missingFormat = String.IsNullOrWhiteSpace(textFormat.Text);
-            FieldValidation.SetError(errors, lstSelectionStatus, label4,
-                missingSelections ? CommonResources.GetString("Validation_SelectionRequired") : "",
-                missingSelections ? "" : Resources.Label_ProviderSelectionHelp);
-            FieldValidation.SetError(errors, textFormat, lblFormat,
-                missingFormat ? CommonResources.GetString("Validation_FormatRequired") : "", Resources.Label_Format);
-            if (missingSelections || missingFormat)
+            if (lstSelectionStatus.CheckedItems.Count == 0)
             {
                 e.Page = wizardPage2;
-                (missingSelections ? (Control)lstSelectionStatus : textFormat).Select();
+                return;
+            }
+            string formatError = FormatError();
+            FieldValidation.SetError(errors, textFormat, formatError);
+            if (formatError.Length != 0)
+            {
+                e.Page = wizardPage2;
+                textFormat.Select();
                 return;
             }
 

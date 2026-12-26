@@ -128,10 +128,6 @@ namespace TracExplorer.Common
                 
             Uri uriServer= new Uri(tempServer);
 
-            if (uriServer.LocalPath.Contains("login/xmlrpc")) //TODO: Put in resource file...
-            {
-                MessageBox.Show(TracExplorer.Common.CommonResources.GetString("Message_ServerUrlPath"));
-            }
             _server.Server = uriServer.ToString();
             _server.RequiredAuthentication = SelectedAuthType();
             if (_server.RequiredAuthentication == AuthenticationTypes.ClientCertAuthentication)
@@ -197,24 +193,19 @@ namespace TracExplorer.Common
             if (errors == null) return;
 
             ShowAuthenticationErrors(
-                rdoAuth_Basic.Checked && String.IsNullOrWhiteSpace(txtUsername.Text) ? errors.GetError(txtUsername) : "",
-                rdoAuth_Basic.Checked && txtPassword.Text.Length == 0 ? errors.GetError(txtPassword) : "",
-                certMode && selectedCertificate == null ? errors.GetError(selectCertificate) : "");
-            if (errors.GetError(txtServer).Length != 0)
-                FieldValidation.SetError(errors, txtServer, label1, ServerUrlError(), CommonResources.GetString("Label_TracURL"));
+                rdoAuth_Basic.Checked && String.IsNullOrWhiteSpace(txtUsername.Text) ? FieldValidation.GetError(txtUsername) : "",
+                rdoAuth_Basic.Checked && txtPassword.Text.Length == 0 ? FieldValidation.GetError(txtPassword) : "",
+                certMode && selectedCertificate == null ? FieldValidation.GetError(selectCertificate) : "");
+            if (FieldValidation.GetError(txtServer).Length != 0)
+                FieldValidation.SetError(errors, txtServer, ServerUrlError());
         }
 
         private void ShowAuthenticationErrors(string username, string password, string certificate)
         {
-            FieldValidation.SetError(errors, txtUsername, label2, username, CommonResources.GetString("Label_Username"));
-            FieldValidation.SetError(errors, txtPassword, label3, password, CommonResources.GetString("Label_Password"));
-            if (rdoAuth_ClientCert.Checked)
-                FieldValidation.SetError(errors, selectCertificate, label2, certificate, CommonResources.GetString("Label_Certificate"));
-            else
-            {
-                errors.SetError(selectCertificate, "");
-                selectCertificate.AccessibleDescription = "";
-            }
+            label2.Text = CommonResources.GetString(rdoAuth_ClientCert.Checked ? "Label_Certificate" : "Label_Username");
+            FieldValidation.SetError(errors, txtUsername, username);
+            FieldValidation.SetError(errors, txtPassword, password);
+            FieldValidation.SetError(errors, selectCertificate, certificate);
         }
 
         private string ServerUrlError()
@@ -228,6 +219,8 @@ namespace TracExplorer.Common
                 return CommonResources.GetString("Validation_ServerUrlInvalid");
             if (uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0)
                 return CommonResources.GetString("Validation_ServerUrlExtraParts");
+            if (uri.LocalPath.IndexOf("login/xmlrpc", StringComparison.OrdinalIgnoreCase) >= 0)
+                return CommonResources.GetString("Message_ServerUrlPath");
             return "";
         }
 
@@ -242,7 +235,7 @@ namespace TracExplorer.Common
             bool missingUsername = rdoAuth_Basic.Checked && String.IsNullOrWhiteSpace(txtUsername.Text);
             bool missingPassword = rdoAuth_Basic.Checked && txtPassword.Text.Length == 0;
             bool missingCertificate = rdoAuth_ClientCert.Checked && selectedCertificate == null;
-            FieldValidation.SetError(errors, txtServer, label1, urlError, CommonResources.GetString("Label_TracURL"));
+            FieldValidation.SetError(errors, txtServer, urlError);
             ShowAuthenticationErrors(
                 missingUsername ? CommonResources.GetString("Validation_UsernameRequired") : "",
                 missingPassword ? CommonResources.GetString("Validation_PasswordRequired") : "",
@@ -252,7 +245,7 @@ namespace TracExplorer.Common
             e.Page = wizardPage1;
             foreach (Control field in new Control[] { txtServer, txtUsername, txtPassword, selectCertificate })
             {
-                if (errors.GetError(field).Length == 0) continue;
+                if (FieldValidation.GetError(field).Length == 0) continue;
                 field.Select();
                 break;
             }
@@ -327,9 +320,9 @@ namespace TracExplorer.Common
 
         private void LayoutForSystemFont()
         {
-            int gap = Math.Max(6, Font.Height / 2);
-            int edge = Gui.Wizard.Wizard.GetDialogEdge(Font);
-            int inputLeft = edge + Math.Max(1, Font.Height / 6);
+            int gap = DialogLayout.Scale(this, 8);
+            int edge = DialogLayout.Scale(this, 12);
+            int inputLeft = edge;
             wizard1.SizeNavigationButtons();
 
             label1.Location = new Point(edge, edge);
@@ -344,11 +337,12 @@ namespace TracExplorer.Common
             rdoAuth_ClientCert.Top = rdoAuth_Basic.Bottom + gap;
             grpBoxAuth.Top = rdoAuth_ClientCert.Bottom + gap * 2;
 
-            label2.Top = Font.Height + gap;
+            label2.Location = new Point(edge, Font.Height + edge);
+            label3.Left = edge;
             txtUsername.SetBounds(inputLeft, label2.Bottom + gap, grpBoxAuth.ClientSize.Width - edge - inputLeft, txtUsername.Height);
             label3.Top = txtUsername.Bottom + gap * 2;
             txtPassword.SetBounds(inputLeft, label3.Bottom + gap, txtUsername.Width, txtPassword.Height);
-            grpBoxAuth.Height = txtPassword.Bottom + gap * 2;
+            grpBoxAuth.Height = txtPassword.Bottom + edge;
             selectCertificate.Size = new Size(Math.Max(selectCertificate.PreferredSize.Width + gap, Font.Height * 5), Math.Max(txtUsername.Height, Font.Height + 8));
             selectCertificate.Location = new Point(grpBoxAuth.ClientSize.Width - selectCertificate.Width - edge, txtUsername.Top);
             certificateName.SetBounds(txtUsername.Left, txtUsername.Top, selectCertificate.Left - txtUsername.Left - gap, txtUsername.Height);
@@ -368,10 +362,12 @@ namespace TracExplorer.Common
             chkSelectAll.Top = wizardPage3.ClientSize.Height - chkSelectAll.Height - edge;
             lstTicketQueries.Height = Math.Max(Font.Height * 4, chkSelectAll.Top - gap - lstTicketQueries.Top);
 
-            lblStatus.Location = new Point(edge, edge);
-            lblError.SetBounds(edge, lblStatus.Bottom + gap, wizardPage2.ClientSize.Width - edge * 2,
-                wizardPage2.ClientSize.Height - lblStatus.Bottom - gap - edge);
-            pictureBox1.Location = new Point(edge, lblStatus.Bottom + gap);
+            int connectionGap = Math.Max(6, Font.Height / 2);
+            int connectionEdge = Gui.Wizard.Wizard.GetDialogEdge(Font);
+            lblStatus.Location = new Point(connectionEdge, connectionEdge);
+            lblError.SetBounds(connectionEdge, lblStatus.Bottom + connectionGap, wizardPage2.ClientSize.Width - connectionEdge * 2,
+                wizardPage2.ClientSize.Height - lblStatus.Bottom - connectionGap - connectionEdge);
+            pictureBox1.Location = new Point(connectionEdge, lblStatus.Bottom + connectionGap);
         }
 
         private void AddNewServerForm_Load(object sender, EventArgs e)
@@ -379,9 +375,8 @@ namespace TracExplorer.Common
             LayoutForSystemFont();
             Shown += delegate
             {
-                int edge = Gui.Wizard.Wizard.GetDialogEdge(Font);
-                int inputLeft = edge + Math.Max(1, Font.Height / 6);
-                txtServer.SetBounds(inputLeft, txtServer.Top, wizardPage1.ClientSize.Width - edge - inputLeft, txtServer.Height);
+                int edge = DialogLayout.Scale(this, 12);
+                txtServer.SetBounds(edge, txtServer.Top, wizardPage1.ClientSize.Width - edge * 2, txtServer.Height);
             };
             if (_server != null) 
             {

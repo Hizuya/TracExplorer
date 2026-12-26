@@ -191,13 +191,14 @@ namespace TracExplorer.Desktop
             if (buttonPanel == null)
                 return;
 
-            int gap = Math.Max(8, Font.Height / 2);
-            buttonPanel.Padding = new Padding(0, gap + 2, gap, gap);
+            int edge = DialogLayout.Scale(this, 12);
+            int gap = DialogLayout.Scale(this, 8);
+            buttonPanel.Padding = new Padding(0, edge + 2, edge, edge);
             copy.AutoSize = false;
             copy.FlatStyle = FlatStyle.System;
             copy.Margin = new Padding(gap, 0, 0, 0);
             copy.MinimumSize = Size.Empty;
-            copy.Size = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
+            copy.Size = DialogLayout.ButtonSize(this);
         }
 
         private void CopySelected(object sender, EventArgs e)
@@ -256,7 +257,8 @@ namespace TracExplorer.Desktop
         private readonly TextBox format;
         private readonly Label itemsLabel;
         private readonly Label formatLabel;
-        private readonly Label formatErrorLabel;
+        private readonly Label itemsNote;
+        private readonly Label formatNote;
         private readonly Button ok;
         private readonly Button cancel;
         private readonly ErrorProvider errorProvider;
@@ -280,17 +282,26 @@ namespace TracExplorer.Desktop
             items = new TextBox { Multiline = true, ScrollBars = ScrollBars.Vertical,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Lines = current.Items.ToArray(), AcceptsReturn = true };
-            formatLabel = new Label { Text = Resources.Label_SelectionFormatHelp, AutoSize = true };
+            formatLabel = new Label { Text = Resources.Label_SelectionFormat, AutoSize = true };
             format = new TextBox { Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, Text = current.Format };
-            formatErrorLabel = new Label { AutoSize = true };
+            itemsNote = DialogLayout.CreateNote(CommonResources.GetString("Note_SelectionOptions"));
+            formatNote = DialogLayout.CreateNote(CommonResources.GetString("Note_SelectionFormat"));
             ok = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Confirm"), FlatStyle = FlatStyle.System, Anchor = AnchorStyles.Top | AnchorStyles.Right };
             cancel = new Button { Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right };
             errorProvider = new ErrorProvider { ContainerControl = this, BlinkStyle = ErrorBlinkStyle.NeverBlink };
-            errorProvider.SetIconAlignment(items, ErrorIconAlignment.MiddleLeft);
-            errorProvider.SetIconAlignment(format, ErrorIconAlignment.MiddleLeft);
+            items.TextChanged += delegate
+            {
+                if (FieldValidation.GetError(items).Length != 0)
+                    FieldValidation.SetError(errorProvider, items, ReadOptions(out _));
+            };
+            format.TextChanged += delegate
+            {
+                if (FieldValidation.GetError(format).Length != 0)
+                    FieldValidation.SetError(errorProvider, format, FormatError());
+            };
             ok.Click += SaveSettings;
-            Controls.AddRange(new Control[] { itemsLabel, items, formatLabel, format, formatErrorLabel, ok, cancel });
+            Controls.AddRange(new Control[] { itemsLabel, itemsNote, items, formatLabel, formatNote, format, ok, cancel });
             AcceptButton = ok;
             CancelButton = cancel;
         }
@@ -298,25 +309,21 @@ namespace TracExplorer.Desktop
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            int gap = Math.Max(6, Font.Height / 2);
-            int edge = Math.Max(errorProvider.Icon.Width + gap, Math.Max(12, Font.Height));
-            int inputLeft = edge + Math.Max(1, Font.Height / 6);
-            int buttonGap = Math.Max(8, Font.Height / 2);
-            Size buttonSize = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
-            int labelWidth = ClientSize.Width - edge * 2;
+            int gap = DialogLayout.Scale(this, 8);
+            int edge = DialogLayout.Scale(this, 12);
+            Size buttonSize = DialogLayout.ButtonSize(this);
+            int right = ClientSize.Width - edge;
 
             SuspendLayout();
             itemsLabel.Location = new Point(edge, edge);
-            items.Location = new Point(inputLeft, itemsLabel.Bottom + gap);
-            items.Size = new Size(ClientSize.Width - edge - inputLeft, Math.Max(70, Font.Height * 4));
+            items.Location = new Point(edge, DialogLayout.PlaceNote(itemsLabel, itemsNote, right) + gap);
+            items.Size = new Size(right - edge, Math.Max(DialogLayout.Scale(this, 70), Font.Height * 4));
             formatLabel.Location = new Point(edge, items.Bottom + gap * 2);
-            formatLabel.MaximumSize = new Size(labelWidth, 0);
-            format.Location = new Point(inputLeft, formatLabel.Bottom + gap);
+            format.Location = new Point(edge, DialogLayout.PlaceNote(formatLabel, formatNote, right) + gap);
             format.Width = items.Width;
             ok.Size = cancel.Size = buttonSize;
-            formatErrorLabel.Location = new Point(inputLeft, format.Bottom + gap);
-            cancel.Location = new Point(ClientSize.Width - edge - buttonSize.Width, formatErrorLabel.Top + Font.Height + gap);
-            ok.Location = new Point(cancel.Left - buttonGap - buttonSize.Width, cancel.Top);
+            cancel.Location = new Point(right - buttonSize.Width, format.Bottom + gap * 2);
+            ok.Location = new Point(cancel.Left - gap - buttonSize.Width, cancel.Top);
             ClientSize = new Size(ClientSize.Width, cancel.Bottom + edge);
             ResumeLayout(false);
         }
@@ -328,36 +335,38 @@ namespace TracExplorer.Desktop
             base.Dispose(disposing);
         }
 
-        private void SaveSettings(object sender, EventArgs e)
+        private string FormatError()
         {
-            var result = new DesktopSettings { Format = format.Text, Items = new List<string>() };
+            return DialogLayout.FormatError(format.Text, Resources.Validation_FormatRequired);
+        }
+
+        private string ReadOptions(out List<string> options)
+        {
+            options = new List<string>();
             bool duplicate = false;
             foreach (string line in items.Lines)
             {
                 string item = line.Trim();
                 if (item.Length == 0) continue;
-                if (result.Items.Contains(item)) duplicate = true;
-                else result.Items.Add(item);
+                if (options.Contains(item)) duplicate = true;
+                else options.Add(item);
             }
-            bool missingItems = result.Items.Count == 0;
-            bool missingFormat = string.IsNullOrWhiteSpace(result.Format);
-            TracExplorer.Common.FieldValidation.SetError(errorProvider, items, itemsLabel,
-                missingItems ? Resources.Validation_SelectionOptionRequired : "", Resources.Label_SelectionOptions);
-            TracExplorer.Common.FieldValidation.SetError(errorProvider, format, formatErrorLabel,
-                missingFormat ? Resources.Validation_FormatRequired : "");
-            if (missingItems || missingFormat)
+            if (options.Count == 0) return Resources.Validation_SelectionOptionRequired;
+            return duplicate ? Resources.Message_DuplicateSelectionOptions : "";
+        }
+
+        private void SaveSettings(object sender, EventArgs e)
+        {
+            string itemsError = ReadOptions(out var options);
+            string formatError = FormatError();
+            FieldValidation.SetError(errorProvider, items, itemsError);
+            FieldValidation.SetError(errorProvider, format, formatError);
+            if (itemsError.Length != 0 || formatError.Length != 0)
             {
-                (missingItems ? items : format).Select();
+                (itemsError.Length != 0 ? items : format).Select();
                 return;
             }
-            if (duplicate)
-            {
-                MessageBox.Show(this, Resources.Message_DuplicateSelectionOptions);
-                return;
-            }
-            try { string.Format(result.Format.Replace("\\n", "\n"), "fixes", 123, "Summary"); }
-            catch (FormatException ex) { MessageBox.Show(this, ex.Message, Resources.Title_InvalidFormat); return; }
-            Settings = result;
+            Settings = new DesktopSettings { Format = format.Text, Items = options };
             DialogResult = DialogResult.OK;
         }
     }

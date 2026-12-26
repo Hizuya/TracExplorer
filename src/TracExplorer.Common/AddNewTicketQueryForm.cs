@@ -1,4 +1,4 @@
-﻿#region GPL Licence
+#region GPL Licence
 /**********************************************************************
  TracExplorer - Trac Integration for Visual Studio and TortoiseSvn
  Copyright (C) 2008 Mladen Mihajlovic
@@ -88,12 +88,11 @@ namespace TracExplorer.Common
 
         private void LayoutForSystemFont()
         {
-            int gap = Math.Max(6, Font.Height / 2);
-            int edge = Math.Max(errorProvider1.Icon.Width + gap, Math.Max(12, Font.Height));
-            int buttonGap = Math.Max(8, Font.Height / 2);
-            // GDI+ label text starts slightly inside the label's bounds.
-            int inputLeft = edge + Math.Max(1, Font.Height / 6);
-            Size buttonSize = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
+            int gap = DialogLayout.Scale(this, 8);
+            int edge = DialogLayout.Scale(this, 12);
+            int buttonGap = gap;
+            int inputLeft = edge;
+            Size buttonSize = DialogLayout.ButtonSize(this);
 
             SuspendLayout();
             label1.Location = new Point(edge, edge);
@@ -104,8 +103,8 @@ namespace TracExplorer.Common
             txtFilter.Location = new Point(inputLeft, Math.Max(label2.Bottom, lnkFilterHelp.Bottom) + gap);
             txtFilter.Width = txtName.Width;
             errorProvider1.BlinkStyle = ErrorBlinkStyle.NeverBlink;
-            errorProvider1.SetIconAlignment(txtName, ErrorIconAlignment.MiddleLeft);
-            errorProvider1.SetIconAlignment(txtFilter, ErrorIconAlignment.MiddleLeft);
+            txtName.TextChanged += delegate { ClearCorrectedError(txtName); };
+            txtFilter.TextChanged += delegate { ClearCorrectedError(txtFilter); };
 
             btnOk.FlatStyle = btnCancel.FlatStyle = FlatStyle.System;
             btnOk.Size = btnCancel.Size = buttonSize;
@@ -147,14 +146,19 @@ namespace TracExplorer.Common
             this.DialogResult = DialogResult.OK;
         }
 
+        private void ClearCorrectedError(TextBox field)
+        {
+            if (!String.IsNullOrWhiteSpace(field.Text)) FieldValidation.SetError(errorProvider1, field, "");
+        }
+
         private bool IsValid()
         {
             bool missingName = String.IsNullOrWhiteSpace(txtName.Text);
             bool missingFilter = String.IsNullOrWhiteSpace(txtFilter.Text);
-            FieldValidation.SetError(errorProvider1, txtName, label1,
-                missingName ? CommonResources.GetString("Validation_InvalidQueryName") : "", CommonResources.GetString("Label_QueryName"));
-            FieldValidation.SetError(errorProvider1, txtFilter, label2,
-                missingFilter ? CommonResources.GetString("Validation_InvalidQueryFilter") : "", CommonResources.GetString("Label_QueryFilter"));
+            FieldValidation.SetError(errorProvider1, txtName,
+                missingName ? CommonResources.GetString("Validation_InvalidQueryName") : "");
+            FieldValidation.SetError(errorProvider1, txtFilter,
+                missingFilter ? CommonResources.GetString("Validation_InvalidQueryFilter") : "");
             if (missingName || missingFilter)
                 (missingName ? txtName : txtFilter).Select();
             return !missingName && !missingFilter;

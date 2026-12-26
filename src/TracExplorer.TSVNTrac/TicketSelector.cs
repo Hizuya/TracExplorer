@@ -77,9 +77,10 @@ namespace TracExplorer.TSVNTrac
             if (okButton == null || cancelButton == null || buttonPanel == null)
                 return;
 
-            int gap = Math.Max(8, Font.Height / 2);
-            Size size = Gui.Wizard.Wizard.GetNavigationButtonSize(Font);
-            buttonPanel.Padding = new Padding(0, gap + 2, gap, gap);
+            int gap = DialogLayout.Scale(this, 8);
+            int edge = DialogLayout.Scale(this, 12);
+            Size size = DialogLayout.ButtonSize(this);
+            buttonPanel.Padding = new Padding(0, edge + 2, edge, edge);
             foreach (Button button in new[] { cancelButton, okButton })
             {
                 button.AutoSize = false;

@@ -317,19 +317,18 @@ namespace TracExplorer.CommonTest
                     {
                         var items = (TextBox)type.GetField("items", PrivateInstance).GetValue(dialog);
                         var format = (TextBox)type.GetField("format", PrivateInstance).GetValue(dialog);
-                        var errors = (ErrorProvider)type.GetField("errorProvider", PrivateInstance).GetValue(dialog);
                         items.Text = "  \r\n";
                         format.Text = "  ";
                         type.GetMethod("SaveSettings", PrivateInstance).Invoke(dialog, new object[] { dialog, EventArgs.Empty });
-                        Assert.AreNotEqual("", errors.GetError(items));
-                        Assert.AreNotEqual("", errors.GetError(format));
+                        Assert.AreNotEqual("", FieldValidation.GetError(items));
+                        Assert.AreNotEqual("", FieldValidation.GetError(format));
                         Assert.AreNotEqual(DialogResult.OK, dialog.DialogResult);
 
                         items.Text = "fixes\r\nrefs";
                         format.Text = "{0} #{1}\\n";
                         type.GetMethod("SaveSettings", PrivateInstance).Invoke(dialog, new object[] { dialog, EventArgs.Empty });
-                        Assert.AreEqual("", errors.GetError(items));
-                        Assert.AreEqual("", errors.GetError(format));
+                        Assert.AreEqual("", FieldValidation.GetError(items));
+                        Assert.AreEqual("", FieldValidation.GetError(format));
                         var saved = (TracExplorer.Desktop.DesktopSettings)type.GetProperty("Settings").GetValue(dialog, null);
                         Assert.AreEqual(DialogResult.OK, dialog.DialogResult);
                         CollectionAssert.AreEqual(new[] { "fixes", "refs" }, saved.Items);
@@ -686,7 +685,6 @@ namespace TracExplorer.CommonTest
                         {
                             var wizard = Field<Gui.Wizard.Wizard>(form, "wizard1");
                             var next = wizard.Controls.Find("btnNext", true);
-                            var errors = Field<ErrorProvider>(form, "errors");
                             var explorer = Field<TracExplorerControl>(form, "tracExplorerControl");
                             var tree = Field<TreeView>(explorer, "treeTrac");
                             var items = Field<CheckedListBox>(form, "lstSelectionStatus");
@@ -699,11 +697,8 @@ namespace TracExplorer.CommonTest
                                     try
                                     {
                                         var button = (Button)next[0];
-                                        Assert.IsTrue(button.Enabled);
-                                        Assert.AreEqual("", errors.GetError(explorer));
-                                        button.PerformClick();
-                                        Assert.IsTrue(explorer.Visible);
-                                        Assert.AreNotEqual("", errors.GetError(explorer));
+                                        Assert.IsFalse(button.Enabled);
+                                        Assert.AreEqual("", FieldValidation.GetError(explorer));
 
                                         var query = new TicketQueryDefinition("Open", "status=new");
                                         var nodeType = typeof(TracExplorerControl).GetNestedType("TicketNode", BindingFlags.NonPublic);
@@ -712,22 +707,23 @@ namespace TracExplorer.CommonTest
                                         tree.SelectedNode = node;
                                         button.PerformClick();
                                         Assert.IsTrue(items.Visible);
-                                        Assert.AreEqual("", errors.GetError(explorer));
+                                        Assert.IsFalse(button.Enabled);
+                                        Assert.AreEqual("", FieldValidation.GetError(items));
+                                        items.SetItemChecked(0, true);
                                         Assert.IsTrue(button.Enabled);
-
-                                        format.Clear();
-                                        button.PerformClick();
-                                        Assert.AreEqual(DialogResult.None, form.DialogResult);
-                                        Assert.IsTrue(items.Visible);
-                                        Assert.AreNotEqual("", errors.GetError(items));
-                                        Assert.AreNotEqual("", errors.GetError(format));
-
+                                        items.SetItemChecked(0, false);
+                                        Assert.IsFalse(button.Enabled);
                                         items.SetItemChecked(0, true);
                                         format.Text = "  ";
                                         button.PerformClick();
                                         Assert.AreEqual(DialogResult.None, form.DialogResult);
-                                        Assert.AreEqual("", errors.GetError(items));
-                                        Assert.AreNotEqual("", errors.GetError(format));
+                                        Assert.AreEqual("", FieldValidation.GetError(items));
+                                        Assert.AreNotEqual("", FieldValidation.GetError(format));
+
+                                        format.Text = "{3}";
+                                        button.PerformClick();
+                                        Assert.AreEqual(DialogResult.None, form.DialogResult);
+                                        Assert.AreNotEqual("", FieldValidation.GetError(format));
 
                                         format.Text = "{0} #{1}\\n";
                                         button.PerformClick();

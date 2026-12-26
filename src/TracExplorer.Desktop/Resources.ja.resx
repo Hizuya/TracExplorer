@@ -25,8 +25,8 @@
   <data name="Title_UnableToSaveSelectionSettings" xml:space="preserve">
     <value>選択設定を保存できません</value>
   </data>
-  <data name="Label_SelectionFormatHelp" xml:space="preserve">
-    <value>書式: {0} 選択肢、{1} ID、{2} 概要、\n 改行。新しく開いた一覧に適用されます。</value>
+  <data name="Label_SelectionFormat" xml:space="preserve">
+    <value>書式:</value>
   </data>
   <data name="Title_SelectionSettings" xml:space="preserve">
     <value>選択設定</value>
@@ -38,7 +38,7 @@
     <value>書式を入力してください。</value>
   </data>
   <data name="Label_SelectionOptions" xml:space="preserve">
-    <value>選択肢（１行に１つ）:</value>
+    <value>選択肢:</value>
   </data>
   <data name="ToolTip_SelectionSettings" xml:space="preserve">
     <value>選択設定</value>

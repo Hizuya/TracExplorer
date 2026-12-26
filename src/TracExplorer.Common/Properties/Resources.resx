@@ -644,4 +644,10 @@ Would you like to change the authentication information and retry.</value>
   <data name="Validation_SelectionRequired" xml:space="preserve">
     <value>Select at least one option.</value>
   </data>
+  <data name="Note_SelectionFormat" xml:space="preserve">
+    <value>{0} Selection, {1} ID, {2} summary; \n for newline.</value>
+  </data>
+  <data name="Note_SelectionOptions" xml:space="preserve">
+    <value>One per line</value>
+  </data>
 </root>

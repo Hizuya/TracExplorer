@@ -198,10 +198,10 @@ namespace TracExplorer.Common
                 dialog.StartPosition = FormStartPosition.CenterParent;
                 dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
                 dialog.MaximizeBox = dialog.MinimizeBox = false;
-                int gap = Math.Max(6, dialog.Font.Height / 2);
-                int edge = Gui.Wizard.Wizard.GetDialogEdge(dialog.Font);
-                int inputLeft = edge + Math.Max(1, dialog.Font.Height / 6);
-                int buttonGap = Math.Max(8, dialog.Font.Height / 2);
+                int gap = DialogLayout.Scale(dialog, 8);
+                int edge = DialogLayout.Scale(dialog, 12);
+                int inputLeft = edge;
+                int buttonGap = gap;
                 int width = Math.Max(420, dialog.Font.Height * 25);
                 var caption = new Label { Font = dialog.Font, Text = Server.Server, AutoEllipsis = true, Left = edge, Top = edge, Width = width - edge * 2, Height = dialog.Font.Height * 2 };
                 var userLabel = new Label { Font = dialog.Font, Text = TracExplorer.Common.CommonResources.GetString("Label_Username"), AutoSize = true, Left = edge, Top = caption.Bottom + gap * 2 };
@@ -210,7 +210,7 @@ namespace TracExplorer.Common
                 var passwordLabel = new Label { Font = dialog.Font, Text = TracExplorer.Common.CommonResources.GetString("Label_Password"), AutoSize = true, Left = edge, Top = user.Bottom + gap * 2 };
                 password.SetBounds(inputLeft, passwordLabel.Bottom + gap, width - edge - inputLeft, password.PreferredHeight);
                 password.UseSystemPasswordChar = true;
-                Size buttonSize = Gui.Wizard.Wizard.GetNavigationButtonSize(dialog.Font);
+                Size buttonSize = DialogLayout.ButtonSize(dialog);
                 int buttonTop = password.Bottom + gap * 2;
                 ok.FlatStyle = cancel.FlatStyle = FlatStyle.System;
                 cancel.Text = TracExplorer.Common.CommonResources.GetString("Button_Cancel"); cancel.DialogResult = DialogResult.Cancel;
@@ -220,16 +220,22 @@ namespace TracExplorer.Common
                 dialog.ClientSize = new Size(width, cancel.Bottom + edge);
                 dialog.Controls.AddRange(new Control[] { caption, userLabel, user, passwordLabel, password, ok, cancel });
                 dialog.AcceptButton = ok; dialog.CancelButton = cancel;
-                errors.SetIconAlignment(user, ErrorIconAlignment.MiddleLeft);
-                errors.SetIconAlignment(password, ErrorIconAlignment.MiddleLeft);
+                user.TextChanged += delegate
+                {
+                    if (!String.IsNullOrWhiteSpace(user.Text)) FieldValidation.SetError(errors, user, "");
+                };
+                password.TextChanged += delegate
+                {
+                    if (password.Text.Length != 0) FieldValidation.SetError(errors, password, "");
+                };
                 ok.Click += delegate
                 {
                     bool missingUsername = String.IsNullOrWhiteSpace(user.Text);
                     bool missingPassword = password.Text.Length == 0;
-                    FieldValidation.SetError(errors, user, userLabel,
-                        missingUsername ? CommonResources.GetString("Validation_UsernameRequired") : "", CommonResources.GetString("Label_Username"));
-                    FieldValidation.SetError(errors, password, passwordLabel,
-                        missingPassword ? CommonResources.GetString("Validation_PasswordRequired") : "", CommonResources.GetString("Label_Password"));
+                    FieldValidation.SetError(errors, user,
+                        missingUsername ? CommonResources.GetString("Validation_UsernameRequired") : "");
+                    FieldValidation.SetError(errors, password,
+                        missingPassword ? CommonResources.GetString("Validation_PasswordRequired") : "");
                     if (missingUsername || missingPassword)
                     {
                         (missingUsername ? user : password).Select();

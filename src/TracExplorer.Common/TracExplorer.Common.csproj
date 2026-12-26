@@ -86,6 +86,7 @@
     </Compile>
     <Compile Include="CommonResources.cs" />
     <Compile Include="FieldValidation.cs" />
+    <Compile Include="DialogLayout.cs" />
     <Compile Include="Selection.cs" />
     <Compile Include="ServerDetails.cs" />
     <Compile Include="CommonRoot.cs" />

@@ -395,6 +395,7 @@ namespace TracExplorer.Common
             servers.Nodes.Clear();
             foreach (ServerDetails server in root.Servers) servers.Nodes.Add(new ServerNode(server, this));
             servers.Expand();
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void ApplyQueryChange(ServerDetails server, string oldName, TicketQueryDefinition query)
@@ -438,6 +439,8 @@ namespace TracExplorer.Common
         public delegate void TicketQueryClickEvent(object sender, TicketQueryArgs e);
         public event TicketQueryClickEvent TicketQueryClick;
 
+        public event EventHandler SelectionChanged;
+
         public TicketQueryArgs SelectedTicketQuery
         {
             get
@@ -457,6 +460,7 @@ namespace TracExplorer.Common
         {
             this.environment = environment ?? throw new ArgumentNullException(nameof(environment));
             InitializeComponent();
+            treeTrac.AfterSelect += delegate { SelectionChanged?.Invoke(this, EventArgs.Empty); };
             UpdateActionIcons();
             HandleCreated += delegate { UpdateActionIcons(); };
             DpiChangedAfterParent += delegate { UpdateActionIcons(); };

@@ -29,7 +29,7 @@
     <value>書式:</value>
   </data>
   <data name="Label_ProviderSelectionHelp" xml:space="preserve">
-    <value>チケット一覧で選択できる項目を選んでください。</value>
+    <value>チケット一覧に表示する選択肢を指定してください。</value>
   </data>
   <data name="Confirm_SelectQueryForInvalidParameters" xml:space="preserve">
     <value>パラメーターが無効です。TracExplorer を開いてクエリを選択しますか。</value>
