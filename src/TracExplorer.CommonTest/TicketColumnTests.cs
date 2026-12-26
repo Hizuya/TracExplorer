@@ -1387,74 +1387,73 @@ namespace TracExplorer.CommonTest
         }
 
         [TestMethod]
-        public void GridRemainsUnbufferedDuringResizingAndHeaderInteractions()
+        public void ScrolledColumnDragPaintsGuidesAndAppliesChangesOnRelease()
         {
             Exception failure = null;
             var thread = new Thread(delegate()
             {
                 try
                 {
-                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false, Width = 900, Height = 500 })
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false, Width = 720, Height = 500 })
                     using (var view = new TicketView { Dock = DockStyle.Fill })
                     {
                         form.Controls.Add(view);
-                        form.Show();
-                        Application.DoEvents();
-                        var grid = Field<DataGridView>(view, "dataGridView1");
-                        Assert.IsFalse(IsDoubleBuffered(grid));
-                        Assert.IsTrue(grid.Columns["colSelection"].Frozen);
-                        Assert.IsTrue(grid.Columns["colIcon"].Frozen);
-                        Assert.IsTrue(grid.Columns["colId"].Frozen);
-                        Assert.IsFalse(grid.Columns["colTicketType"].Frozen);
-                        Assert.AreEqual(0, grid.Columns["colSelection"].DisplayIndex);
-                        Assert.AreEqual(1, grid.Columns["colIcon"].DisplayIndex);
-                        Assert.AreEqual(2, grid.Columns["colId"].DisplayIndex);
-                        grid.AutoGenerateColumns = false;
-                        var items = new SortableBindingList<Ticket>();
-                        items.Add(new Ticket { Id = 2, Summary = "second" });
-                        items.Add(new Ticket { Id = 1, Summary = "first" });
-                        Bind(view, items);
-                        var idLeft = grid.GetCellDisplayRectangle(grid.Columns["colId"].Index, -1, true).Left;
-                        grid.FirstDisplayedScrollingColumnIndex = grid.Columns["colStatus"].Index;
-                        Assert.AreEqual(idLeft, grid.GetCellDisplayRectangle(grid.Columns["colId"].Index, -1, true).Left);
-                        grid.FirstDisplayedScrollingColumnIndex = grid.Columns["colTicketType"].Index;
-                        grid.Width += 10;
-                        Assert.IsFalse(IsDoubleBuffered(grid));
-                        var header = grid.GetCellDisplayRectangle(grid.Columns["colId"].Index, -1, true);
-                        int y = header.Top + header.Height / 2;
-                        int[] positions = { header.Left + header.Width / 2, header.Right - 1 };
-                        foreach (int x in positions)
+                        RunWithMessageLoop(form, () =>
                         {
-                            grid.Width += 10;
-                            Assert.IsFalse(IsDoubleBuffered(grid));
-                            Assert.AreEqual(DataGridViewHitTestType.ColumnHeader, grid.HitTest(x, y).Type);
-                            SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(x, y));
-                            Assert.IsFalse(grid.AllowUserToOrderColumns);
-                            Assert.IsTrue(grid.AllowUserToResizeColumns);
-                            Assert.IsFalse(IsDoubleBuffered(grid));
-                            grid.Width += 1;
-                            Assert.IsFalse(IsDoubleBuffered(grid));
-                            SendMessage(grid.Handle, 0x0200, new IntPtr(1), Coordinates(x + 10, y));
-                            Assert.IsFalse(IsDoubleBuffered(grid));
-                            SendMessage(grid.Handle, 0x0202, IntPtr.Zero, Coordinates(x + 10, y));
-                            Assert.IsTrue(grid.AllowUserToOrderColumns);
-                            Assert.IsFalse(IsDoubleBuffered(grid));
-                        }
-                        SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(positions[0], y));
-                        Assert.IsFalse(IsDoubleBuffered(grid));
-                        grid.Capture = false;
-                        Application.DoEvents();
-                        Assert.IsTrue(grid.AllowUserToOrderColumns);
-                        Assert.IsFalse(IsDoubleBuffered(grid));
-                        grid.Sort(grid.Columns["colId"], ListSortDirection.Descending);
-                        Assert.AreEqual(SortOrder.Descending, grid.SortOrder);
-                        Assert.AreEqual(2, ((Ticket)grid.Rows[0].DataBoundItem).Id);
-                        var movable = grid.GetCellDisplayRectangle(grid.Columns["colTicketType"].Index, -1, true);
-                        int movableX = movable.Left + movable.Width / 2;
-                        SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(movableX, y));
-                        Assert.IsTrue(grid.AllowUserToOrderColumns);
-                        SendMessage(grid.Handle, 0x0202, IntPtr.Zero, Coordinates(movableX, y));
-                        form.Close();
+                            var grid = Field<DataGridView>(view, "dataGridView1");
+                            Bind(view, new SortableBindingList<Ticket>
+                            {
+                                new Ticket { Id = 2, Summary = "second" },
+                                new Ticket { Id = 1, Summary = "first" }
+                            });
+                            Assert.IsTrue(IsDoubleBuffered(grid));
+
+                            var id = grid.Columns["colId"];
+                            var source = grid.Columns["colTicketType"];
+                            var target = grid.Columns["colSummary"];
+                            source.Width = 160;
+                            target.Width = 220;
+                            int idLeft = grid.GetCellDisplayRectangle(id.Index, -1, true).Left;
+                            grid.HorizontalScrollingOffset = 53;
+                            Assert.IsTrue(grid.FirstDisplayedScrollingColumnHiddenWidth > 0);
+                            Assert.AreEqual(idLeft, grid.GetCellDisplayRectangle(id.Index, -1, true).Left);
+                            Assert.IsTrue(id.Frozen);
+                            Assert.IsFalse(source.Frozen);
+
+                            var header = grid.GetCellDisplayRectangle(source.Index, -1, true);
+                            int y = header.Top + header.Height / 2;
+                            int divider = header.Right - 1;
+                            int width = source.Width;
+                            SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(divider, y));
+                            SendMessage(grid.Handle, 0x0200, new IntPtr(1), Coordinates(divider + 30, y));
+                            var line = Field<System.Drawing.Rectangle>(grid, "insertionGuide");
+                            Assert.IsTrue(line.Height > grid.ColumnHeadersHeight);
+                            AssertGuidePaints(grid, line.X, line.Y + line.Height / 2);
+                            Assert.AreEqual(width, source.Width);
+                            SendMessage(grid.Handle, 0x0202, IntPtr.Zero, Coordinates(divider + 30, y));
+                            Assert.AreEqual(width + 30, source.Width);
+                            Assert.IsTrue(Field<System.Drawing.Rectangle>(grid, "insertionGuide").IsEmpty);
+
+                            grid.HorizontalScrollingOffset = 53;
+                            header = grid.GetCellDisplayRectangle(source.Index, -1, true);
+                            var destination = grid.GetCellDisplayRectangle(target.Index, -1, true);
+                            int from = header.Left + header.Width / 2;
+                            int to = destination.Right - 12;
+                            int oldIndex = source.DisplayIndex;
+                            SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(from, y));
+                            SendMessage(grid.Handle, 0x0200, new IntPtr(1), Coordinates(to, y));
+                            var outline = Field<System.Drawing.Rectangle>(grid, "moveGuide");
+                            line = Field<System.Drawing.Rectangle>(grid, "insertionGuide");
+                            Assert.IsTrue(outline.Left >= header.Left);
+                            Assert.IsTrue(outline.Width > 0 && line.Height > 0);
+                            AssertGuidePaints(grid, outline.Left + outline.Width / 2, outline.Top);
+                            AssertGuidePaints(grid, line.X, line.Y + line.Height / 2);
+                            Assert.AreEqual(oldIndex, source.DisplayIndex);
+                            SendMessage(grid.Handle, 0x0202, IntPtr.Zero, Coordinates(to, y));
+                            Assert.AreEqual(target.DisplayIndex + 1, source.DisplayIndex);
+                            Assert.IsTrue(Field<System.Drawing.Rectangle>(grid, "moveGuide").IsEmpty);
+                            Assert.IsTrue(Field<System.Drawing.Rectangle>(grid, "insertionGuide").IsEmpty);
+                        });
                     }
                 }
                 catch (Exception ex) { failure = ex; }
@@ -1464,6 +1463,76 @@ namespace TracExplorer.CommonTest
             thread.Join();
             if (failure != null) Assert.Fail(failure.ToString());
         }
+
+        private static void AssertGuidePaints(DataGridView grid, int x, int y)
+        {
+            using (var bitmap = new System.Drawing.Bitmap(grid.Width, grid.Height))
+            {
+                grid.DrawToBitmap(bitmap, grid.ClientRectangle);
+                Assert.AreEqual(System.Drawing.SystemColors.HotTrack.ToArgb(), bitmap.GetPixel(x, y).ToArgb(),
+                    "The guide must be visible in the buffered paint output.");
+            }
+        }
+
+        [TestMethod]
+        public void CancelledHeaderDragPreservesWidthAndHeaderClicksStillSort()
+        {
+            Exception failure = null;
+            var thread = new Thread(delegate()
+            {
+                try
+                {
+                    using (var form = new Form { Opacity = 0, ShowInTaskbar = false, Width = 720 })
+                    using (var view = new TicketView { Dock = DockStyle.Fill })
+                    {
+                        form.Controls.Add(view);
+                        RunWithMessageLoop(form, () =>
+                        {
+                            var grid = Field<DataGridView>(view, "dataGridView1");
+                            Bind(view, new SortableBindingList<Ticket>
+                            {
+                                new Ticket { Id = 2, Summary = "second" },
+                                new Ticket { Id = 1, Summary = "first" }
+                            });
+                            var id = grid.Columns["colId"];
+                            var header = grid.GetCellDisplayRectangle(id.Index, -1, true);
+                            int y = header.Top + header.Height / 2;
+                            int width = id.Width;
+                            int divider = header.Right - 1;
+                            SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(divider, y));
+                            SendMessage(grid.Handle, 0x0200, new IntPtr(1), Coordinates(divider + 25, y));
+                            Assert.IsFalse(Field<System.Drawing.Rectangle>(grid, "insertionGuide").IsEmpty);
+                            grid.Capture = false;
+                            Assert.AreEqual(width, id.Width);
+                            Assert.IsTrue(Field<System.Drawing.Rectangle>(grid, "insertionGuide").IsEmpty);
+
+                            int center = header.Left + header.Width / 2;
+                            int index = id.DisplayIndex;
+                            SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(center, y));
+                            SendMessage(grid.Handle, 0x0200, new IntPtr(1), Coordinates(center + 60, y));
+                            SendMessage(grid.Handle, 0x0202, IntPtr.Zero, Coordinates(center + 60, y));
+                            Assert.AreEqual(index, id.DisplayIndex);
+                            Assert.IsTrue(grid.AllowUserToOrderColumns);
+
+                            var summary = grid.Columns["colSummary"];
+                            var summaryHeader = grid.GetCellDisplayRectangle(summary.Index, -1, true);
+                            int summaryCenter = summaryHeader.Left + summaryHeader.Width / 2;
+                            Assert.AreEqual(summary.Index, grid.HitTest(summaryCenter, y).ColumnIndex);
+                            SendMessage(grid.Handle, 0x0201, new IntPtr(1), Coordinates(summaryCenter, y));
+                            SendMessage(grid.Handle, 0x0202, IntPtr.Zero, Coordinates(summaryCenter, y));
+                            Assert.AreSame(summary, grid.SortedColumn);
+                            Assert.AreEqual(1, ((Ticket)grid.Rows[0].DataBoundItem).Id);
+                        });
+                    }
+                }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (failure != null) Assert.Fail(failure.ToString());
+        }
+
 
         [TestMethod]
         public void DescriptionDisplaysSingleLineAndPreservesNormalizedToolTip()

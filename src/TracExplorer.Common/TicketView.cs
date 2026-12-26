@@ -661,46 +661,4 @@ namespace TracExplorer.Common
         }
 
     }
-
-    internal sealed class TicketColumnGrid : DataGridView
-    {
-        private bool restoreColumnOrdering;
-
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            DataGridView.HitTestInfo hit = HitTest(e.X, e.Y);
-            if (e.Button == MouseButtons.Left && hit.Type == DataGridViewHitTestType.ColumnHeader &&
-                hit.ColumnIndex >= 0 && Columns[hit.ColumnIndex].Frozen && AllowUserToOrderColumns)
-            {
-                restoreColumnOrdering = true;
-                AllowUserToOrderColumns = false;
-            }
-            try { base.OnMouseDown(e); }
-            catch
-            {
-                RestoreColumnOrdering();
-                throw;
-            }
-        }
-
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
-            try { base.OnMouseUp(e); }
-            finally { RestoreColumnOrdering(); }
-        }
-
-        protected override void OnMouseCaptureChanged(EventArgs e)
-        {
-            base.OnMouseCaptureChanged(e);
-            if (!Capture) RestoreColumnOrdering();
-        }
-
-        private void RestoreColumnOrdering()
-        {
-            if (!restoreColumnOrdering) return;
-            restoreColumnOrdering = false;
-            AllowUserToOrderColumns = true;
-        }
-    }
-
 }

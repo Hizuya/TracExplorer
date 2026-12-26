@@ -93,6 +93,7 @@
     <Compile Include="CredentialStore.cs" />
     <Compile Include="SortableBindingList.cs" />
     <Compile Include="Ticket.cs" />
+    <Compile Include="TicketColumnGrid.cs" />
     <Compile Include="TicketQueryArgs.cs" />
     <Compile Include="TicketQueryDefinition.cs" />
     <Compile Include="TicketListPlacement.cs" />
