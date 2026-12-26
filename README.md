@@ -4,7 +4,8 @@
 
 Trac Explorer connects to [Trac](https://trac.edgewall.org/) through the
 [XML-RPC plugin](https://trac-hacks.org/wiki/XmlRpcPlugin). It supports
-configuring multiple Trac servers, working with tickets, and editing wiki pages.
+configuring multiple Trac servers, working with tickets (including custom fields), and
+editing wiki pages.
 
 - **Trac Explorer desktop** configures servers and browses tickets without a host application.
 - **VSTrac** adds the Trac Explorer tool window to Visual Studio.
