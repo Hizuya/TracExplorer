@@ -83,9 +83,8 @@ See ext/kveer.xmlrpc/LICENSE in the source repository.
  * Wizard Control: Copyright (c) 2004 Al Gardner
  * SortableBindingList: Copyright (c) 2007 Tim Van Wassenhove
 
-Project and issue reporting
-===========================
+Reporting issues
+================
 
-Upstream project: https://github.com/TracExplorer/TracExplorer
-When reporting an issue, include the component, the host version, and steps to
-reproduce it.
+Report issues with this fork at https://github.com/Hizuya/TracExplorer/issues.
+Include the component, the host version, and steps to reproduce the issue.
