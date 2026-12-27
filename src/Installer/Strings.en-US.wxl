@@ -8,6 +8,9 @@
   <String Id="RequireFeature">Select at least one TracExplorer feature to install.</String>
   <String Id="RequireVisualStudio">VSTrac requires Visual Studio 2022 17.14 or Visual Studio 2026.</String>
   <String Id="NewerInstalled">Newer version already installed.</String>
+  <String Id="UpgradeTitle">Ready to update [ProductName]</String>
+  <String Id="UpgradeDescription">Setup will update [ProductName] using the existing feature selection.</String>
+  <String Id="UpgradeButton">&amp;Update</String>
   <String Id="DesktopTitle">Trac Explorer desktop</String>
   <String Id="DesktopDescription">Configure servers and browse tickets without a host application.</String>
   <String Id="TsvnTitle">TortoiseSVN integration</String>
