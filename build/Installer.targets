@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TracExplorerWixPath>$(TracExplorerRoot)obj\Installer\tools\wix-3.14.1\</TracExplorerWixPath>
     <TracExplorerWixArchive>$(TracExplorerWixPath)wix314-binaries.zip</TracExplorerWixArchive>
+    <TracExplorerDistVsix>$(TracExplorerRoot)dist\$(AssemblyName)-$(TracExplorerVersion).vsix</TracExplorerDistVsix>
   </PropertyGroup>
 
   <Target Name="PrepareTracExplorerWix" Condition="!Exists('$(TracExplorerWixPath)extracted')">
@@ -26,5 +27,6 @@
              Targets="Build"
              Properties="Configuration=Release;Platform=x64;BuildProjectReferences=false;WixTargetsPath=$(TracExplorerWixPath)Wix.targets;WixToolPath=$(TracExplorerWixPath).;WixExtDir=$(TracExplorerWixPath).;WixTasksPath=$(TracExplorerWixPath)WixTasks.dll" />
     <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)BuildMultilingualInstaller.ps1&quot; -Torch &quot;$(TracExplorerWixPath)torch.exe&quot; -EnglishMsi &quot;$(TracExplorerRoot)obj\Installer\Release\localized\en-US\TracExplorer-$(TracExplorerVersion).msi&quot; -JapaneseMsi &quot;$(TracExplorerRoot)obj\Installer\Release\localized\ja-JP\TracExplorer-$(TracExplorerVersion).msi&quot; -OutputMsi &quot;$(TracExplorerRoot)dist\TracExplorer-$(TracExplorerVersion).msi&quot; -WorkDirectory &quot;$(TracExplorerRoot)obj\Installer\Release\multilingual&quot;" />
+    <Copy SourceFiles="$(TargetVsixContainer)" DestinationFiles="$(TracExplorerDistVsix)" />
   </Target>
 </Project>

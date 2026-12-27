@@ -142,10 +142,10 @@ try {
             $buildStarted = [DateTime]::UtcNow
             Invoke-Build $solution 'Release' @('-t:Rebuild', '-p:DeployExtension=false')
             $output = Get-ProjectProperties (Get-ProjectFile 'TracExplorer.VSTrac') 'Release' @(
-                'TracExplorerVersion', 'TargetVsixContainer'
+                'TracExplorerVersion', 'TracExplorerDistVsix'
             )
             $msi = Join-Path $repo "dist\TracExplorer-$($output.TracExplorerVersion).msi"
-            $vsix = $output.TargetVsixContainer
+            $vsix = $output.TracExplorerDistVsix
             foreach ($artifact in @($msi, $vsix)) {
                 if (-not $artifact -or -not (Test-Path -LiteralPath $artifact -PathType Leaf)) {
                     throw "Expected package was not created: $artifact"

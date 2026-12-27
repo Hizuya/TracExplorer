@@ -25,7 +25,7 @@ must be removed first because Windows Installer cannot change installation
 context during an upgrade. Close Visual Studio before installing or removing VSTrac.
 
 - **VSTrac** supports Visual Studio 2022 (17.14) and Visual Studio 2026 on x64.
-  The standalone `TracExplorer.VSTrac.vsix` is also available.
+  The standalone `TracExplorer.VSTrac-<version>.vsix` is also available.
 - **TSVNTrac** requires .NET Framework 4.8 or later.
   Provider startup was verified with TortoiseSVN 1.15.0 (x64).
 
@@ -49,8 +49,9 @@ context during an upgrade. Close Visual Studio before installing or removing VST
 - Uses [Kveer.XmlRPC 1.3.1](https://github.com/LordVeovis/xmlrpc), included in `ext/kveer.xmlrpc/`.
 - Release builds download [WiX Toolset 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) to `obj/` when needed.
 
-The solution builds the VSTrac VSIX. A Release build also writes the
-versioned MSI to `dist/` with the desktop application and both integrations.
+The solution builds the VSTrac VSIX. A Release build writes both distribution
+packages to `dist/`: `TracExplorer-<version>.msi` and
+`TracExplorer.VSTrac-<version>.vsix`.
 
 ## Double-click tasks
 
@@ -66,8 +67,8 @@ The following files are in `src/`, next to `TracExplorer2026.sln`:
 - `Run-AutomatedTests.cmd` runs CommonTest without the Trac server integration
   tests. Results and logs are saved under `obj/TaskLogs/`.
 - `Build-Packages.cmd` rebuilds the Release solution and validates the
-  multilingual MSI in `dist/` and the normal VSTrac VSIX in
-  `bin/TracExplorer.VSTrac/Release/`. See its log for both output paths.
+  multilingual MSI and the versioned VSTrac VSIX in `dist/`. See its log for
+  both output paths.
 
 The scripts find the installed Visual Studio tools automatically. For VSIX
 tasks, install the Visual Studio extension development workload. If a task
